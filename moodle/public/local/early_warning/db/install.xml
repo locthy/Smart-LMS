@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/risk_predictor/db" VERSION="20261122" COMMENT="XMLDB file for Moodle local_risk_predictor plugin"
+<XMLDB PATH="local/early_warning/db" VERSION="20261122" COMMENT="XMLDB file for Moodle local_early_warning plugin"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
 >

@@ -17,7 +17,7 @@
 /**
  * CLI test script for high-order student feature extraction.
  *
- * @package    local_risk_predictor
+ * @package    local_early_warning
  * @copyright  2026 Smart-LMS Team
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,7 +26,7 @@ define('CLI_SCRIPT', true);
 
 if (isset($argv) && (in_array('--help', $argv, true) || in_array('-h', $argv, true))) {
     echo <<<HELP
-Feature Extraction Test CLI for local_risk_predictor
+Feature Extraction Test CLI for local_early_warning
 
 Options:
   -h, --help            Show this help message.
@@ -35,7 +35,7 @@ Options:
   --persist=0|1         Whether to save snapshots to local_risk_snapshots (default: 1).
 
 Example:
-  php moodle/public/local/risk_predictor/cli/test_extraction.php --persist=1
+  php moodle/public/local/early_warning/cli/test_extraction.php --persist=1
 HELP;
     echo PHP_EOL;
     exit(0);
@@ -44,7 +44,7 @@ HELP;
 require(__DIR__ . '/../../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 
-use local_risk_predictor\feature_extractor;
+use local_early_warning\feature_extractor;
 
 [$options, $unrecognized] = cli_get_params([
     'help' => false,

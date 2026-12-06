@@ -6,7 +6,8 @@
 \usepackage{tgtermes}
 \usepackage[utf8]{inputenc}
 \usepackage{fontspec}
-\usepackage{biblatex}
+\usepackage[style=numeric]{biblatex}
+\DeclareFieldFormat[online,misc]{title}{\mkbibquote{#1}}
 \addbibresource{sections/ref.bib}
 % \usepackage{pgfsys}
 % \usepackage{transparent}
@@ -56,7 +57,8 @@
 \newcommand{\Khang}[1]{\textcolor{red!70!pink}{\textbf{\textit{#1}}}}
 
 % Define chapter font size to be 15pt
-\titleformat{\chapter}[display]{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\chapter}[display]{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{8pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{0pt}{12pt}
 
 % Adjust space reserved for numbers in List of Figures and List of Tables
 % Default is 2.3em which causes numbers with 3 levels (like 2.1.10) to overlap the caption text
@@ -78,7 +80,7 @@
 
 \input{sections/ack}
 
-\input{sections/abstract}
+%\input{sections/abstract}
 
 \input{sections/table-of-glossary}
 
@@ -104,7 +106,7 @@
 
 \input{sections/1.Introduction/1.3.Scope}
 
-\input{sections/1.Introduction/1.4.Thesis-structure}
+%\input{sections/1.Introduction/1.4.Thesis-structure}
 
 
 

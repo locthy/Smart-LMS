@@ -6,6 +6,7 @@ import os
 load_dotenv()  # optional ai_service/.env (see .env.example); real env vars take precedence
 
 from modules.rag_qa import router as rag_qa_router  # noqa: E402
+from modules.early_warning import router as early_warning_router  # noqa: E402
 
 app = FastAPI(
     title="Intelligent LMS AI Backend",
@@ -24,6 +25,9 @@ app.add_middleware(
 
 # Course Material RAG Q&A (AI learning assistant)
 app.include_router(rag_qa_router)
+
+# Early Warning Risk Prediction (CatBoost + TreeSHAP)
+app.include_router(early_warning_router)
 
 
 @app.get("/")

@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Upgrade script for local_risk_predictor.
+ * Upgrade script for local_early_warning.
  *
- * @package    local_risk_predictor
+ * @package    local_early_warning
  * @copyright  2026 Smart-LMS Team
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -25,12 +25,12 @@
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Execute local_risk_predictor upgrade steps between versions.
+ * Execute local_early_warning upgrade steps between versions.
  *
  * @param int $oldversion The version we are upgrading from.
  * @return bool True on success.
  */
-function xmldb_local_risk_predictor_upgrade(int $oldversion): bool {
+function xmldb_local_early_warning_upgrade(int $oldversion): bool {
     global $DB;
     $dbman = $DB->get_manager();
 
@@ -120,7 +120,7 @@ function xmldb_local_risk_predictor_upgrade(int $oldversion): bool {
         }
 
         // Risk predictor savepoint reached.
-        upgrade_plugin_savepoint(true, 2026112200, 'local', 'risk_predictor');
+        upgrade_plugin_savepoint(true, 2026112200, 'local', 'early_warning');
     }
 
     return true;

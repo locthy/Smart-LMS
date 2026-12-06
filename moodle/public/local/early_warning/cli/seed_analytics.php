@@ -21,7 +21,7 @@ Options:
   --categoryid=ID       Target course category ID in Moodle (default: 1).
 
 Example:
-  php moodle/public/local/risk_predictor/cli/seed_analytics.php --students=15 --courses=2
+  php moodle/public/local/early_warning/cli/seed_analytics.php --students=15 --courses=2
 HELP;
     echo $help . PHP_EOL;
     exit(0);
@@ -74,7 +74,7 @@ Options:
   --categoryid=ID       Target course category ID in Moodle (default: 1).
 
 Example:
-  php moodle/public/local/risk_predictor/cli/seed_analytics.php --students=15 --courses=2
+  php moodle/public/local/early_warning/cli/seed_analytics.php --students=15 --courses=2
 HELP;
     echo $help . PHP_EOL;
     exit(0);
