@@ -17,12 +17,12 @@
 /**
  * High-order behavioral and academic feature extractor for early warning.
  *
- * @package    local_risk_predictor
+ * @package    local_early_warning
  * @copyright  2026 Smart-LMS Team
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-namespace local_risk_predictor;
+namespace local_early_warning;
 
 defined('MOODLE_INTERNAL') || die();
 

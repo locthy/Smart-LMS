@@ -15,9 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Capability definitions for local_risk_predictor.
+ * Capability definitions for local_early_warning.
  *
- * @package    local_risk_predictor
+ * @package    local_early_warning
  * @copyright  2026 Smart-LMS Team
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $capabilities = [
     // Allows teachers to view student risk insights, early warning dashboard, and risk scores.
-    'local/risk_predictor:view' => [
+    'local/early_warning:view' => [
         'riskbitmask' => RISK_PERSONAL,
         'captype' => 'read',
         'contextlevel' => CONTEXT_COURSE,
@@ -38,7 +38,7 @@ $capabilities = [
     ],
 
     // Allows editing teachers to configure early warning thresholds and rules for courses.
-    'local/risk_predictor:configure' => [
+    'local/early_warning:configure' => [
         'riskbitmask' => RISK_CONFIG,
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,
@@ -49,7 +49,7 @@ $capabilities = [
     ],
 
     // Allows teachers to trigger risk evaluation and manage early warning interventions.
-    'local/risk_predictor:manage' => [
+    'local/early_warning:manage' => [
         'riskbitmask' => RISK_SPAM,
         'captype' => 'write',
         'contextlevel' => CONTEXT_COURSE,

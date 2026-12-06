@@ -14,7 +14,7 @@ Options:
   --prefix=TEXT         Prefix of synthetic users and courses to clean (default: AISEED).
 
 Example:
-  php moodle/public/local/risk_predictor/cli/clean_analytics.php --prefix=AISEED
+  php moodle/public/local/early_warning/cli/clean_analytics.php --prefix=AISEED
 HELP;
     echo $help . PHP_EOL;
     exit(0);
@@ -47,7 +47,7 @@ Options:
   --prefix=TEXT         Prefix of synthetic users and courses to clean (default: AISEED).
 
 Example:
-  php moodle/public/local/risk_predictor/cli/clean_analytics.php --prefix=AISEED
+  php moodle/public/local/early_warning/cli/clean_analytics.php --prefix=AISEED
 HELP;
     echo $help . PHP_EOL;
     exit(0);
