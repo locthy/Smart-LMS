@@ -40,7 +40,7 @@ class risk_manager {
     public const RISK_AT_RISK = 'at_risk';
 
     /**
-     * Load course-level configuration from local_risk_configs, or return defaults.
+     * Load course-level configuration from local_early_warning_configs, or return defaults.
      *
      * @param int $courseid Course ID.
      * @return \stdClass
@@ -48,7 +48,7 @@ class risk_manager {
     public static function get_course_config(int $courseid): \stdClass {
         global $DB;
 
-        $record = $DB->get_record('local_risk_configs', ['course_id' => $courseid]);
+        $record = $DB->get_record('local_early_warning_configs', ['course_id' => $courseid]);
         if ($record) {
             return $record;
         }
@@ -95,9 +95,9 @@ class risk_manager {
     }
 
     /**
-     * Upsert a student feature snapshot into local_risk_snapshots.
+     * Upsert a student feature snapshot into local_early_warning_snapshots.
      *
-     * @param object|array $features Snapshot data matching local_risk_snapshots columns.
+     * @param object|array $features Snapshot data matching local_early_warning_snapshots columns.
      * @return int The snapshot record ID.
      */
     public static function save_snapshot($features): int {
@@ -121,7 +121,7 @@ class risk_manager {
             'snapshot_date' => (int)($f->snapshot_date ?? $now),
         ];
 
-        $existing = $DB->get_record('local_risk_snapshots', [
+        $existing = $DB->get_record('local_early_warning_snapshots', [
             'user_id' => $record->user_id,
             'course_id' => $record->course_id,
             'current_week' => $record->current_week,
@@ -129,17 +129,17 @@ class risk_manager {
 
         if ($existing) {
             $record->id = $existing->id;
-            $DB->update_record('local_risk_snapshots', $record);
+            $DB->update_record('local_early_warning_snapshots', $record);
             return (int)$existing->id;
         }
 
-        return (int)$DB->insert_record('local_risk_snapshots', $record);
+        return (int)$DB->insert_record('local_early_warning_snapshots', $record);
     }
 
     /**
-     * Record a real FastAPI CatBoost + TreeSHAP risk insight into local_risk_insights.
+     * Record a real FastAPI CatBoost + TreeSHAP risk insight into local_early_warning_insights.
      *
-     * @param int $snapshotid Snapshot ID in local_risk_snapshots.
+     * @param int $snapshotid Snapshot ID in local_early_warning_snapshots.
      * @param int $userid Student user ID.
      * @param int $courseid Course ID.
      * @param \stdClass $evaluation Prediction response from FastAPI (/risk/predict).
@@ -181,7 +181,7 @@ class risk_manager {
             'evaluated_at' => time(),
         ];
 
-        $existing = $DB->get_record('local_risk_insights', [
+        $existing = $DB->get_record('local_early_warning_insights', [
             'snapshot_id' => $snapshotid,
             'user_id' => $userid,
             'course_id' => $courseid,
@@ -189,11 +189,11 @@ class risk_manager {
 
         if ($existing) {
             $record->id = $existing->id;
-            $DB->update_record('local_risk_insights', $record);
+            $DB->update_record('local_early_warning_insights', $record);
             return (int)$existing->id;
         }
 
-        return (int)$DB->insert_record('local_risk_insights', $record);
+        return (int)$DB->insert_record('local_early_warning_insights', $record);
     }
 
     /**
@@ -290,7 +290,7 @@ class risk_manager {
             if (!$student) {
                 continue;
             }
-            $snapshot = $DB->get_record('local_risk_snapshots', [
+            $snapshot = $DB->get_record('local_early_warning_snapshots', [
                 'user_id' => (int)$vector->user_id,
                 'course_id' => $courseid,
                 'current_week' => (int)$vector->current_week,

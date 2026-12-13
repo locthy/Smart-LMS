@@ -123,5 +123,23 @@ function xmldb_local_early_warning_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2026112200, 'local', 'early_warning');
     }
 
+    if ($oldversion < 2026121300) {
+        // Rename legacy local_risk_* tables to strict Frankenstyle local_early_warning_* names.
+        $renames = [
+            'local_risk_configs' => 'local_early_warning_configs',
+            'local_risk_snapshots' => 'local_early_warning_snapshots',
+            'local_risk_insights' => 'local_early_warning_insights',
+        ];
+        foreach ($renames as $oldname => $newname) {
+            $oldtable = new xmldb_table($oldname);
+            $newtable = new xmldb_table($newname);
+            if ($dbman->table_exists($oldtable) && !$dbman->table_exists($newtable)) {
+                $dbman->rename_table($oldtable, $newname);
+            }
+        }
+
+        upgrade_plugin_savepoint(true, 2026121300, 'local', 'early_warning');
+    }
+
     return true;
 }

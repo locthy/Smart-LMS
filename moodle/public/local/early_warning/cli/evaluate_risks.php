@@ -31,7 +31,7 @@ Run AI Early Warning Risk Evaluation (FastAPI CatBoost + TreeSHAP)
 Extracts behavioral and academic features via feature_extractor, calls the FastAPI
 /early-warning/predict-batch endpoint, translates Top-3 TreeSHAP contributions into localized
 pedagogical explanations + intervention email drafts, and saves results into
-mdl_local_risk_snapshots and mdl_local_risk_insights.
+mdl_local_early_warning_snapshots and mdl_local_early_warning_insights.
 
 Options:
   -h, --help            Show this help message.
