@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/deadline_extension/db" VERSION="20261214" COMMENT="XMLDB file for Moodle local_deadline_extension plugin"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="local_deadline_extension" COMMENT="Student deadline extension requests and lecturer review decisions">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Foreign key referencing user.id of the requesting student"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Foreign key referencing course.id"/>
+        <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Course module id in course_modules"/>
+        <FIELD NAME="moduletype" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Activity module type: assign or quiz"/>
+        <FIELD NAME="instanceid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Activity instance id in assign or quiz table"/>
+        <FIELD NAME="original_deadline" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Original activity deadline timestamp at submission time"/>
+        <FIELD NAME="requested_deadline" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="New deadline timestamp requested by the student"/>
+        <FIELD NAME="approved_deadline" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Final deadline timestamp granted by the lecturer upon approval"/>
+        <FIELD NAME="reason" TYPE="text" NOTNULL="true" SEQUENCE="false" COMMENT="Student explanation for requesting the extension"/>
+        <FIELD NAME="attachment_itemid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="File API itemid for uploaded supporting evidence"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="pending" SEQUENCE="false" COMMENT="Workflow status: pending, approved, or rejected"/>
+        <FIELD NAME="reviewed_by" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Foreign key referencing user.id of the reviewing teacher"/>
+        <FIELD NAME="review_note" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Optional feedback or decision note from the reviewer"/>
+        <FIELD NAME="overrideid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Resulting id in assign_overrides or quiz_overrides"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Unix timestamp when request was submitted"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="Unix timestamp of last update"/>
+        <FIELD NAME="timereviewed" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Unix timestamp when request was reviewed"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="userid_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="courseid_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="reviewedby_fk" TYPE="foreign" FIELDS="reviewed_by" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="course_status_ix" UNIQUE="false" FIELDS="courseid, status"/>
+        <INDEX NAME="user_course_ix" UNIQUE="false" FIELDS="userid, courseid"/>
+        <INDEX NAME="module_instance_ix" UNIQUE="false" FIELDS="moduletype, instanceid"/>
+        <INDEX NAME="cmid_ix" UNIQUE="false" FIELDS="cmid"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>
