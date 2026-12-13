@@ -1,11 +1,15 @@
-"""Offline training and Phase 1 benchmarking for CatBoost + TreeSHAP vs. MLPClassifier baseline.
+"""Offline training and benchmarking for CatBoost + TreeSHAP, XGBoost, and MLP baseline.
 
-Designed for the University of Oviedo Moodle dataset (Riestra-Gonzalez et al., 2021):
-https://github.com/moisesriestra/moodle-early-performance-prediction
+Supports:
+  - OULAD (Open University Learning Analytics Dataset) — primary benchmark:
+    https://analyse.kmi.open.ac.uk/open_dataset
+  - University of Oviedo Moodle dataset (Riestra-Gonzalez et al., 2021) — legacy reference:
+    https://github.com/moisesriestra/moodle-early-performance-prediction
 
 Usage:
-    python -m modules.early_warning.train --data-dir data/oviedo
-    python -m modules.early_warning.train --data-dir data/oviedo --inspect-only
+    python -m modules.early_warning.train --dataset oulad --data-dir data/oulad
+    python -m modules.early_warning.train --dataset oviedo --data-dir data/oviedo
+    python -m modules.early_warning.train --dataset oviedo --data-dir data/oviedo --inspect-only
 """
 from __future__ import annotations
 
@@ -32,9 +36,12 @@ from sklearn.model_selection import train_test_split
 from sklearn.neural_network import MLPClassifier
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+from xgboost import XGBClassifier
 
+from .oulad_loader import load_oulad_dataset
 from .schemas import FEATURE_COLUMNS
 
+DEFAULT_OULAD_DIR = Path(__file__).resolve().parents[2] / "data" / "oulad"
 DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data" / "oviedo"
 DEFAULT_MODEL_DIR = Path(__file__).resolve().parents[2] / "models" / "early_warning"
 
@@ -242,23 +249,77 @@ def compute_metrics(y_true: np.ndarray, y_prob: np.ndarray, threshold: float = 0
     return metrics
 
 
-def train_and_benchmark(
-    data_dir: Path,
-    model_dir: Path,
+def _split_train_test(
+    x_df: pd.DataFrame,
+    y: np.ndarray,
+    groups: np.ndarray | None,
+    test_size: float = 0.30,
     random_state: int = 42,
-    threshold: str = "2.5",
-) -> dict[str, Any]:
-    x_df, y = load_oviedo_dataset(data_dir, threshold=threshold)
+) -> tuple[pd.DataFrame, pd.DataFrame, np.ndarray, np.ndarray, str]:
+    """Split train/test by enrollment group when available to prevent cross-checkpoint leakage."""
+    if groups is not None:
+        group_df = pd.DataFrame({"group": groups, "y": y}).drop_duplicates(subset=["group"])
+        train_groups, test_groups = train_test_split(
+            group_df["group"].to_numpy(),
+            test_size=test_size,
+            stratify=group_df["y"].to_numpy(),
+            random_state=random_state,
+        )
+        train_set = set(train_groups.tolist())
+        train_mask = np.fromiter((g in train_set for g in groups), dtype=bool, count=len(groups))
+        test_mask = ~train_mask
+        return (
+            x_df.loc[train_mask].reset_index(drop=True),
+            x_df.loc[test_mask].reset_index(drop=True),
+            y[train_mask],
+            y[test_mask],
+            "stratified_group_by_enrollment",
+        )
+
     x_train, x_test, y_train, y_test = train_test_split(
         x_df,
         y,
-        test_size=0.30,
+        test_size=test_size,
         stratify=y,
         random_state=random_state,
     )
+    return x_train, x_test, y_train, y_test, "stratified_row_holdout"
 
-    adasyn = ADASYN(random_state=random_state)
-    x_train_res, y_train_res = adasyn.fit_resample(x_train, y_train)
+
+def train_and_benchmark(
+    data_dir: Path,
+    model_dir: Path,
+    dataset: str = "oulad",
+    random_state: int = 42,
+    threshold: str = "2.5",
+) -> dict[str, Any]:
+    groups: np.ndarray | None = None
+    if dataset == "oulad":
+        x_df, y, groups = load_oulad_dataset(data_dir)
+        model_version = "catboost_treeshap_oulad_v1"
+    else:
+        x_df, y = load_oviedo_dataset(data_dir, threshold=threshold)
+        model_version = "catboost_treeshap_oviedo_v1"
+
+    x_train, x_test, y_train, y_test, split_strategy = _split_train_test(
+        x_df,
+        y,
+        groups=groups,
+        test_size=0.30,
+        random_state=random_state,
+    )
+
+    # Apply ADASYN only when the training set is meaningfully imbalanced (ratio < 0.85)
+    pos_count = int(y_train.sum())
+    neg_count = int(len(y_train) - pos_count)
+    minority_ratio = min(pos_count, neg_count) / max(pos_count, neg_count, 1)
+    if minority_ratio < 0.85:
+        adasyn = ADASYN(random_state=random_state)
+        x_train_fit, y_train_fit = adasyn.fit_resample(x_train, y_train)
+        adasyn_applied = True
+    else:
+        x_train_fit, y_train_fit = x_train, y_train
+        adasyn_applied = False
 
     catboost_model = CatBoostClassifier(
         iterations=500,
@@ -269,7 +330,20 @@ def train_and_benchmark(
         random_seed=random_state,
         verbose=False,
     )
-    catboost_model.fit(x_train_res, y_train_res)
+    catboost_model.fit(x_train_fit, y_train_fit)
+
+    xgboost_model = XGBClassifier(
+        n_estimators=500,
+        max_depth=6,
+        learning_rate=0.05,
+        subsample=0.8,
+        colsample_bytree=0.8,
+        eval_metric="auc",
+        random_state=random_state,
+        n_jobs=-1,
+        tree_method="hist",
+    )
+    xgboost_model.fit(x_train_fit, y_train_fit)
 
     mlp_baseline = Pipeline(
         [
@@ -285,9 +359,10 @@ def train_and_benchmark(
             ),
         ]
     )
-    mlp_baseline.fit(x_train_res, y_train_res)
+    mlp_baseline.fit(x_train_fit, y_train_fit)
 
     cb_probs = catboost_model.predict_proba(x_test)[:, 1]
+    xgb_probs = xgboost_model.predict_proba(x_test)[:, 1]
     mlp_probs = mlp_baseline.predict_proba(x_test)[:, 1]
 
     by_progress: dict[str, Any] = {}
@@ -298,19 +373,24 @@ def train_and_benchmark(
         by_progress[f"{int(round(float(pct) * 100))}%"] = {
             "n_samples": int(mask.sum()),
             "catboost": compute_metrics(y_test[mask], cb_probs[mask]),
+            "xgboost": compute_metrics(y_test[mask], xgb_probs[mask]),
             "mlp_baseline": compute_metrics(y_test[mask], mlp_probs[mask]),
         }
 
     results: dict[str, Any] = {
         "trained_at": datetime.now(timezone.utc).isoformat(),
+        "dataset": dataset,
         "dataset_dir": str(data_dir),
+        "split_strategy": split_strategy,
+        "adasyn_applied": adasyn_applied,
         "n_total": int(len(x_df)),
         "n_train_raw": int(len(x_train)),
-        "n_train_adasyn": int(len(x_train_res)),
+        "n_train_fit": int(len(x_train_fit)),
         "n_test": int(len(x_test)),
         "positive_rate_test": round(float(y_test.mean()), 4),
         "overall_holdout_30pct": {
             "catboost": compute_metrics(y_test, cb_probs),
+            "xgboost": compute_metrics(y_test, xgb_probs),
             "mlp_baseline": compute_metrics(y_test, mlp_probs),
         },
         "by_course_progress": by_progress,
@@ -318,12 +398,17 @@ def train_and_benchmark(
 
     model_dir.mkdir(parents=True, exist_ok=True)
     catboost_model.save_model(str(model_dir / "catboost_risk.cbm"))
+    xgboost_model.save_model(str(model_dir / "xgboost_risk.json"))
     (model_dir / "model_meta.json").write_text(
         json.dumps(
             {
-                "model_version": "catboost_treeshap_oviedo_v1",
+                "model_version": model_version,
+                "dataset": dataset,
                 "features": FEATURE_COLUMNS,
                 "trained_at": results["trained_at"],
+                "benchmark_models": ["catboost", "xgboost", "mlp_baseline"],
+                "split_strategy": split_strategy,
+                "adasyn_applied": adasyn_applied,
             },
             indent=2,
         ),
@@ -345,8 +430,14 @@ def inspect_dataset(data_dir: Path, threshold: str = "2.5") -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train CatBoost + TreeSHAP and benchmark against MLP baseline.")
-    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR, help="Path to Oviedo CSV directory.")
+    parser = argparse.ArgumentParser(description="Train CatBoost + TreeSHAP and benchmark against XGBoost and MLP baseline.")
+    parser.add_argument(
+        "--dataset",
+        choices=["oulad", "oviedo"],
+        default="oulad",
+        help="Training dataset to use (default: oulad).",
+    )
+    parser.add_argument("--data-dir", type=Path, default=None, help="Path to dataset CSV directory.")
     parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL_DIR, help="Output directory for model artifacts.")
     parser.add_argument(
         "--threshold",
@@ -357,11 +448,18 @@ def main() -> None:
     parser.add_argument("--inspect-only", action="store_true", help="List CSV files and columns without training.")
     args = parser.parse_args()
 
+    data_dir = args.data_dir or (DEFAULT_OULAD_DIR if args.dataset == "oulad" else DEFAULT_DATA_DIR)
+
     if args.inspect_only:
-        inspect_dataset(args.data_dir, threshold=args.threshold)
+        inspect_dataset(data_dir, threshold=args.threshold)
         return
 
-    summary = train_and_benchmark(args.data_dir, args.model_dir, threshold=args.threshold)
+    summary = train_and_benchmark(
+        data_dir,
+        args.model_dir,
+        dataset=args.dataset,
+        threshold=args.threshold,
+    )
     print(json.dumps(summary, indent=2))
 
 
