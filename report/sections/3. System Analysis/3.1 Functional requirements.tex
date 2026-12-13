@@ -103,3 +103,14 @@ FR-RISK-08 & The system shall allow teachers to send a reminder message to an at
 \begin{frtable}{Functional requirements: course recommendation}{tab:fr-recommendation}
 FR-REC-01 & The system shall recommend suitable courses to students based on their major, completed courses, prerequisites, and academic results, and shall give the reason for each recommendation. & New & 2 \\ \hline
 \end{frtable}
+
+\subsection{Deadline Extension Workflow}
+\begin{frtable}{Functional requirements: Deadline Extension Workflow}{tab:fr-deadline-extension}
+FR-EXT-01 & The system shall allow enrolled students to submit a deadline extension request for an Assignment (\texttt{mod\_assign}) or Quiz (\texttt{mod\_quiz}) within a course, specifying a requested deadline strictly later than the current deadline, a justification reason, and optional supporting evidence (PDF or image) via the Moodle File API. & New & 1 \\ \hline
+FR-EXT-02 & The system shall allow students to view their submitted extension requests for a course, including original, requested, and granted deadlines, uploaded attachments, current status (\textit{Pending}, \textit{Approved}, or \textit{Rejected}), and reviewer notes. & New & 1 \\ \hline
+FR-EXT-03 & The system shall enforce server-side validation to prevent non-enrolled submissions, cross-course activity tampering, empty reasons, non-extended dates, and duplicate pending requests for the same activity. & New & 1 \\ \hline
+FR-EXT-04 & The system shall provide course teachers and managers with an approval queue displaying summary counts, status filters (\textit{All}, \textit{Pending}, \textit{Approved}, \textit{Rejected}), and a pending count indicator in course navigation. & New & 1 \\ \hline
+FR-EXT-05 & The system shall allow teachers to inspect student reasons and download attached evidence, then approve a pending request (keeping or adjusting the requested deadline) or reject it with an optional reviewer note. & New & 1 \\ \hline
+FR-EXT-06 & Upon approval, the system shall automatically create or update the student's Moodle user override in \texttt{assign\_overrides} (\texttt{duedate} and \texttt{cutoffdate} when earlier) or \texttt{quiz\_overrides} (\texttt{timeclose} via \texttt{mod\_quiz\textbackslash local\textbackslash override\_manager}), invalidate override caches, and synchronize Moodle calendar events. & New & 1 \\ \hline
+FR-EXT-07 & The system shall deliver notifications via the Moodle Messaging API (\texttt{popup} and \texttt{email}) to course teachers upon submission and to the student upon decision, and shall clean up request records and stored files when a user, course, or activity module is deleted. & New & 1 \\ \hline
+\end{frtable}
