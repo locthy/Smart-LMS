@@ -16,6 +16,7 @@ ai_service/env/
 ai_service/venv/
 ai_service/chroma_db/
 ai_service/vector_store/
+ai_service/data/oulad/
 *.env
 
 # === IDE & OS Cache ===
