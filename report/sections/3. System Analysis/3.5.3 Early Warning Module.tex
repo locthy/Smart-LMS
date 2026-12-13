@@ -1,0 +1,27 @@
+\subsection{Early Warning Module}
+
+The Early Warning Module in Smart-LMS identifies at-risk students early and explains why they are flagged. It has four parts: feature extraction from Moodle records, a risk prediction model, an explanation layer, and a lecturer intervention workflow. Phase~1 delivers the core end-to-end flow: the Moodle data pipeline, plugin database tables, a 15-student synthetic testbed for integration testing, a CatBoost model with TreeSHAP explanations trained on OULAD~\cite{kuzilek2017oulad}, and a benchmark comparing CatBoost against XGBoost and a simple neural network (MLP) baseline. Phase~2 adds tuning, probability calibration, fairness checks, and full UI integration.
+
+\subsubsection*{1. Late Detection and Different Course Lengths}
+\textbf{Problem:} Moodle's built-in analytics engine (\texttt{mlbackend\_\allowbreak python}) uses a fixed neural network and splits courses into rigid quarters. As a result, warnings often arrive late (weeks 10 to 12), after disengaged students have already stopped logging in. Fixed week numbers also do not work well across courses of different lengths (8, 12, or 15 weeks).
+
+\textbf{Solution:} The module uses expanding weekly windows and normalized course progress (current week divided by total weeks), along with total course duration. From the first weeks of a course, the plugin extracts engagement features from standard Moodle logs: longest gap without access, average active days per week, and delay before first login. Once assessments start, it adds missed assignments, average submission delay, average quiz score, and drop in quiz scores.
+
+\subsubsection*{2. Missing Local Data and Model Selection}
+\textbf{Problem:} Local labeled historical data from the university is not yet available for training. Using Large Language Models directly to predict student risk is also unsuitable because of inaccurate numbers, high cost, privacy risks, and poor explainability.
+
+\textbf{Solution:} Model training on public data is separated from live Moodle testing. The model is trained on the Open University Learning Analytics Dataset (OULAD)~\cite{kuzilek2017oulad}, which contains 32,593 enrollments, 10.6 million daily activity logs, and real assessment dates across 7 courses. Demographic features are excluded so the model works across different courses. \textit{Fail} and \textit{Withdrawn} are labeled at-risk; \textit{Pass} and \textit{Distinction} are labeled safe.
+
+Snapshots are extracted at 10\%, 25\%, 33\%, and 50\% course progress (130,372 rows total). Because OULAD does not record incomplete quiz attempts separately, the feature \texttt{quiz\_\allowbreak drop\_\allowbreak pct} is estimated from the drop in assessment scores over time. The University of Oviedo Moodle dataset~\cite{riestra2021massive} is kept as a secondary reference.
+
+The data is split 70\%/30\% by enrollment ($n_{\text{test}} = 39{,}112$) to avoid data leakage between checkpoints. ADASYN oversampling is triggered only when the minority-to-majority ratio is below 0.85, so it is skipped on OULAD (52.79\% positive rate). Following Marcolino et al.~\cite{marcolino2025student}, the pipeline compares a CatBoost classifier against XGBoost and a 1-hidden-layer MLP (\texttt{MLP\allowbreak Classifier}) representing Moodle's \texttt{mlbackend\_\allowbreak python} baseline. CatBoost achieves the best overall Accuracy (0.8120), Precision (0.8683), ROC-AUC (0.8952), and PR-AUC (0.9212), with ROC-AUC rising from 0.8211 at 10\% progress to 0.9407 at 50\%. XGBoost reaches 0.8100 F1 and 0.8946 ROC-AUC; MLP reaches 0.8086 F1 and 0.8932 ROC-AUC. CatBoost with TreeSHAP is selected as the main model. For live testing without university records, a CLI seeder creates 15 synthetic Moodle students across Safe, Borderline, and At-Risk profiles.
+
+\subsubsection*{3. Unclear Warnings and Lecturer Workload}
+\textbf{Problem:} A plain risk label does not tell lecturers why a student is struggling, and writing individual outreach emails takes significant time. Asking an LLM to summarize raw metrics directly can also produce wrong numbers.
+
+\textbf{Solution:} Explanation and text generation are kept separate. TreeSHAP computes each feature's contribution to a prediction, and fixed templates turn the top factors into clear, accurate messages (such as exact inactive days or missed assignments). These explanations are saved in the plugin insights table. In Phase~1, the plugin also creates template-based email drafts for lecturers to review before sending.
+
+\subsubsection*{4. System Coupling and Moodle Upgrades}
+\textbf{Problem:} Running Python ML libraries inside Moodle's PHP runtime is impractical, and changing Moodle core tables makes upgrades harder.
+
+\textbf{Solution:} Data extraction and AI inference are separated. The Moodle local plugin runs scheduled extraction and stores settings, weekly snapshots, and insights in three dedicated plugin tables without touching core tables. It sends extracted features over HTTP/JSON to the FastAPI service, which returns CatBoost predictions and TreeSHAP explanations.

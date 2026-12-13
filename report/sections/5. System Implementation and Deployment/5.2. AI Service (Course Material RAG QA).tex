@@ -1,0 +1,73 @@
+\section{AI Service: Course Material RAG Q\&A}
+
+\subsection{Source Code Organization}
+The AI backend is a standalone Python FastAPI service in \texttt{ai\_service/}. It keeps document parsing, search, LLM calls, and ML inference separate from Moodle's PHP core.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox[c][6cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot of the \texttt{ai\_service/} folder structure in IDE]}}}
+    \caption{Source code organization for the Python AI Service (\texttt{ai\_service/})}
+    \label{fig:impl-ai-tree}
+\end{figure}
+
+\textbf{Root directory (\texttt{ai\_service/}):}
+\begin{itemize}
+    \item \textbf{main.py:} Loads environment variables, sets up CORS for Moodle, mounts the \texttt{rag\_qa} and \texttt{early\_\allowbreak warning} routers, and exposes \texttt{/} and \texttt{/health}.
+    \item \textbf{Dockerfile:} Container build file for Docker Compose deployment.
+    \item \textbf{requirements.txt:} Runtime packages including FastAPI, Uvicorn, Pydantic, HTTPX, \texttt{pypdf}, \texttt{python-docx}, NumPy, SciPy, scikit-learn, pandas, CatBoost, XGBoost, SHAP, and imbalanced-learn.
+    \item \textbf{requirements-dev.txt:} Testing dependencies (such as \texttt{pytest}).
+    \item \textbf{.env.example:} Template for API keys, LLM URLs, embedding models, and thresholds.
+\end{itemize}
+
+\textbf{Subdirectories:}
+\begin{itemize}
+    \item \textbf{modules/rag\_qa/:} Course Material RAG Q\&A module:
+    \begin{itemize}
+        \item \texttt{router.py}: FastAPI routes under \texttt{/rag/*} protected by \texttt{X-RAG-Key}.
+        \item \texttt{retrieval.py}: Parses PDF, DOCX, TXT, and Markdown files into ~900-character chunks with page metadata, and runs hybrid keyword and semantic search filtered by \texttt{course\_ids}.
+        \item \texttt{embeddings.py}: Optional embedding client that splits chunks into ~300-character sub-chunks and checks cosine similarity against \texttt{EMBED\_\allowbreak MIN\_\allowbreak SCORE} (default \texttt{0.45}).
+        \item \texttt{generation.py}: Calls any OpenAI-compatible \texttt{/chat/\allowbreak completions} server (LM Studio, Ollama, vLLM, OpenAI, or Gemini) to generate cited answers, with fallback to extractive mode if unreachable.
+        \item \texttt{README.md}: Setup and offline testing notes.
+    \end{itemize}
+    \item \textbf{modules/early\_\allowbreak warning/:} Early Warning Module code (see Section~5.3).
+    \item \textbf{models/early\_\allowbreak warning/:} Saved models (\texttt{catboost\_\allowbreak risk.cbm}, \texttt{xgboost\_\allowbreak risk.json}), metadata (\texttt{model\_\allowbreak meta.json}), and benchmark outputs (\texttt{benchmark\_\allowbreak results.json}).
+    \item \textbf{vector\_\allowbreak store/\allowbreak rag\_qa/:} Local storage for indexed documents (\texttt{store.json}), embeddings (\texttt{embeddings.npz}), and uploaded files.
+    \item \textbf{data/:} Offline datasets (\texttt{oulad/} and legacy \texttt{oviedo/}).
+    \item \textbf{tests/:} Automated unit and API tests for both modules.
+\end{itemize}
+
+\subsection{Main API Endpoints}
+Table~\ref{tab:rag-api-endpoints} lists the RAG Q\&A endpoints. All \texttt{/rag} routes require the \texttt{X-RAG-Key} header matching \texttt{RAG\_\allowbreak API\_\allowbreak KEY}; Moodle verifies user login and course enrollment before forwarding requests.
+
+\begin{table}[H]
+\centering
+\caption{Main API endpoints of the AI Service (\texttt{main.py} and \texttt{rag\_qa} module)}
+\label{tab:rag-api-endpoints}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+\midrule
+GET & \texttt{/} & Returns service status, name, and Swagger URL (\texttt{/docs}). \\
+GET & \texttt{/health} & Health-check endpoint. \\
+GET & \texttt{/rag/status} & Reports indexed document count, LLM mode, and embedding status. \\
+GET & \texttt{/rag/documents?course\_id=\{\}} & Lists indexed materials for a course. \\
+POST & \texttt{/rag/documents} & Uploads and indexes a course file (\texttt{file}, \texttt{course\_id}, \texttt{ext\_key}, \texttt{url}, \texttt{name}). \\
+POST & \texttt{/rag/documents/prune} & Removes stale documents whose \texttt{ext\_key} is not in \texttt{keep\_keys}. \\
+POST & \texttt{/rag/query} & Takes \texttt{question}, \texttt{course\_ids[]}, \texttt{role}, \texttt{history[]}, and \texttt{top\_k}; returns a cited answer. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Retrieval Pipeline and Models}
+\begin{itemize}
+    \item \textbf{Chat Model (\texttt{google/\allowbreak gemma-4-e4b}):} Called via an OpenAI-compatible URL (\texttt{LLM\_\allowbreak BASE\_\allowbreak URL}, default \texttt{http://\allowbreak 127.0.0.1:1234/\allowbreak v1}). Setting \texttt{LLM\_\allowbreak REASONING\_\allowbreak EFFORT=none} skips extra reasoning tokens on Gemma~4 and Qwen~3 models, cutting response time from about 20 seconds to 1 second. If no chunks match, the LLM is skipped; if the server is down, extractive mode is used.
+    \item \textbf{Embedding Model (\texttt{text-embedding-\allowbreak vietnamese\_\allowbreak embedding\_\allowbreak v2}):} Handles semantic search for Vietnamese and bilingual materials. Chunks pass when cosine similarity reaches \texttt{EMBED\_\allowbreak MIN\_\allowbreak SCORE = 0.45}. Without it, search runs in keyword-only mode.
+    \item \textbf{Keyword Search (TF-IDF):} Word and character n-gram TF-IDF on accent-stripped text matches Vietnamese queries with or without diacritics, paired with a keyword filter to skip off-topic questions.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox[c][5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot of FastAPI Swagger UI (\texttt{/docs}) showing the \texttt{/rag/*} endpoints and sample response]}}}
+    \caption{Interactive API documentation for the AI Service (\texttt{rag\_qa} routes)}
+    \label{fig:impl-rag-swagger}
+\end{figure}

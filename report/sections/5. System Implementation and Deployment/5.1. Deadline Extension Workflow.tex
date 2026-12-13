@@ -1,0 +1,50 @@
+\section{Deadline Extension Workflow Plugin}
+
+\subsection{Motivation and Scope}
+In standard Moodle, students asking for a deadline extension (due to illness, exam conflicts, or emergencies) usually send emails or messages outside the platform. Lecturers then have to open each assignment or quiz and add a \textit{User Override} manually, which takes time and leaves no record of the reason or evidence.
+
+The \texttt{local\_\allowbreak deadline\_\allowbreak extension} plugin solves this by adding an in-course request and approval workflow directly inside Moodle.
+
+\subsection{Source Code Organization}
+Figure~\ref{fig:impl-deadline-tree} shows the directory layout at \texttt{local/\allowbreak deadline\_\allowbreak extension/}.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox[c][5.5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot of the \texttt{local/\allowbreak deadline\_\allowbreak extension/} plugin folder structure]}}}
+    \caption{Source code organization for the Deadline Extension Workflow plugin}
+    \label{fig:impl-deadline-tree}
+\end{figure}
+
+\textbf{Root directory:}
+\begin{itemize}
+    \item \textbf{version.php:} Plugin metadata, version number, and minimum Moodle version.
+    \item \textbf{lib.php:} Navigation hooks that link the request form and approval queue from each course page.
+    \item \textbf{request.php:} Student form for picking an activity, new due date, reason, and evidence file.
+    \item \textbf{manage.php:} Lecturer dashboard for filtering and reviewing pending, approved, and rejected requests.
+    \item \textbf{history.php:} Course log of past requests, reviewer notes, timestamps, and override status.
+\end{itemize}
+
+\textbf{Key subdirectories:}
+\begin{itemize}
+    \item \textbf{classes/form/:} Moodle forms for student submissions (activity, new deadline, reason, PDF/image evidence) and lecturer decisions (Approve/Reject toggle and note).
+    \item \textbf{classes/service/:} Core logic in \texttt{extension\_\allowbreak service.php} (status transitions), \texttt{override\_\allowbreak applier.php} (writes to \texttt{assign\_\allowbreak overrides} and \texttt{quiz\_\allowbreak overrides}), and \texttt{notifier.php} (email notifications via Moodle Messaging API).
+    \item \textbf{classes/external/:} AJAX/Web Service endpoints for querying the approval queue.
+    \item \textbf{db/:} Contains \texttt{install.xml} (tables \texttt{local\_\allowbreak deadline\_\allowbreak ext\_\allowbreak req} and \texttt{local\_\allowbreak deadline\_\allowbreak ext\_\allowbreak log}), \texttt{access.php} (permissions), and \texttt{messages.php} (notification providers).
+    \item \textbf{lang/en/ and lang/vi/:} English and Vietnamese UI text and email templates.
+    \item \textbf{templates/:} Mustache templates for the request form, evidence preview, and approval table.
+\end{itemize}
+
+\subsection{Workflow and Automated Override}
+The plugin runs in three steps:
+\begin{enumerate}
+    \item \textbf{Request Submission:} A student picks an Assignment (\texttt{mod\_assign}) or Quiz (\texttt{mod\_quiz}), sets a new due date, writes a reason, and uploads evidence (PDF or image) via Moodle's File Storage API. The request is saved as \texttt{pending} and notifies the lecturer.
+    \item \textbf{Review and Decision:} The lecturer checks the request, attached file, and current deadline in the approval queue, then selects \textbf{Approve} or \textbf{Reject} with an optional note.
+    \item \textbf{Override and Logging:} On approval, the plugin writes a user override into Moodle's \texttt{assign\_\allowbreak overrides} (\texttt{duedate}, \texttt{cutoffdate}) or \texttt{quiz\_\allowbreak overrides} (\texttt{timeclose}). It also records an audit log entry and emails the result to the student.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox[c][5.5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot of the Student Deadline Extension Request Form and Lecturer Approval Queue UI]}}}
+    \caption{Deadline Extension Request Form and Lecturer Approval Dashboard}
+    \label{fig:impl-deadline-ui}
+\end{figure}
