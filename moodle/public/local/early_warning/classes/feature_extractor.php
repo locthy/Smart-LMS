@@ -314,7 +314,7 @@ class feature_extractor {
         global $DB;
 
         $now = $now ?? time();
-        $config = $DB->get_record('local_risk_configs', ['course_id' => $course->id]);
+        $config = $DB->get_record('local_early_warning_configs', ['course_id' => $course->id]);
         $totalweeks = $config ? max(1, (int)$config->total_weeks) : 15;
 
         $progress = self::compute_course_progress($course, $totalweeks, $now);
@@ -353,7 +353,7 @@ class feature_extractor {
      *
      * @param int $courseid Course ID.
      * @param int|null $currentweek Optional explicit week override.
-     * @param bool $persist Whether to upsert records into local_risk_snapshots.
+     * @param bool $persist Whether to upsert records into local_early_warning_snapshots.
      * @return \stdClass[] List of feature vectors.
      */
     public static function extract_course_snapshots(
@@ -385,7 +385,7 @@ class feature_extractor {
     }
 
     /**
-     * Upsert a feature vector into local_risk_snapshots.
+     * Upsert a feature vector into local_early_warning_snapshots.
      *
      * @param \stdClass $vector Feature vector from build_feature_vector().
      * @return int Snapshot record ID.
@@ -407,7 +407,7 @@ class feature_extractor {
             'snapshot_date' => (int)$vector->snapshot_date,
         ];
 
-        $existing = $DB->get_record('local_risk_snapshots', [
+        $existing = $DB->get_record('local_early_warning_snapshots', [
             'user_id' => $record->user_id,
             'course_id' => $record->course_id,
             'current_week' => $record->current_week,
@@ -415,10 +415,10 @@ class feature_extractor {
 
         if ($existing) {
             $record->id = $existing->id;
-            $DB->update_record('local_risk_snapshots', $record);
+            $DB->update_record('local_early_warning_snapshots', $record);
             return (int)$existing->id;
         }
 
-        return (int)$DB->insert_record('local_risk_snapshots', $record);
+        return (int)$DB->insert_record('local_early_warning_snapshots', $record);
     }
 }

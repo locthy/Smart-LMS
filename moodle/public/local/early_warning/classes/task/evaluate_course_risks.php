@@ -53,8 +53,8 @@ class evaluate_course_risks extends \core\task\scheduled_task {
 
         $sql = "SELECT DISTINCT c.id
                   FROM {course} c
-             LEFT JOIN {local_risk_configs} rc ON rc.course_id = c.id
-             LEFT JOIN {local_risk_snapshots} rs ON rs.course_id = c.id
+             LEFT JOIN {local_early_warning_configs} rc ON rc.course_id = c.id
+             LEFT JOIN {local_early_warning_snapshots} rs ON rs.course_id = c.id
                  WHERE c.id <> :siteid
                    AND (rc.id IS NOT NULL OR rs.id IS NOT NULL)";
 

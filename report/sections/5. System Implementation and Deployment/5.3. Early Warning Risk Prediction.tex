@@ -1,0 +1,81 @@
+\section{Early Warning Module}
+
+\subsection{Source Code Organization}
+The Early Warning Module lives in \texttt{ai\_service/\allowbreak modules/\allowbreak early\_\allowbreak warning/}. It trains and compares risk prediction models and serves real-time scores with TreeSHAP~\cite{lundberg2020trees} explanations through FastAPI.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.4\textheight, keepaspectratio]{images/implementation/early_warning.png}
+    \caption{Source code organization for the Early Warning Module}
+    \label{fig:impl-ew-tree}
+\end{figure}
+
+Key files in \texttt{modules/\allowbreak early\_\allowbreak warning/}:
+\begin{itemize}
+    \item \textbf{schemas.py:} Pydantic schemas and the nine input features (\texttt{FEATURE\_\allowbreak COLUMNS}).
+    \item \textbf{oulad\_loader.py:} Loads OULAD CSV logs~\cite{kuzilek2017oulad} into snapshots at 10\%, 25\%, 33\%, and 50\% course progress.
+    \item \textbf{train.py:} Training and benchmark script for OULAD and legacy Oviedo data~\cite{riestra2021massive,riestra2021github}. Splits data by enrollment, applies ADASYN only when the minority ratio is under 0.85, and trains CatBoost, XGBoost~\cite{chen2016xgboost}, and MLP.
+    \item \textbf{predictor.py:} Singleton \texttt{RiskPredictor} that loads \texttt{catboost\_\allowbreak risk.cbm} and \texttt{shap.\allowbreak TreeExplainer} to return risk scores, tiers (\texttt{safe}, \texttt{borderline}, \texttt{at\_risk}), and SHAP contributions.
+    \item \textbf{router.py:} Exposes \texttt{/early-warning/*} endpoints with optional API-key checks (\texttt{X-API-Key} or \texttt{X-RAG-Key}).
+    \item \textbf{plot\_benchmarks.py:} Builds charts from \texttt{benchmark\_\allowbreak results.json}.
+\end{itemize}
+
+\subsection{Main API Endpoints}
+Table~\ref{tab:ew-api-endpoints} lists the Early Warning Module endpoints.
+
+\begin{table}[H]
+\centering
+\caption{Main API endpoints of the Early Warning Module}
+\label{tab:ew-api-endpoints}
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+\textbf{Method} & \textbf{Endpoint} & \textbf{Description} \\
+\midrule
+GET & \texttt{/early-warning/health} & Checks whether the CatBoost model and TreeSHAP explainer are loaded and reports the model version. \\
+GET & \texttt{/early-warning/status} & Returns readiness, model path, version tag, and the nine expected feature names. \\
+POST & \texttt{/early-warning/predict} & Returns risk score, tier, base value, and ranked SHAP factors for one student. \\
+POST & \texttt{/early-warning/predict-batch} & Runs batch prediction and TreeSHAP attribution for multiple students in one request. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Feature Set and Models}
+The module uses nine course-agnostic features compatible with Moodle logs:
+\begin{itemize}
+    \item \textbf{Progress and activity:} \texttt{course\_\allowbreak progress}, \texttt{total\_\allowbreak weeks}, \texttt{max\_\allowbreak consecutive\_\allowbreak days\_\allowbreak without\_\allowbreak access}, \texttt{days\_\allowbreak with\_\allowbreak logs\_\allowbreak avg}, and \texttt{first\_\allowbreak log\_\allowbreak days\_\allowbreak diff}.
+    \item \textbf{Assessment performance:} \texttt{missed\_\allowbreak assigns}, \texttt{delay\_\allowbreak avg}, \texttt{quiz\_\allowbreak avg\_\allowbreak score}, and \texttt{quiz\_\allowbreak drop\_\allowbreak pct}.
+\end{itemize}
+
+Three models are trained in \texttt{train.py}:
+\begin{itemize}
+    \item \textbf{CatBoost:} 500 iterations, depth 6, learning rate 0.05, \texttt{Logloss} loss, and \texttt{AUC} metric. Saved as \texttt{catboost\_\allowbreak risk.cbm} and served with TreeSHAP~\cite{lundberg2020trees}.
+    \item \textbf{XGBoost~\cite{chen2016xgboost}:} Histogram trees (\texttt{tree\_\allowbreak method="hist"}), 500 estimators, max depth 6, learning rate 0.05, subsample 0.8, and column sample 0.8. Saved as \texttt{xgboost\_\allowbreak risk.json} for comparison on the same split.
+    \item \textbf{MLP Baseline:} \texttt{StandardScaler} with a single-hidden-layer \texttt{MLP\allowbreak Classifier} (64 ReLU units, up to 300 iterations).
+\end{itemize}
+
+\subsection{Benchmark Results}
+Tests ran on 130,372 OULAD snapshots~\cite{kuzilek2017oulad}, split 70\%/30\% by enrollment (91,260 train; 39,112 test; 52.79\% positive rate). ADASYN was skipped because the classes are balanced. Table~\ref{tab:ew-benchmark} shows overall holdout results.
+
+\begin{table}[H]
+\centering
+\caption{Overall 30\% holdout benchmark results on OULAD (\texttt{benchmark\_\allowbreak results.json})}
+\label{tab:ew-benchmark}
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Precision} & \textbf{Recall} & \textbf{F1} & \textbf{ROC-AUC} & \textbf{PR-AUC} \\
+\midrule
+CatBoost & 0.8120 & 0.8683 & 0.7589 & 0.8099 & 0.8952 & 0.9212 \\
+XGBoost & 0.8113 & 0.8645 & 0.7620 & 0.8100 & 0.8946 & 0.9209 \\
+MLP Baseline & 0.8108 & 0.8676 & 0.7572 & 0.8086 & 0.8932 & 0.9198 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across checkpoints (9,778 test rows each), CatBoost ROC-AUC rises from 0.8211 at 10\% progress to 0.8911 at 25\%, 0.9053 at 33\%, and 0.9407 at 50\% (XGBoost: 0.8206, 0.8899, 0.9045, and 0.9405). CatBoost is selected for its highest overall ROC-AUC, PR-AUC, and accuracy.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{images/early_warning/metrics_by_course_progress.png}
+    \caption{Model comparison across course progress checkpoints (10\%, 25\%, 33\%, 50\%)}
+    \label{fig:impl-ew-benchmark}
+\end{figure}

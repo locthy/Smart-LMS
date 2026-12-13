@@ -1,0 +1,44 @@
+\section{Frontend and Moodle Integration}
+
+\subsection{Source Code Organization}
+Aligned with the mockups in Section~4.4 (Figures~\ref{fig:ui-flow-student}--\ref{fig:ui-profile}), the frontend keeps UI components separate from Moodle core files.
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox[c][5.5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot of the Frontend / Moodle UI module folder structure]}}}
+    \caption{Source code organization for the Frontend UI layer}
+    \label{fig:impl-fe-tree}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{src/pages/:} Role-based views matching Section~4.4: Login, Student Dashboard, Course Detail, Lecturer Dashboard, Learning Material Management, Admin Dashboard, Course Management, Notification Center, and Profile Management.
+    \item \textbf{src/components/\allowbreak ai\_assist/:} Course-scoped chat widget (Figure~\ref{fig:ui-ai-assist}) showing answers, loading states, and clickable source links.
+    \item \textbf{src/components/\allowbreak early\_\allowbreak warning/:} Risk indicators and TreeSHAP factor cards for students (Figure~\ref{fig:ui-early-warning-student}) and lecturers (Figure~\ref{fig:ui-early-warning-lecturer}).
+    \item \textbf{src/components/\allowbreak deadline\_\allowbreak extension/:} Forms for extension requests and the lecturer Approve/Reject queue.
+    \item \textbf{src/hooks/ \& src/services/:} State management and Moodle web service wrappers (AI service keys stay on the backend).
+    \item \textbf{dist/ \& build configs:} Production bundle and build config (\texttt{package.json}, bundler, and Tailwind CSS).
+\end{itemize}
+
+\subsection{Role-Based Views}
+\begin{itemize}
+    \item \textbf{Student:} Dashboard with courses, deadlines, and risk status; Course Detail links to AI Assist, personal Early Warning feedback, and Deadline Extension requests.
+    \item \textbf{Lecturer:} Dashboard with course analytics and alerts; access to Learning Material Management, Early Warning Module explanations, and the Deadline Extension queue.
+    \item \textbf{Administrator:} Admin Dashboard and Course Management, plus shared Notification and Profile pages.
+\end{itemize}
+
+\subsection{Loading Assets in Moodle}
+To add the frontend bundle without editing Moodle Core, it is loaded through Moodle's RequireJS/AMD system:
+\begin{enumerate}
+    \item Copy the built bundle (e.g., \texttt{smartlms\_\allowbreak ui.min.js}) into the theme or plugin \texttt{js/} folder.
+    \item Register its path and shim in \texttt{amd/\allowbreak src/\allowbreak config.js} via \texttt{window.\allowbreak requirejs.\allowbreak config(...)}.
+    \item Create a wrapper in \texttt{amd/\allowbreak src/\allowbreak widgetjs.js} declaring the bundle as an AMD dependency.
+    \item Add an initializer in \texttt{amd/\allowbreak src/\allowbreak widget.js} that mounts the UI with the user role, course ID, and \texttt{sesskey}.
+    \item Call the AMD module from the theme's \texttt{config.php} or plugin footer hook.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \fbox{\parbox[c][5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot showing Moodle AMD integration (\texttt{amd/\allowbreak src/\allowbreak config.js} and compiled asset inside theme/plugin folder)]}}}
+    \caption{Integrating bundled frontend assets into Moodle via AMD}
+    \label{fig:impl-moodle-amd}
+\end{figure}

@@ -26,7 +26,14 @@
 \usepackage{lscape}
 \linespread{1.5}
 \setlength{\parindent}{0pt}
+\emergencystretch=1.5em
 \usepackage{hyperref}
+\usepackage{xurl}
+\Urlmuskip=0mu\relax
+\appto\biburlsetup{\Urlmuskip=0mu\relax}
+\setcounter{biburllcpenalty}{100}
+\setcounter{biburlucpenalty}{200}
+\setcounter{biburlnumpenalty}{300}
 \usepackage{longtable}
 \hypersetup{
     colorlinks,
@@ -80,6 +87,8 @@
 
 \input{sections/ack}
 
+\input{workload}
+
 %\input{sections/abstract}
 
 \input{sections/table-of-glossary}
@@ -126,6 +135,9 @@
 
 \chapter{Software Architecture Design}
 \input{sections/4. Software Architecture Design/4. Software Architecture Design.tex}
+
+\chapter{System Implementation}
+\input{sections/5. System Implementation and Deployment/5. System Implementation and Deployment.tex}
 
 \chapter{Conclusion}
 

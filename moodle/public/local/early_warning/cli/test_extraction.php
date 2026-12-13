@@ -32,7 +32,7 @@ Options:
   -h, --help            Show this help message.
   --courseid=ID         Target course ID (defaults to first AISEED_COURSE_1 course).
   --week=N              Optional explicit current_week override.
-  --persist=0|1         Whether to save snapshots to local_risk_snapshots (default: 1).
+  --persist=0|1         Whether to save snapshots to local_early_warning_snapshots (default: 1).
 
 Example:
   php moodle/public/local/early_warning/cli/test_extraction.php --persist=1
