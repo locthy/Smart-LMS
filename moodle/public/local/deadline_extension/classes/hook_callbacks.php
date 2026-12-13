@@ -43,7 +43,8 @@ class hook_callbacks {
         if (during_initial_install() || !get_config('local_deadline_extension', 'version')) {
             return;
         }
-        if (!isloggedin() || isguestuser() || empty($PAGE->course) || (int) $PAGE->course->id === SITEID) {
+        $course = $PAGE->course;
+        if (!isloggedin() || isguestuser() || !$course || (int) $course->id === SITEID) {
             return;
         }
 
@@ -52,14 +53,15 @@ class hook_callbacks {
             return;
         }
 
-        $courseid = (int) $PAGE->course->id;
+        $courseid = (int) $course->id;
         $coursecontext = \context_course::instance($courseid);
         $secondary = $hook->get_secondaryview();
 
         $cmid = 0;
-        if ($context->contextlevel === CONTEXT_MODULE && !empty($PAGE->cm)) {
-            if (in_array($PAGE->cm->modname, extension_manager::SUPPORTED_MODULES, true)) {
-                $cmid = (int) $PAGE->cm->id;
+        $cm = $PAGE->cm;
+        if ($context->contextlevel === CONTEXT_MODULE && $cm) {
+            if (in_array($cm->modname, extension_manager::SUPPORTED_MODULES, true)) {
+                $cmid = (int) $cm->id;
             }
         }
 
@@ -125,15 +127,16 @@ class hook_callbacks {
      * @param before_footer_html_generation $hook
      */
     public static function before_footer_html_generation(before_footer_html_generation $hook): void {
-        global $PAGE, $OUTPUT;
+        global $PAGE;
 
         if (during_initial_install() || !get_config('local_deadline_extension', 'version')) {
             return;
         }
+        $course = $PAGE->course;
         if (!isloggedin() || isguestuser() || in_array($PAGE->pagelayout, self::EXCLUDED_LAYOUTS, true)) {
             return;
         }
-        if (empty($PAGE->course) || (int) $PAGE->course->id === SITEID) {
+        if (!$course || (int) $course->id === SITEID) {
             return;
         }
 
@@ -143,7 +146,7 @@ class hook_callbacks {
             return;
         }
 
-        $courseid = (int) $PAGE->course->id;
+        $courseid = (int) $course->id;
         $coursecontext = \context_course::instance($courseid);
         $canrequest = has_capability('local/deadline_extension:request', $coursecontext);
         $canviewown = has_capability('local/deadline_extension:viewown', $coursecontext);
@@ -154,13 +157,14 @@ class hook_callbacks {
         }
 
         $reqparams = ['courseid' => $courseid];
-        if ($isactivityview && !empty($PAGE->cm)) {
-            $reqparams['cmid'] = (int) $PAGE->cm->id;
+        $cm = $PAGE->cm;
+        if ($isactivityview && $cm) {
+            $reqparams['cmid'] = (int) $cm->id;
         }
 
         $pendingcount = $canreview ? extension_manager::count_pending_requests($courseid) : 0;
 
-        $hook->add_html($OUTPUT->render_from_template('local_deadline_extension/course_action_bar', [
+        $hook->add_html($hook->renderer->render_from_template('local_deadline_extension/course_action_bar', [
             'uniqid' => uniqid(),
             'canrequest' => $canrequest,
             'canviewown' => $canviewown && !$canreview,

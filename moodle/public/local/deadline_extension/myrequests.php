@@ -47,14 +47,15 @@ $badgeclasses = [
     extension_manager::STATUS_REJECTED => 'bg-danger text-white',
 ];
 
+$dateformat = get_string('strftimedatetimeshort', 'langconfig');
 $rows = [];
 foreach ($records as $r) {
     $rows[] = [
         'activityname' => $r->activityname,
         'typelabel' => get_string('type_' . $r->moduletype, 'local_deadline_extension'),
-        'originalstr' => $r->original_deadline ? userdate($r->original_deadline) : get_string('no_deadline', 'local_deadline_extension'),
-        'requestedstr' => userdate($r->requested_deadline),
-        'approvedstr' => $r->approved_deadline ? userdate($r->approved_deadline) : '—',
+        'originalstr' => $r->original_deadline ? userdate($r->original_deadline, $dateformat) : get_string('no_deadline', 'local_deadline_extension'),
+        'requestedstr' => userdate($r->requested_deadline, $dateformat),
+        'approvedstr' => $r->approved_deadline ? userdate($r->approved_deadline, $dateformat) : '—',
         'reason' => $r->reason,
         'attachments' => $r->attachments,
         'hasattachments' => $r->hasattachments,
