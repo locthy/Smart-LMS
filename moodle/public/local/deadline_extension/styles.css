@@ -33,3 +33,19 @@
 .local-de-review-panel {
     border-left: 4px solid var(--bs-primary, #0f6cbf);
 }
+
+.local-de-dashsummary {
+    border-left: 4px solid var(--bs-warning, #f0ad4e);
+    background: var(--bs-warning-bg-subtle, #fff8e6);
+    border-radius: .5rem;
+}
+
+.local-de-card-pill,
+.local-de-dash-pill {
+    font-weight: 600;
+    transition: filter .15s ease;
+}
+.local-de-card-pill:hover,
+.local-de-dash-pill:hover {
+    filter: brightness(.95);
+}

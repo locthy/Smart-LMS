@@ -658,6 +658,57 @@ class extension_manager {
     }
 
     /**
+     * Get pending extension counts grouped by course for all courses a teacher can review.
+     *
+     * @param int $userid Teacher user ID.
+     * @return array<int, array{courseid:int, shortname:string, fullname:string, count:int}>
+     */
+    public static function get_pending_counts_for_teacher(int $userid): array {
+        global $DB;
+
+        $courses = enrol_get_users_courses($userid, true, 'id, shortname, fullname');
+        if (empty($courses)) {
+            return [];
+        }
+
+        $reviewable = [];
+        foreach ($courses as $course) {
+            $ctx = \context_course::instance((int) $course->id);
+            if (has_capability('local/deadline_extension:review', $ctx, $userid)) {
+                $reviewable[(int) $course->id] = $course;
+            }
+        }
+        if (empty($reviewable)) {
+            return [];
+        }
+
+        [$insql, $inparams] = $DB->get_in_or_equal(array_keys($reviewable), SQL_PARAMS_NAMED);
+        $inparams['status'] = self::STATUS_PENDING;
+        $sql = "SELECT courseid, COUNT(id) AS cnt
+                  FROM {local_deadline_extension}
+                 WHERE courseid {$insql} AND status = :status
+              GROUP BY courseid";
+        $rows = $DB->get_records_sql($sql, $inparams);
+
+        $result = [];
+        foreach ($rows as $row) {
+            $cid = (int) $row->courseid;
+            $cnt = (int) $row->cnt;
+            if ($cnt <= 0 || !isset($reviewable[$cid])) {
+                continue;
+            }
+            $c = $reviewable[$cid];
+            $result[$cid] = [
+                'courseid' => $cid,
+                'shortname' => format_string($c->shortname),
+                'fullname' => format_string($c->fullname),
+                'count' => $cnt,
+            ];
+        }
+        return $result;
+    }
+
+    /**
      * Enrich request records with student/reviewer names, activity titles, and File API links.
      *
      * @param array $records

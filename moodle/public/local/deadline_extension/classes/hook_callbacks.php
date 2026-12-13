@@ -127,15 +127,21 @@ class hook_callbacks {
      * @param before_footer_html_generation $hook
      */
     public static function before_footer_html_generation(before_footer_html_generation $hook): void {
-        global $PAGE;
+        global $PAGE, $USER;
 
         if (during_initial_install() || !get_config('local_deadline_extension', 'version')) {
             return;
         }
-        $course = $PAGE->course;
         if (!isloggedin() || isguestuser() || in_array($PAGE->pagelayout, self::EXCLUDED_LAYOUTS, true)) {
             return;
         }
+
+        if ($PAGE->pagetype === 'my-index') {
+            self::render_dashboard_badges($hook, (int) $USER->id);
+            return;
+        }
+
+        $course = $PAGE->course;
         if (!$course || (int) $course->id === SITEID) {
             return;
         }
@@ -175,6 +181,50 @@ class hook_callbacks {
             'requesturl' => (new \moodle_url('/local/deadline_extension/request.php', $reqparams))->out(false),
             'myrequestsurl' => (new \moodle_url('/local/deadline_extension/myrequests.php', ['courseid' => $courseid]))->out(false),
             'manageurl' => (new \moodle_url('/local/deadline_extension/manage.php', ['courseid' => $courseid]))->out(false),
+        ]));
+    }
+
+    /**
+     * Inject pending deadline extension badges under course categories on Dashboard and My Courses.
+     *
+     * @param before_footer_html_generation $hook
+     * @param int $userid
+     */
+    private static function render_dashboard_badges(before_footer_html_generation $hook, int $userid): void {
+        $pendingcourses = extension_manager::get_pending_counts_for_teacher($userid);
+        if (empty($pendingcourses)) {
+            return;
+        }
+
+        $items = [];
+        $payload = [];
+        foreach ($pendingcourses as $cid => $info) {
+            $cnt = (int) $info['count'];
+            $label = $cnt === 1
+                ? get_string('dashboard_pending_single', 'local_deadline_extension')
+                : get_string('dashboard_pending_plural', 'local_deadline_extension', $cnt);
+            $url = (new \moodle_url('/local/deadline_extension/manage.php', [
+                'courseid' => $cid,
+                'status' => extension_manager::STATUS_PENDING,
+            ]))->out(false);
+            $items[] = [
+                'courseid' => $cid,
+                'shortname' => $info['shortname'],
+                'fullname' => $info['fullname'],
+                'count' => $cnt,
+                'label' => $label,
+                'url' => $url,
+            ];
+            $payload[(string) $cid] = [
+                'label' => $label,
+                'url' => $url,
+            ];
+        }
+
+        $hook->add_html($hook->renderer->render_from_template('local_deadline_extension/dashboard_badges', [
+            'uniqid' => uniqid(),
+            'courses' => $items,
+            'payloadjson' => json_encode($payload, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT),
         ]));
     }
 }
