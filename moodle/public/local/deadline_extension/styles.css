@@ -1,0 +1,35 @@
+/* Smart-LMS Deadline Extension plugin styles (local_deadline_extension). */
+.local-de-actionbar {
+    border-left: 4px solid var(--bs-primary, #0f6cbf);
+    background: var(--bs-tertiary-bg, #f8f9fa);
+    border-radius: .5rem;
+}
+
+.local-de-summary-card {
+    border-radius: .5rem;
+    border-left: 4px solid var(--bs-secondary-border-subtle, #dee2e6);
+}
+.local-de-summary-card.is-pending {
+    border-left-color: var(--bs-warning, #f0ad4e);
+}
+.local-de-summary-card.is-approved {
+    border-left-color: var(--bs-success, #198754);
+}
+.local-de-summary-card.is-rejected {
+    border-left-color: var(--bs-danger, #dc3545);
+}
+.local-de-summary-card.is-total {
+    border-left-color: var(--bs-primary, #0f6cbf);
+}
+
+.local-de-table th {
+    white-space: nowrap;
+}
+.local-de-reason {
+    max-width: 280px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.local-de-review-panel {
+    border-left: 4px solid var(--bs-primary, #0f6cbf);
+}

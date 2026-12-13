@@ -1,0 +1,142 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+}}
+{{!
+    @template local_deadline_extension/manage_requests
+
+    Lecturer approval queue and summary cards.
+}}
+<div class="local-de-page">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card local-de-summary-card is-total shadow-sm">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-body-secondary">{{#str}}summary_total, local_deadline_extension{{/str}}</div>
+                    <div class="fs-4 fw-bold">{{counts.total}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card local-de-summary-card is-pending shadow-sm">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-body-secondary">{{#str}}summary_pending, local_deadline_extension{{/str}}</div>
+                    <div class="fs-4 fw-bold text-warning-emphasis">{{counts.pending}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card local-de-summary-card is-approved shadow-sm">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-body-secondary">{{#str}}summary_approved, local_deadline_extension{{/str}}</div>
+                    <div class="fs-4 fw-bold text-success">{{counts.approved}}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card local-de-summary-card is-rejected shadow-sm">
+                <div class="card-body py-2 px-3">
+                    <div class="small text-body-secondary">{{#str}}summary_rejected, local_deadline_extension{{/str}}</div>
+                    <div class="fs-4 fw-bold text-danger">{{counts.rejected}}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <ul class="nav nav-pills">
+            {{#filters}}
+                <li class="nav-item">
+                    <a class="nav-link {{#active}}active{{/active}}" href="{{url}}">
+                        {{label}} <span class="badge bg-secondary ms-1">{{count}}</span>
+                    </a>
+                </li>
+            {{/filters}}
+        </ul>
+        <a href="{{courseurl}}" class="btn btn-outline-secondary btn-sm">
+            {{#str}}btn_back_to_course, local_deadline_extension{{/str}}
+        </a>
+    </div>
+
+    {{^hasrequests}}
+        <div class="alert alert-info mb-0">
+            {{#str}}no_requests_teacher, local_deadline_extension{{/str}}
+        </div>
+    {{/hasrequests}}
+
+    {{#hasrequests}}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle local-de-table">
+                <thead class="table-light">
+                    <tr>
+                        <th>{{#str}}col_student, local_deadline_extension{{/str}}</th>
+                        <th>{{#str}}col_activity, local_deadline_extension{{/str}}</th>
+                        <th>{{#str}}col_original_deadline, local_deadline_extension{{/str}}</th>
+                        <th>{{#str}}col_requested_deadline, local_deadline_extension{{/str}}</th>
+                        <th>{{#str}}col_final_deadline, local_deadline_extension{{/str}}</th>
+                        <th>{{#str}}col_reason, local_deadline_extension{{/str}}</th>
+                        <th>{{#str}}col_evidence, local_deadline_extension{{/str}}</th>
+                        <th>{{#str}}col_status, local_deadline_extension{{/str}}</th>
+                        <th>{{#str}}col_actions, local_deadline_extension{{/str}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#requests}}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{studentname}}</div>
+                                <div class="small text-body-secondary">{{studentemail}}</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold">{{activityname}}</div>
+                                <span class="badge bg-light text-dark border">{{typelabel}}</span>
+                            </td>
+                            <td class="small">{{originalstr}}</td>
+                            <td class="small fw-semibold">{{requestedstr}}</td>
+                            <td class="small">{{approvedstr}}</td>
+                            <td><div class="local-de-reason small">{{reason}}</div></td>
+                            <td>
+                                {{#hasattachments}}
+                                    <ul class="list-unstyled mb-0 small">
+                                        {{#attachments}}
+                                            <li>
+                                                <a href="{{url}}">
+                                                    <i class="icon fa fa-paperclip fa-fw" aria-hidden="true"></i>{{filename}}
+                                                </a>
+                                            </li>
+                                        {{/attachments}}
+                                    </ul>
+                                {{/hasattachments}}
+                                {{^hasattachments}}
+                                    <span class="text-body-secondary small">{{#str}}no_attachment, local_deadline_extension{{/str}}</span>
+                                {{/hasattachments}}
+                            </td>
+                            <td>
+                                <span class="badge {{statusbadge}}">{{statuslabel}}</span>
+                                {{#reviewername}}
+                                    <div class="small text-body-secondary mt-1">{{reviewername}}</div>
+                                {{/reviewername}}
+                            </td>
+                            <td>
+                                {{#ispending}}
+                                    <a href="{{reviewurl}}" class="btn btn-primary btn-sm">
+                                        {{#str}}action_review, local_deadline_extension{{/str}}
+                                    </a>
+                                {{/ispending}}
+                                {{^ispending}}
+                                    <a href="{{reviewurl}}" class="btn btn-outline-secondary btn-sm">
+                                        {{#str}}action_view_override, local_deadline_extension{{/str}}
+                                    </a>
+                                {{/ispending}}
+                            </td>
+                        </tr>
+                    {{/requests}}
+                </tbody>
+            </table>
+        </div>
+    {{/hasrequests}}
+</div>
