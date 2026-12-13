@@ -25,6 +25,15 @@
 
 \noindent\textit{Note:} The Early Warning Module tables use the prefix \texttt{mdl\_local\_\allowbreak early\_\allowbreak warning\_} inside the Moodle PostgreSQL database. For the AI Learning Assistant, the PostgreSQL and Qdrant tables show the target persistent schema; the current version stores course material indexes locally (\texttt{store.json} and \texttt{embeddings.npz}).
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd/erd_deadline_extension.png}
+    \caption{Deadline Extension Module ERD (\texttt{mdl\_local\_deadline\_extension} and Moodle Core Tables)}
+    \label{fig:erd-deadline-extension}
+\end{figure}
+
+\noindent\textbf{Deadline Extension Schema Details:} The \texttt{local\_deadline\_extension} plugin introduces the \texttt{mdl\_local\_deadline\_extension} table in Moodle's PostgreSQL database, linking each request to \texttt{mdl\_user} (\texttt{userid} and \texttt{reviewed\_by}), \texttt{mdl\_course} (\texttt{courseid}), the target assessment (\texttt{moduletype} $\in \{\text{assign}, \text{quiz}\}$ and \texttt{instanceid}), Moodle's File API (\texttt{mdl\_files} via \texttt{component='local\_deadline\_extension'}, \texttt{filearea='attachment'}, \texttt{itemid=attachment\_itemid}), and the resulting user override (\texttt{overrideid} referencing \texttt{mdl\_assign\_overrides} or \texttt{mdl\_quiz\_overrides}). Three secondary indexes (\texttt{course\_status\_ix}, \texttt{user\_course\_ix}, \texttt{module\_instance\_ix}) and \texttt{cmid\_ix} support fast lecturer queue filtering, duplicate-pending checks, and student history queries.
+
 \subsection{Class Diagram}
 \begin{figure}[H]
     \centering
