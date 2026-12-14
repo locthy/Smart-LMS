@@ -54,14 +54,4 @@ Figure~\ref{fig:arch-overview} illustrates the high-level Layered Architecture o
     \label{fig:arch-deployment}
 \end{figure}
 
-Figure~\ref{fig:arch-deployment} maps the runtime execution nodes defined in \texttt{docker-compose.yml} and hybrid development mode: client browsers connect over HTTP (\texttt{:8000}) to the Moodle PHP~8.5 runtime (\texttt{lms-moodle} or host PHP) backed by \texttt{moodledata}, while Docker Desktop hosts \texttt{lms-postgres} (\texttt{postgres:17-alpine}, port \texttt{5433:5432}) and \texttt{lms-ai-service} (Uvicorn FastAPI, port \texttt{8001:8001}), communicating with external/host LLM (\texttt{:1234/v1}) and SMTP/Mailpit services.
-
-\subsection{Component and Connector View}
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth, keepaspectratio]{images/architecture_diagram/component_connector_view.png}
-    \caption{Smart-LMS Component and Connector View}
-    \label{fig:arch-component-connector}
-\end{figure}
-
-Figure~\ref{fig:arch-component-connector} details the runtime components and typed connectors: Moodle hooks and forms connect \texttt{local\_deadline\_extension} to Moodle Core subsystems (Override API, File API, Messaging API, PostgreSQL DML), whereas \texttt{local\_ai\_qa} and \texttt{local\_early\_warning} invoke the FastAPI Gateway over REST/JSON with \texttt{X-API-Key} authentication.
+Figure~\ref{fig:arch-deployment} maps the runtime execution nodes defined in \texttt{docker-compose.yml} and hybrid development mode: client browsers connect over HTTP (\texttt{:8000}) to the Moodle PHP~8.5 runtime (\texttt{lms-moodle} or host PHP) backed by \texttt{moodledata}, while Docker Desktop hosts \texttt{lms-postgres} (\texttt{postgres:17-alpine}, port \texttt{5432:5432}) and \texttt{lms-ai-service} (Uvicorn FastAPI, port \texttt{8001:8001}), communicating with external/host LLM (\texttt{:1234/v1}) and SMTP/Mailpit services.

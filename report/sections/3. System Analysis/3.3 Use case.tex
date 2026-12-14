@@ -363,16 +363,16 @@ Exception Flow &
 Use-case ID & UC-STU-08 \\ \hline
 Use-case name & View Schedule \\ \hline
 Author & Dinh Cao Thien Loc \\ \hline
-Description & Allows the student to view their academic timetable, including classes, assignment deadlines, and exam dates on a calendar interface. \\ \hline
+Description & Allows the student to view their assignment deadlines, and exam dates on a calendar interface. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student navigates to the ``Schedule'' or ``Calendar'' module. \\ \hline
 Precondition &
 1. The Student is authenticated and enrolled in at least one course. \par
-2. Classes and events are mapped to a timetable. \\ \hline
+2. Assignments and events are mapped to a timetable. \\ \hline
 Postcondition & The Student successfully views their academic timetable and upcoming deadlines. \\ \hline
 Normal Flow &
 1. The Student opens the calendar view (daily, weekly, or monthly). \par
-2. The system retrieves class timings, assignment deadlines, and exam dates related to the Student's enrollments. \par
+2. The system retrieves assignment deadlines, and exam dates related to the Student's enrollments. \par
 3. The system plots these events onto a visual calendar interface. \par
 4. The Student clicks on a specific event to view location, time, and details. \\ \hline
 Alternative Flow & N/A. \\ \hline
@@ -1339,7 +1339,7 @@ Exception Flow &
 \hline
 Use-case ID & UC-STU-10 \\ \hline
 Use-case name & Request Deadline Extension \\ \hline
-Author & Smart-LMS Team \\ \hline
+Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows an enrolled student to submit a deadline extension request for an Assignment or Quiz in a course, specifying a new deadline, written justification, and optional supporting evidence via the Moodle File API. \\ \hline
 Actor & Student \\ \hline
 Trigger & The student clicks ``Request Deadline Extension'' from the course action bar, activity page, or secondary navigation menu. \\ \hline
@@ -1379,7 +1379,7 @@ Exception Flow &
 \hline
 Use-case ID & UC-STU-11 \\ \hline
 Use-case name & View My Extension Requests \\ \hline
-Author & Smart-LMS Team \\ \hline
+Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows a student to track all deadline extension requests they submitted in a course, including statuses, granted deadlines, uploaded files, and reviewer feedback. \\ \hline
 Actor & Student \\ \hline
 Trigger & The student opens ``My Extension Requests'' (\texttt{myrequests.php}) from the course action bar or secondary navigation. \\ \hline
@@ -1408,7 +1408,7 @@ Exception Flow &
 \hline
 Use-case ID & UC-016 \\ \hline
 Use-case name & Review and Decide Extension Requests \\ \hline
-Author & Smart-LMS Team \\ \hline
+Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows a course teacher or manager to inspect pending student deadline extension requests, download supporting evidence, and either approve (automatically applying a Moodle user override) or reject each request. \\ \hline
 Actor & Teacher, Moodle Core (Overrides \& Messaging) \\ \hline
 Trigger & The teacher clicks ``Review Extension Requests'' from the course action bar or ``Extension Requests'' in secondary navigation. \\ \hline

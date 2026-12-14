@@ -15,6 +15,13 @@
     \label{fig:erd-ai-service}
 \end{figure}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd/erd_deadline_extension.png}
+    \caption{Deadline Extension Module ERD (\texttt{mdl\_local\_deadline\_extension} and Moodle Core Tables)}
+    \label{fig:erd-deadline-extension}
+\end{figure}
+
 \subsection{Relational Mapping}
 \begin{figure}[H]
     \centering
@@ -27,24 +34,15 @@
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd/erd_deadline_extension.png}
-    \caption{Deadline Extension Module ERD (\texttt{mdl\_local\_deadline\_extension} and Moodle Core Tables)}
-    \label{fig:erd-deadline-extension}
+    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd/relational_deadline_extension.png}
+    \caption{Deadline Extension Module Relational Schema (\texttt{mdl\_local\_deadline\_extension})}
+    \label{fig:relational-deadline-extension}
 \end{figure}
-
-\noindent\textbf{Deadline Extension Schema Details:} The \texttt{local\_deadline\_extension} plugin introduces the \texttt{mdl\_local\_deadline\_extension} table in Moodle's PostgreSQL database, linking each request to \texttt{mdl\_user} (\texttt{userid} and \texttt{reviewed\_by}), \texttt{mdl\_course} (\texttt{courseid}), the target assessment (\texttt{moduletype} $\in \{\text{assign}, \text{quiz}\}$ and \texttt{instanceid}), Moodle's File API (\texttt{mdl\_files} via \texttt{component='local\_deadline\_extension'}, \texttt{filearea='attachment'}, \texttt{itemid=attachment\_itemid}), and the resulting user override (\texttt{overrideid} referencing \texttt{mdl\_assign\_overrides} or \texttt{mdl\_quiz\_overrides}). Three secondary indexes (\texttt{course\_status\_ix}, \texttt{user\_course\_ix}, \texttt{module\_instance\_ix}) and \texttt{cmid\_ix} support fast lecturer queue filtering, duplicate-pending checks, and student history queries.
 
 \subsection{Class Diagram}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/class_smart_lms.png}
+    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/class_deadline_extension.png}
     \caption{Smart LMS Class Diagram}
     \label{fig:class-diagram}
-\end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/class_deadline_extension.png}
-    \caption{Deadline Extension Module Class Diagram (\texttt{local\_deadline\_extension})}
-    \label{fig:class-deadline-extension}
 \end{figure}
