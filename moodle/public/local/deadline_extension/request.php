@@ -92,11 +92,15 @@ if ($mform->is_cancelled()) {
 }
 
 echo $OUTPUT->header();
+echo html_writer::start_div('local-de-page');
 echo $OUTPUT->heading(get_string('page_request_title', 'local_deadline_extension'));
 echo html_writer::div(
-    html_writer::link($myrequestsurl, get_string('btn_my_requests', 'local_deadline_extension'), ['class' => 'btn btn-outline-primary btn-sm me-2']) .
-    html_writer::link($courseurl, get_string('btn_back_to_course', 'local_deadline_extension'), ['class' => 'btn btn-outline-secondary btn-sm']),
+    html_writer::link($myrequestsurl, get_string('btn_my_requests', 'local_deadline_extension'), ['class' => 'btn local-de-btn-outline btn-sm me-2']) .
+    html_writer::link($courseurl, get_string('btn_back_to_course', 'local_deadline_extension'), ['class' => 'btn local-de-btn-outline btn-sm']),
     'mb-3'
 );
+echo html_writer::start_div('local-de-form-card');
 $mform->display();
+echo html_writer::end_div();
+echo html_writer::end_div();
 echo $OUTPUT->footer();

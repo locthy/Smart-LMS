@@ -923,4 +923,36 @@ class extension_manager {
             debugging('local_deadline_extension: failed sending student notification: ' . $e->getMessage(), DEBUG_DEVELOPER);
         }
     }
+
+    /**
+     * Build two-letter uppercase initials for avatar circles in request queues.
+     *
+     * @param string $fullname
+     * @return string
+     */
+    public static function get_user_initials(string $fullname): string {
+        $parts = preg_split('/\s+/u', trim($fullname)) ?: [];
+        $parts = array_values(array_filter($parts, static fn(string $p): bool => $p !== ''));
+        if (empty($parts)) {
+            return '?';
+        }
+        $first = \core_text::substr($parts[0], 0, 1);
+        $last = count($parts) > 1 ? \core_text::substr($parts[count($parts) - 1], 0, 1) : '';
+        return \core_text::strtoupper($first . $last);
+    }
+
+    /**
+     * Map workflow status to Figma pill CSS modifier class.
+     *
+     * @param string $status
+     * @return string
+     */
+    public static function get_status_pill_class(string $status): string {
+        $map = [
+            self::STATUS_PENDING => 'is-pending',
+            self::STATUS_APPROVED => 'is-approved',
+            self::STATUS_REJECTED => 'is-rejected',
+        ];
+        return $map[$status] ?? 'is-neutral';
+    }
 }

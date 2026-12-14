@@ -9,19 +9,24 @@
 {{!
     @template local_deadline_extension/dashboard_badges
 
-    Injects pending deadline extension badges below each course category on Dashboard / My Courses
-    and provides a compact summary strip at the top of the page.
+    Figma-styled pending deadline extension dot-pills below each course category on Dashboard / My Courses
+    plus a clean white summary card above Course overview.
 }}
-<div id="local-de-dashsummary-{{uniqid}}" class="local-de-dashsummary border p-2 px-3 mb-3 d-flex flex-wrap align-items-center gap-2 shadow-sm d-print-none">
-    <span class="fw-semibold small d-flex align-items-center gap-1">
-        <i class="icon fa fa-clock-o fa-fw text-warning-emphasis m-0" aria-hidden="true"></i>
-        {{#str}}dashboard_summary_title, local_deadline_extension{{/str}}
-    </span>
-    {{#courses}}
-        <a href="{{url}}" class="badge rounded-pill text-bg-warning text-decoration-none local-de-dash-pill" title="{{fullname}}">
-            {{shortname}} &middot; {{label}}
-        </a>
-    {{/courses}}
+<div id="local-de-dashsummary-{{uniqid}}" class="local-de-dashsummary mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 d-print-none">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="local-de-icon-box is-amber" style="width:30px;height:30px;font-size:0.85rem;">
+            <i class="icon fa fa-clock-o fa-fw m-0" aria-hidden="true"></i>
+        </span>
+        <span class="fw-semibold small" style="color:#111827;">
+            {{#str}}dashboard_summary_title, local_deadline_extension{{/str}}
+        </span>
+        {{#courses}}
+            <a href="{{url}}" class="local-de-dash-pill" title="{{fullname}}">
+                <span class="local-de-pill-dot" aria-hidden="true"></span>
+                {{shortname}} &middot; {{label}}
+            </a>
+        {{/courses}}
+    </div>
 </div>
 {{#js}}
 (function() {
@@ -55,8 +60,11 @@
 
             var link = document.createElement('a');
             link.href = info.url;
-            link.className = 'badge rounded-pill text-bg-warning text-decoration-none local-de-card-pill';
-            link.innerHTML = '<i class="icon fa fa-clock-o fa-fw me-1" aria-hidden="true"></i>';
+            link.className = 'local-de-card-pill';
+            var dot = document.createElement('span');
+            dot.className = 'local-de-pill-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            link.appendChild(dot);
             link.appendChild(document.createTextNode(info.label));
             wrap.appendChild(link);
 

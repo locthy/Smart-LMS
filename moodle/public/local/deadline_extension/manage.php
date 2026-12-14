@@ -91,8 +91,10 @@ foreach ($records as $r) {
     $rows[] = [
         'studentname' => $r->studentname,
         'studentemail' => $r->studentemail,
+        'initials' => extension_manager::get_user_initials((string) $r->studentname),
         'activityname' => $r->activityname,
         'typelabel' => get_string('type_' . $r->moduletype, 'local_deadline_extension'),
+        'searchtext' => trim($r->studentname . ' ' . $r->studentemail . ' ' . $r->activityname),
         'originalstr' => $r->original_deadline ? userdate($r->original_deadline, $dateformat) : get_string('no_deadline', 'local_deadline_extension'),
         'requestedstr' => userdate($r->requested_deadline, $dateformat),
         'approvedstr' => $r->approved_deadline ? userdate($r->approved_deadline, $dateformat) : '—',
@@ -100,6 +102,7 @@ foreach ($records as $r) {
         'attachments' => $r->attachments,
         'hasattachments' => $r->hasattachments,
         'statusbadge' => $badgeclasses[$r->status] ?? 'bg-secondary text-white',
+        'statuspill' => extension_manager::get_status_pill_class((string) $r->status),
         'statuslabel' => get_string('status_' . $r->status, 'local_deadline_extension'),
         'reviewername' => $r->reviewername,
         'ispending' => $r->status === extension_manager::STATUS_PENDING,
@@ -110,6 +113,7 @@ foreach ($records as $r) {
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('page_manage_title', 'local_deadline_extension'));
 echo $OUTPUT->render_from_template('local_deadline_extension/manage_requests', [
+    'uniqid' => uniqid(),
     'counts' => $counts,
     'filters' => $filters,
     'courseurl' => (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false),

@@ -9,14 +9,23 @@
 {{!
     @template local_deadline_extension/course_action_bar
 
-    Quick-access action bar injected into course and assignment/quiz pages.
+    Figma-aligned quick-access action card injected into course and assignment/quiz pages.
 }}
-<div id="local-de-actionbar-{{uniqid}}" class="local-de-actionbar border p-3 mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 shadow-sm d-print-none">
-    <div class="d-flex align-items-center gap-2">
-        <i class="icon fa fa-clock-o fa-fw text-primary fs-5 m-0" aria-hidden="true"></i>
+<div id="local-de-actionbar-{{uniqid}}" class="local-de-actionbar mb-3 d-flex flex-wrap align-items-center justify-content-between gap-3 d-print-none">
+    <div class="d-flex align-items-center gap-3">
+        <span class="local-de-icon-box is-blue">
+            <i class="icon fa fa-clock-o fa-fw m-0" aria-hidden="true"></i>
+        </span>
         <div>
-            <div class="fw-semibold">{{#str}}actionbar_title, local_deadline_extension{{/str}}</div>
-            <div class="small text-body-secondary">
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="fw-bold" style="color:#111827;">{{#str}}actionbar_title, local_deadline_extension{{/str}}</span>
+                {{#haspending}}
+                    <span class="local-de-pill is-pending">
+                        <span class="local-de-pill-dot" aria-hidden="true"></span>{{pendinglabel}}
+                    </span>
+                {{/haspending}}
+            </div>
+            <div class="small" style="color:#6b7280;">
                 {{#canreview}}
                     {{#str}}actionbar_teacher_hint, local_deadline_extension{{/str}}
                 {{/canreview}}
@@ -28,24 +37,21 @@
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2">
         {{#canrequest}}
-            <a href="{{requesturl}}" class="btn btn-primary btn-sm">
+            <a href="{{requesturl}}" class="btn local-de-btn-primary btn-sm px-3 py-2">
                 <i class="icon fa fa-calendar-plus-o fa-fw me-1" aria-hidden="true"></i>
                 {{#str}}btn_request_extension, local_deadline_extension{{/str}}
             </a>
         {{/canrequest}}
         {{#canviewown}}
-            <a href="{{myrequestsurl}}" class="btn btn-outline-primary btn-sm">
+            <a href="{{myrequestsurl}}" class="btn local-de-btn-outline btn-sm px-3 py-2">
                 <i class="icon fa fa-list-alt fa-fw me-1" aria-hidden="true"></i>
                 {{#str}}btn_my_requests, local_deadline_extension{{/str}}
             </a>
         {{/canviewown}}
         {{#canreview}}
-            <a href="{{manageurl}}" class="btn btn-primary btn-sm">
+            <a href="{{manageurl}}" class="btn local-de-btn-primary btn-sm px-3 py-2">
                 <i class="icon fa fa-check-square-o fa-fw me-1" aria-hidden="true"></i>
                 {{#str}}btn_review_requests, local_deadline_extension{{/str}}
-                {{#haspending}}
-                    <span class="badge bg-warning text-dark ms-1">{{pendinglabel}}</span>
-                {{/haspending}}
             </a>
         {{/canreview}}
     </div>

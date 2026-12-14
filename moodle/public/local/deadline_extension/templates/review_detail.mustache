@@ -9,69 +9,85 @@
 {{!
     @template local_deadline_extension/review_detail
 
-    Detailed card showing a deadline extension request for lecturer review.
+    Figma 4.4.2-aligned detail card for reviewing a student deadline extension request.
 }}
-<div class="card local-de-review-panel shadow-sm mb-4">
-    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-        <div>
-            <span class="fw-bold">{{activityname}}</span>
-            <span class="badge bg-light text-dark border ms-2">{{typelabel}}</span>
+<div class="local-de-review-panel mb-4 overflow-hidden">
+    <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="background:#f9fafb;">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="fw-bold fs-6">{{activityname}}</span>
+            <span class="local-de-pill is-neutral">{{typelabel}}</span>
         </div>
-        <span class="badge {{statusbadge}}">{{statuslabel}}</span>
+        <span class="local-de-pill {{statuspill}}">
+            <span class="local-de-pill-dot" aria-hidden="true"></span>{{statuslabel}}
+        </span>
     </div>
-    <div class="card-body">
+    <div class="p-4">
         <div class="row g-3">
             <div class="col-md-6">
-                <div class="small text-body-secondary">{{#str}}col_student, local_deadline_extension{{/str}}</div>
-                <div class="fw-semibold">{{studentname}}</div>
-                <div class="small text-body-secondary">{{studentemail}}</div>
+                <div class="local-de-kpi-label mb-1">{{#str}}col_student, local_deadline_extension{{/str}}</div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="local-de-avatar">{{initials}}</span>
+                    <div>
+                        <div class="fw-semibold">{{studentname}}</div>
+                        <div class="small" style="color:#6b7280;">{{studentemail}}</div>
+                    </div>
+                </div>
             </div>
             <div class="col-md-6">
-                <div class="small text-body-secondary">{{#str}}col_submitted, local_deadline_extension{{/str}}</div>
-                <div>{{submittedstr}}</div>
+                <div class="local-de-kpi-label mb-1">{{#str}}col_submitted, local_deadline_extension{{/str}}</div>
+                <div class="fw-medium">{{submittedstr}}</div>
             </div>
             <div class="col-md-4">
-                <div class="small text-body-secondary">{{#str}}col_original_deadline, local_deadline_extension{{/str}}</div>
-                <div>{{originalstr}}</div>
+                <div class="local-de-metric-box">
+                    <div class="local-de-kpi-label">{{#str}}col_original_deadline, local_deadline_extension{{/str}}</div>
+                    <div class="fw-semibold mt-1">{{originalstr}}</div>
+                </div>
             </div>
             <div class="col-md-4">
-                <div class="small text-body-secondary">{{#str}}col_requested_deadline, local_deadline_extension{{/str}}</div>
-                <div class="fw-semibold text-primary">{{requestedstr}}</div>
+                <div class="local-de-metric-box">
+                    <div class="local-de-kpi-label">{{#str}}col_requested_deadline, local_deadline_extension{{/str}}</div>
+                    <div class="fw-bold mt-1" style="color:#0f62fe;">{{requestedstr}}</div>
+                </div>
             </div>
             <div class="col-md-4">
-                <div class="small text-body-secondary">{{#str}}col_final_deadline, local_deadline_extension{{/str}}</div>
-                <div class="fw-semibold">{{approvedstr}}</div>
+                <div class="local-de-metric-box">
+                    <div class="local-de-kpi-label">{{#str}}col_final_deadline, local_deadline_extension{{/str}}</div>
+                    <div class="fw-semibold mt-1">{{approvedstr}}</div>
+                </div>
             </div>
             <div class="col-12">
-                <div class="small text-body-secondary">{{#str}}col_reason, local_deadline_extension{{/str}}</div>
-                <div class="p-2 bg-body-tertiary rounded border local-de-reason mw-100">{{reason}}</div>
+                <div class="local-de-kpi-label mb-1">{{#str}}col_reason, local_deadline_extension{{/str}}</div>
+                <div class="p-3 rounded border local-de-reason mw-100" style="background:#f9fafb;border-color:#e5e7eb!important;">{{reason}}</div>
             </div>
             <div class="col-12">
-                <div class="small text-body-secondary">{{#str}}col_evidence, local_deadline_extension{{/str}}</div>
+                <div class="local-de-kpi-label mb-1">{{#str}}col_evidence, local_deadline_extension{{/str}}</div>
                 {{#hasattachments}}
-                    <ul class="list-unstyled mb-0">
+                    <ul class="list-unstyled mb-0 d-flex flex-wrap gap-2">
                         {{#attachments}}
                             <li>
-                                <a href="{{url}}">
-                                    <i class="icon fa fa-paperclip fa-fw" aria-hidden="true"></i>{{filename}}
+                                <a href="{{url}}" class="local-de-pill is-info text-decoration-none">
+                                    <i class="icon fa fa-paperclip fa-fw" aria-hidden="true"></i>{{filename}} ({{filesize}})
                                 </a>
-                                <span class="text-body-secondary small">({{filesize}})</span>
                             </li>
                         {{/attachments}}
                     </ul>
                 {{/hasattachments}}
                 {{^hasattachments}}
-                    <span class="text-body-secondary">{{#str}}no_attachment, local_deadline_extension{{/str}}</span>
+                    <span class="small" style="color:#6b7280;">{{#str}}no_attachment, local_deadline_extension{{/str}}</span>
                 {{/hasattachments}}
             </div>
             {{#hasreviewinfo}}
                 <div class="col-md-6">
-                    <div class="small text-body-secondary">{{#str}}col_reviewer, local_deadline_extension{{/str}}</div>
-                    <div>{{reviewername}} ({{reviewedstr}})</div>
+                    <div class="local-de-metric-box">
+                        <div class="local-de-kpi-label">{{#str}}col_reviewer, local_deadline_extension{{/str}}</div>
+                        <div class="mt-1">{{reviewername}} ({{reviewedstr}})</div>
+                    </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="small text-body-secondary">{{#str}}col_review_note, local_deadline_extension{{/str}}</div>
-                    <div>{{reviewnote}}</div>
+                    <div class="local-de-metric-box">
+                        <div class="local-de-kpi-label">{{#str}}col_review_note, local_deadline_extension{{/str}}</div>
+                        <div class="mt-1">{{reviewnote}}</div>
+                    </div>
                 </div>
             {{/hasreviewinfo}}
         </div>

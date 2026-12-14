@@ -98,10 +98,24 @@ $string['no_requests_student'] = 'You have not submitted any deadline extension 
 $string['no_requests_teacher'] = 'No deadline extension requests found for the selected filter.';
 $string['action_review'] = 'Review';
 $string['action_view_override'] = 'View';
-$string['summary_pending'] = 'Pending';
+$string['summary_pending'] = 'Pending Review';
 $string['summary_approved'] = 'Approved';
 $string['summary_rejected'] = 'Rejected';
-$string['summary_total'] = 'Total';
+$string['summary_total'] = 'Total Requests';
+$string['kpi_total_sub'] = 'All extension requests in course';
+$string['kpi_pending_sub'] = 'Awaiting lecturer decision';
+$string['kpi_approved_sub'] = 'Overrides synced to Moodle';
+$string['kpi_rejected_sub'] = 'Declined with reviewer note';
+$string['kpi_student_total_sub'] = 'Submitted in this course';
+$string['kpi_student_pending_sub'] = 'Currently under review';
+$string['kpi_student_approved_sub'] = 'Personal deadline extended';
+$string['kpi_student_rejected_sub'] = 'See reviewer feedback below';
+$string['filter_by_status'] = 'Filter by Status';
+$string['queue_card_title'] = 'Extension Requests Roster';
+$string['student_card_title'] = 'My Extension Requests & Decisions';
+$string['student_record_badge'] = 'Student Record';
+$string['search_placeholder'] = 'Search student or activity...';
+$string['action_needed_badge'] = 'Action Needed';
 
 // Feedback & validation errors.
 $string['msg_request_submitted'] = 'Your deadline extension request has been submitted and is pending lecturer review.';

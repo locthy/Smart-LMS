@@ -49,7 +49,17 @@ $badgeclasses = [
 
 $dateformat = get_string('strftimedatetimeshort', 'langconfig');
 $rows = [];
+$counts = [
+    'total' => 0,
+    'pending' => 0,
+    'approved' => 0,
+    'rejected' => 0,
+];
 foreach ($records as $r) {
+    $counts['total']++;
+    if (isset($counts[$r->status])) {
+        $counts[$r->status]++;
+    }
     $rows[] = [
         'activityname' => $r->activityname,
         'typelabel' => get_string('type_' . $r->moduletype, 'local_deadline_extension'),
@@ -60,6 +70,7 @@ foreach ($records as $r) {
         'attachments' => $r->attachments,
         'hasattachments' => $r->hasattachments,
         'statusbadge' => $badgeclasses[$r->status] ?? 'bg-secondary text-white',
+        'statuspill' => extension_manager::get_status_pill_class((string) $r->status),
         'statuslabel' => get_string('status_' . $r->status, 'local_deadline_extension'),
         'reviewername' => $r->reviewername,
         'reviewnote' => trim((string) $r->review_note) !== '' ? $r->review_note : '—',
@@ -69,6 +80,7 @@ foreach ($records as $r) {
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('page_myrequests_title', 'local_deadline_extension'));
 echo $OUTPUT->render_from_template('local_deadline_extension/my_requests', [
+    'counts' => $counts,
     'canrequest' => has_capability('local/deadline_extension:request', $context),
     'requesturl' => (new moodle_url('/local/deadline_extension/request.php', ['courseid' => $course->id]))->out(false),
     'courseurl' => (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false),

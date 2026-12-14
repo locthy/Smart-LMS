@@ -100,10 +100,11 @@ $badgeclasses = [
 ];
 
 echo $OUTPUT->header();
+echo html_writer::start_div('local-de-page');
 echo $OUTPUT->heading(get_string('page_review_title', 'local_deadline_extension'));
 
 echo html_writer::div(
-    html_writer::link($manageurl, get_string('btn_back_to_queue', 'local_deadline_extension'), ['class' => 'btn btn-outline-secondary btn-sm']),
+    html_writer::link($manageurl, get_string('btn_back_to_queue', 'local_deadline_extension'), ['class' => 'btn local-de-btn-outline btn-sm']),
     'mb-3'
 );
 
@@ -111,7 +112,9 @@ echo $OUTPUT->render_from_template('local_deadline_extension/review_detail', [
     'activityname' => $request->activityname,
     'typelabel' => get_string('type_' . $request->moduletype, 'local_deadline_extension'),
     'statusbadge' => $badgeclasses[$request->status] ?? 'bg-secondary text-white',
+    'statuspill' => extension_manager::get_status_pill_class((string) $request->status),
     'statuslabel' => get_string('status_' . $request->status, 'local_deadline_extension'),
+    'initials' => extension_manager::get_user_initials((string) $request->studentname),
     'studentname' => $request->studentname,
     'studentemail' => $request->studentemail,
     'submittedstr' => userdate($request->timecreated),
@@ -128,7 +131,10 @@ echo $OUTPUT->render_from_template('local_deadline_extension/review_detail', [
 ]);
 
 if ($mform !== null) {
+    echo html_writer::start_div('local-de-form-card');
     $mform->display();
+    echo html_writer::end_div();
 }
 
+echo html_writer::end_div();
 echo $OUTPUT->footer();
