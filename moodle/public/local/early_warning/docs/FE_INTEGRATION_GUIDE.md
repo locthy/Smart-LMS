@@ -16,7 +16,7 @@ The Early Warning feature is split into two services:
    - Extracts the 9 features from Moodle (`feature_extractor.php`).
    - Calls FastAPI `/early-warning/predict-batch` (`ai_client.php`).
    - Translates Top-3 TreeSHAP factors into localized (`en` / `vi`) pedagogical advice and drafts an intervention email (`intervention_advisor.php`).
-   - Persists everything into Moodle PostgreSQL tables (`mdl_local_risk_snapshots`, `mdl_local_risk_insights`, `mdl_local_risk_configs`) via `risk_manager.php`.
+   - Persists everything into Moodle PostgreSQL tables (`mdl_local_early_warning_snapshots`, `mdl_local_early_warning_insights`, `mdl_local_early_warning_configs`) via `risk_manager.php`.
 
 > **Key Takeaway for FE:** The Moodle UI does **not** need to call FastAPI directly from the browser. Moodle's backend (`risk_manager`) orchestrates FastAPI calls and stores all UI-ready data in Moodle's database.
 
@@ -44,7 +44,7 @@ Expected response:
 {
   "status": "healthy",
   "model_loaded": true,
-  "model_version": "catboost_treeshap_oviedo_v1"
+  "model_version": "catboost_treeshap_oulad_v1"
 }
 ```
 
@@ -54,9 +54,13 @@ Expected response:
 
 ### Step 2: Seed Synthetic Student Data in Moodle
 
-From the `Smart-LMS` project root, run the Moodle CLI seeder:
+Run the Moodle CLI seeder (using Docker or local PHP from the `Smart-LMS` project root):
 
 ```bash
+# In Docker (Recommended)
+docker exec -u www-data lms-moodle php /var/www/html/public/local/early_warning/cli/seed_analytics.php --students=15 --courses=2
+
+# Or with local PHP
 php moodle/public/local/early_warning/cli/seed_analytics.php --students=15 --courses=2
 ```
 
@@ -72,6 +76,10 @@ This creates 2 courses (`AISEED_COURSE_1`, `AISEED_COURSE_2`) and 15 students (`
 Run the CLI evaluator to extract features, call FastAPI `/early-warning/predict-batch`, and save results to Moodle DB:
 
 ```bash
+# In Docker (Recommended)
+docker exec -u www-data lms-moodle php /var/www/html/public/local/early_warning/cli/evaluate_risks.php --prefix=AISEED --lang=en
+
+# Or with local PHP
 php moodle/public/local/early_warning/cli/evaluate_risks.php --prefix=AISEED --serviceurl=http://localhost:8001 --lang=en
 ```
 
@@ -87,6 +95,10 @@ php moodle/public/local/early_warning/cli/evaluate_risks.php --prefix=AISEED --s
 ### Step 4: Clean Up Synthetic Data (Optional)
 
 ```bash
+# In Docker (Recommended)
+docker exec -u www-data lms-moodle php /var/www/html/public/local/early_warning/cli/clean_analytics.php --prefix=AISEED
+
+# Or with local PHP
 php moodle/public/local/early_warning/cli/clean_analytics.php --prefix=AISEED
 ```
 
@@ -94,16 +106,16 @@ php moodle/public/local/early_warning/cli/clean_analytics.php --prefix=AISEED
 
 ## 3. Data Contract for Frontend Developers
 
-### 3.1. What FE Reads from Moodle (`mdl_local_risk_insights` + `mdl_local_risk_snapshots`)
+### 3.1. What FE Reads from Moodle (`mdl_local_early_warning_insights` + `mdl_local_early_warning_snapshots`)
 
-When building the **Lecturer Early Warning Dashboard** or **Student Warning View**, query/expose the latest record per `(user_id, course_id)` from `mdl_local_risk_insights` joined with `mdl_local_risk_snapshots` (on `snapshot_id = mdl_local_risk_snapshots.id`) and `mdl_user`.
+When building the **Lecturer Early Warning Dashboard** or **Student Warning View**, query/expose the latest record per `(user_id, course_id)` from `mdl_local_early_warning_insights` joined with `mdl_local_early_warning_snapshots` (on `snapshot_id = mdl_local_early_warning_snapshots.id`) and `mdl_user`.
 
-#### Primary Insight Fields (`mdl_local_risk_insights`)
+#### Primary Insight Fields (`mdl_local_early_warning_insights`)
 
 | Column | Type | Values / Format | How FE Should Display It |
 | :--- | :--- | :--- | :--- |
 | `id` | `int` | Primary key | Record identifier |
-| `snapshot_id` | `int` | FK -> `mdl_local_risk_snapshots.id` | Links to raw behavioral metrics |
+| `snapshot_id` | `int` | FK -> `mdl_local_early_warning_snapshots.id` | Links to raw behavioral metrics |
 | `user_id` | `int` | FK -> `mdl_user.id` | Student profile link / name |
 | `course_id` | `int` | FK -> `mdl_course.id` | Course filter |
 | `risk_level` | `string` | `"safe"` \| `"borderline"` \| `"at_risk"` | Status badge: **Safe** (green), **Borderline** (amber/yellow), **At-Risk** (red) |
@@ -116,7 +128,7 @@ When building the **Lecturer Early Warning Dashboard** or **Student Warning View
 
 ```json
 {
-  "model_version": "catboost_treeshap_oviedo_v1",
+  "model_version": "catboost_treeshap_oulad_v1",
   "shap_base_value": -0.14231,
   "shap_contributions": {
     "course_progress": 0.0124,
@@ -159,7 +171,7 @@ When building the **Lecturer Early Warning Dashboard** or **Student Warning View
 
 ---
 
-### 3.2. Raw Behavioral Metrics (`mdl_local_risk_snapshots`)
+### 3.2. Raw Behavioral Metrics (`mdl_local_early_warning_snapshots`)
 
 If FE shows a student detail drawer/tooltip, these are the 9 extracted features stored per `(user_id, course_id, current_week)`:
 
@@ -177,9 +189,9 @@ If FE shows a student detail drawer/tooltip, these are the 9 extracted features 
 
 ---
 
-### 3.3. Course Threshold Settings (`mdl_local_risk_configs`)
+### 3.3. Course Threshold Settings (`mdl_local_early_warning_configs`)
 
-For the **Course Early Warning Settings** UI, FE reads/updates `mdl_local_risk_configs`:
+For the **Course Early Warning Settings** UI, FE reads/updates `mdl_local_early_warning_configs`:
 
 | Column | Default | Description |
 | :--- | :--- | :--- |
@@ -224,4 +236,4 @@ If debugging or building a Moodle Web Service proxy, FastAPI exposes:
 
 ### Error Handling States FE Should Support
 - **HTTP `503` / `serviceunavailable`**: FastAPI service is down or the CatBoost model is not trained yet — show a non-blocking banner ("Early Warning analysis is currently unavailable").
-- **Empty `mdl_local_risk_insights`**: Course has not been evaluated yet — show an empty state with a "Run Early Warning Evaluation" action (for lecturers with `local/early_warning:manage`) or "No warnings recorded yet" (for students).
+- **Empty `mdl_local_early_warning_insights`**: Course has not been evaluated yet — show an empty state with a "Run Early Warning Evaluation" action (for lecturers with `local/early_warning:manage`) or "No warnings recorded yet" (for students).
