@@ -995,7 +995,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-010 \\ \hline
+Use-case ID & UC-TEA-01 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & View Teaching Course \\ \hline
 %--------------------------------------------------------------------------------
@@ -1043,7 +1043,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-011 \\ \hline
+Use-case ID & UC-TEA-02 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & View Enrolled Students \\ \hline
 %--------------------------------------------------------------------------------
@@ -1092,7 +1092,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-012 \\ \hline
+Use-case ID & UC-TEA-03 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & Upload Learning Materials \\ \hline
 %--------------------------------------------------------------------------------
@@ -1149,7 +1149,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-013 \\ \hline
+Use-case ID & UC-TEA-04 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & Manage Quizzes \\ \hline
 %--------------------------------------------------------------------------------
@@ -1209,7 +1209,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-014 \\ \hline
+Use-case ID & UC-TEA-05 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & Manage Assignments \\ \hline
 %--------------------------------------------------------------------------------
@@ -1268,56 +1268,55 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-015 \\ \hline
+Use-case ID & UC-TEA-06 \\ \hline
 %--------------------------------------------------------------------------------
-Use-case name & View At-Risk Students and Risk Explanations \\ \hline
+Use-case name & View Early Warning Dashboard and Risk Explanations \\ \hline
 %--------------------------------------------------------------------------------
 Author & Thai Thien Hai Long \\ \hline
 %--------------------------------------------------------------------------------
 Description &
-Allows the teacher to review an AI-analyzed roster of enrolled students at academic risk within a specific course, inspect feature-based explanations (e.g., inactivity duration, assignment delays, or quiz drop-offs), and trigger personalized outreach interventions. \\ \hline
+Allows the teacher to review the Early Warning roster of enrolled students at academic risk within a course, inspect TreeSHAP feature-based explanations (e.g., inactivity duration, assignment delays, or quiz drop-offs), and send personalized intervention emails. \\ \hline
 %--------------------------------------------------------------------------------
 Actor & Teacher, AI Service (Secondary) \\ \hline
 %--------------------------------------------------------------------------------
 Trigger &
-The teacher navigates to the ``Analytics / At-Risk Students'' section from the course management dashboard. \\ \hline
+The teacher navigates to the ``Early Warning'' section from the course management dashboard. \\ \hline
 %--------------------------------------------------------------------------------
 Precondition &
 1. The user is authenticated and logged in with the Teacher role. \par
 2. The user has accessed a course they are actively assigned to teach. \par
-3. The background feature extraction and AI prediction pipeline has processed current student activity and grade logs. \\ \hline
+3. The Early Warning pipeline (\texttt{local\_early\_warning}) has extracted student feature snapshots and persisted CatBoost + TreeSHAP risk evaluations. \\ \hline
 %--------------------------------------------------------------------------------
 Postcondition &
-The teacher reviews categorized student risk profiles and explanations, and optional intervention actions (e.g., outreach email logs) are recorded. \\ \hline
+The teacher reviews categorized student risk profiles and TreeSHAP explanations, and optional intervention actions (e.g., outreach emails) are sent or recorded. \\ \hline
 %--------------------------------------------------------------------------------
 Normal Flow &
-1. From the course home page, the teacher navigates to the ``At-Risk Students'' analytics overview. \par
-2. The system queries the AI service and displays the student roster categorized into risk levels (\textit{High Risk}, \textit{Medium Risk}, \textit{Safe}). \par
-3. The teacher filters or sorts the roster by risk severity or student identifier. \par
+1. From the course home page, the teacher navigates to the ``Early Warning'' overview. \par
+2. The system loads the persisted evaluation insights from the Moodle plugin tables and displays the student roster categorized into risk levels (\textit{At-Risk}, \textit{Borderline}, \textit{Safe}) with risk probabilities. \par
+3. The teacher filters or sorts the roster by risk level or student identifier. \par
 4. The teacher selects a flagged student to view detailed risk indicators. \par
-5. The system requests the explanation payload from the AI service. \par
-6. The AI service computes/retrieves feature attributions and returns plain-language pedagogical reasons (e.g., prolonged inactivity, negative quiz score slopes, missing submissions). \par
-7. The system renders the student risk profile along with the primary contributing factors and impact weights. \par
-8. The teacher reviews the assessment and closes or acknowledges the report. \\ \hline
+5. The system retrieves the student's behavioral snapshot and stored TreeSHAP explanation payload. \par
+6. The system presents the top contributing risk factors with their SHAP impact values and localized plain-language pedagogical reasons (e.g., prolonged inactivity, quiz score drop, missed assignments). \par
+7. The teacher reviews the risk profile, contributing factors, and suggested actions, then closes or acknowledges the report. \\ \hline
 %--------------------------------------------------------------------------------
 Alternative Flow &
-\textbf{A1: Generate AI Intervention Outreach} \par
-1. At step 7 of the normal flow, the teacher clicks ``Draft Personalized Outreach''. \par
-2. The system prompts the generative AI service with the student's contributing risk factors to draft an empathetic email. \par
-3. The teacher reviews, edits, and sends the drafted communication. \par
-4. The system logs the intervention status and returns to step 3. \par\vspace{4pt}
-\textbf{A2: Filter by Safe or Moderate Thresholds} \par
-1. At step 3 of the normal flow, the teacher selects a filter to inspect stable or low-risk students. \par
-2. The system updates the roster view to show students whose performance indicators meet course baselines. \\ \hline
+\textbf{A1: Send Intervention Email Draft} \par
+1. At step 6 of the normal flow, the teacher clicks ``Draft Intervention Email''. \par
+2. The system pre-fills an empathetic intervention email template populated with the student's top TreeSHAP contributing factors. \par
+3. The teacher reviews, edits, and sends the email. \par
+4. The system logs the outreach action and returns to step 3. \par\vspace{4pt}
+\textbf{A2: Filter by Safe or Borderline Thresholds} \par
+1. At step 3 of the normal flow, the teacher selects a filter to inspect \textit{Safe} or \textit{Borderline} students. \par
+2. The system updates the roster view to show students matching the selected risk tier. \\ \hline
 %--------------------------------------------------------------------------------
 Exception Flow &
-\textbf{E1: Insufficient Activity Data for Evaluation} \par
-1. At step 2 of the normal flow, the course has insufficient student interaction logs or submission records to compute reliable risk predictions. \par
-2. The system displays an informational status banner: ``Insufficient activity data available to generate early warning predictions.'' \par
+\textbf{E1: No Evaluations Recorded Yet} \par
+1. At step 2 of the normal flow, the course has not been evaluated yet or lacks sufficient student activity data. \par
+2. The system displays an informational empty state: ``No early warning evaluations recorded yet.'' \par
 3. The flow terminates without rendering risk tiers. \par\vspace{4pt}
-\textbf{E2: AI Service / Analytics Endpoint Unavailable} \par
-1. At step 2 or step 5 of the normal flow, the connection to the AI analytics microservice times out or returns an error. \par
-2. The system displays a notification alert: ``Unable to retrieve predictive analytics. Please try again later.'' \par
+\textbf{E2: AI Service Unavailable During On-Demand Evaluation} \par
+1. If an evaluation is triggered when the FastAPI AI Service is unreachable or the CatBoost model is not loaded, the service times out or returns HTTP 503. \par
+2. The system displays a non-blocking alert: ``Early Warning analysis is currently unavailable. Please try again later.'' \par
 3. The system falls back to displaying raw gradebook summaries without AI risk classifications. \\ \hline
 \end{longtable}
 }
