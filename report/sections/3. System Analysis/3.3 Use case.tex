@@ -701,204 +701,61 @@ Exception Flow &
 
 
 % ==========================================
-% UC-ADM-07: Assign Lecturers
+% UC-ADM-07: Assign Users to Classes
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 Use-case ID & UC-ADM-07 \\ \hline
-Use-case name & Assign Lecturers \\ \hline
+Use-case name & Assign Users to Classes \\ \hline
 Author & Tran Tri Dung \\ \hline
-Description & Allows the administrator to assign eligible lecturers to classes or courses while ensuring that the selected lecturer has the correct role and no scheduling conflicts. \\ \hline
+Description & Allows the administrator to assign eligible Students and Lecturers to an existing class or section. \\ \hline
 Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects the lecturer assignment function for a class or course. \\ \hline
-Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The selected course and class or section exist and are active. \par
-3. At least one active lecturer account is available in the system. \\ \hline
-Postcondition & An eligible lecturer is assigned to the selected class or course without violating the scheduling constraints. \\ \hline
-Normal Flow &
-1. The System Administrator opens the class or course management module. \par
-2. The System Administrator selects a class or course. \par
-3. The System Administrator selects the assign lecturer function. \par
-4. The system displays eligible lecturer accounts. \par
-5. The System Administrator selects a lecturer. \par
-6. The system verifies that the selected account is active and has the Lecturer role. \par
-7. The system checks whether the lecturer is eligible to teach the selected course. \par
-8. The system checks for scheduling conflicts involving the lecturer. \par
-9. The system assigns the lecturer to the selected class or course. \par
-10. The system displays a confirmation message. \\ \hline
-Alternative Flow &
-\textbf{A1: Select another lecturer} \par
-1. At step 5, the System Administrator selects a different lecturer. \par
-2. The system performs the eligibility and scheduling checks for the newly selected lecturer. \par
-3. The System Administrator continues with the assignment process. \\ \hline
-Exception Flow &
-\textbf{E1: Invalid lecturer account} \par
-1. At step 6 of the normal flow, the system detects that the selected account is inactive or does not have the Lecturer role. \par
-2. The system rejects the assignment and requests another eligible lecturer. \par\vspace{4pt}
-\textbf{E2: Lecturer not eligible for the course} \par
-1. At step 7 of the normal flow, the system determines that the lecturer is not associated with or eligible to teach the selected course. \par
-2. The system rejects the assignment and displays an appropriate message. \par\vspace{4pt}
-\textbf{E3: Lecturer scheduling conflict} \par
-1. At step 8 of the normal flow, the system detects a time conflict with another assigned class. \par
-2. The system rejects the assignment and informs the System Administrator of the conflict. \par\vspace{4pt}
-\textbf{E4: Assignment failure} \par
-1. At step 9 of the normal flow, the system cannot save the lecturer assignment. \par
-2. The system displays an error message and leaves the previous assignment unchanged. \\ \hline
-\end{longtable}
-
-
-% ==========================================
-% UC-ADM-08: Review Course Registrations
-% ==========================================
-\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
-\hline
-Use-case ID & UC-ADM-08 \\ \hline
-Use-case name & Review Course Registrations \\ \hline
-Author & Tran Tri Dung \\ \hline
-Description & Allows the administrator to review student course registration requests and approve or reject them. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator opens the course registration management module. \\ \hline
+Trigger & The System Administrator selects the user assignment function for a class or section. \\ \hline
 Precondition &
 1. The System Administrator has successfully logged in. \par
 2. The System Administrator has the required administrative permissions. \par
-3. Student course registration requests are available for review. \\ \hline
-Postcondition & The selected registration request is approved or rejected, and its status is updated in the system. \\ \hline
-Normal Flow &
-1. The System Administrator opens the course registration management module. \par
-2. The system displays pending student registration requests. \par
-3. The System Administrator selects a registration request. \par
-4. The system displays the student's information and requested course. \par
-5. The System Administrator reviews the registration information. \par
-6. The System Administrator chooses to approve or reject the request. \par
-7. The system validates the request and updates its registration status. \par
-8. The system records the decision. \par
-9. The system displays a confirmation message. \\ \hline
-Alternative Flow &
-\textbf{A1: Approve a registration request} \par
-1. At step 6, the System Administrator selects approve. \par
-2. The system changes the registration status to approved. \par
-3. The approved registration becomes eligible for the subsequent class assignment process. \par\vspace{4pt}
-\textbf{A2: Reject a registration request} \par
-1. At step 6, the System Administrator selects reject. \par
-2. The system changes the registration status to rejected. \par
-3. The system records the decision. \\ \hline
-Exception Flow &
-\textbf{E1: Registration request not found} \par
-1. At step 3 of the normal flow, the system cannot find the selected registration request. \par
-2. The system displays a notification that the request is unavailable. \par\vspace{4pt}
-\textbf{E2: Request already processed} \par
-1. At step 7 of the normal flow, the system detects that the request has already been approved or rejected. \par
-2. The system informs the System Administrator of the current request status. \par\vspace{4pt}
-\textbf{E3: Registration update failure} \par
-1. At step 7 of the normal flow, the system cannot update the registration status. \par
-2. The system displays an error message and retains the previous status. \\ \hline
-\end{longtable}
-
-
-% ==========================================
-% UC-ADM-09: Assign Students to Classes or Sections
-% ==========================================
-\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
-\hline
-Use-case ID & UC-ADM-09 \\ \hline
-Use-case name & Assign Students to Classes or Sections \\ \hline
-Author & Tran Tri Dung \\ \hline
-Description & Allows the administrator to assign eligible students to classes or sections after their course registration has been approved. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects the assign students function for a class or section. \\ \hline
-Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The selected course and class or section exist and are active. \par
-3. The student has an active account with the Student role. \par
-4. The student's registration for the selected course has been approved. \\ \hline
-Postcondition & The eligible student is assigned to the selected class or section without duplicate enrollment. \\ \hline
+3. The selected class or section exists and is active. \\ \hline
+Postcondition & The selected eligible users are assigned to the class or section, and the assignment information is stored in the system. \\ \hline
 Normal Flow &
 1. The System Administrator opens the class management module. \par
-2. The System Administrator selects a course and its class or section. \par
-3. The System Administrator selects the assign students function. \par
-4. The system displays students with approved registration for the selected course. \par
-5. The System Administrator selects a student. \par
-6. The system verifies that the student's account is active and has the Student role. \par
-7. The system verifies that the student's course registration has been approved. \par
-8. The system checks whether the student is already assigned to the selected class or section. \par
-9. The system assigns the student to the class or section. \par
-10. The system displays a confirmation message. \\ \hline
+2. The System Administrator selects an existing class or section. \par
+3. The system displays the class information and current assigned users. \par
+4. The System Administrator selects the assign users function. \par
+5. The system displays the available user accounts and their roles. \par
+6. The System Administrator selects the user or users to assign, including Students or Lecturers. \par
+7. The system verifies that each selected account is active and has an eligible role (Student or Lecturer). \par
+8. The system checks whether the selected users have already been assigned to the class or section. \par
+9. The system assigns the eligible users to the selected class or section. \par
+10. The system displays the assignment results and a confirmation message. \\ \hline
 Alternative Flow &
-\textbf{A1: Assign multiple students} \par
-1. At step 5, the System Administrator selects multiple eligible students. \par
-2. The system validates each selected student's eligibility. \par
-3. The system assigns the eligible students to the selected class or section. \par
-4. The system displays the assignment results. \\ \hline
+\textbf{A1: Assign multiple users} \par
+1. At step 6, the System Administrator selects multiple Students and/or Lecturers. \par
+2. The system validates the eligibility of each selected user. \par
+3. The system assigns the eligible users to the selected class or section. \par
+4. The system displays the assignment results. \par\vspace{4pt}
+\textbf{A2: Change the selected users} \par
+1. At step 6, the System Administrator changes the selected users before confirming the assignment. \par
+2. The system updates the selection. \par
+3. The System Administrator continues with step 7 of the normal flow. \\ \hline
 Exception Flow &
-\textbf{E1: Invalid student account} \par
-1. At step 6 of the normal flow, the system detects that the selected account is inactive or does not have the Student role. \par
-2. The system rejects the assignment. \par\vspace{4pt}
-\textbf{E2: Course registration not approved} \par
-1. At step 7 of the normal flow, the system detects that the student's registration has not been approved. \par
-2. The system rejects the assignment and informs the System Administrator. \par\vspace{4pt}
-\textbf{E3: Duplicate class assignment} \par
-1. At step 8 of the normal flow, the system detects that the student is already assigned to the selected class or section. \par
-2. The system prevents duplicate assignment and displays a notification. \par\vspace{4pt}
-\textbf{E4: Assignment failure} \par
-1. At step 9 of the normal flow, the system cannot save the assignment. \par
+\textbf{E1: Invalid user account or role} \par
+1. At step 7 of the normal flow, the system detects that a selected account is inactive or does not have the Student or Lecturer role. \par
+2. The system rejects the invalid selection and informs the System Administrator. \par\vspace{4pt}
+\textbf{E2: User already assigned to the class} \par
+1. At step 8 of the normal flow, the system detects that a selected user is already assigned to the class or section. \par
+2. The system prevents duplicate assignment and informs the System Administrator. \par\vspace{4pt}
+\textbf{E3: Assignment failure} \par
+1. At step 9 of the normal flow, the system cannot save the user assignment. \par
 2. The system displays an error message and allows the System Administrator to retry. \\ \hline
 \end{longtable}
 
 
 % ==========================================
-% UC-ADM-10: Manage Class Schedules
+% UC-ADM-08: Send Notifications
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
-Use-case ID & UC-ADM-10 \\ \hline
-Use-case name & Manage Class Schedules \\ \hline
-Author & Tran Tri Dung \\ \hline
-Description & Allows the administrator to create and update class schedules while checking for conflicts involving time, room, lecturer, and assigned students. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator opens the class schedule management function. \\ \hline
-Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
-3. The selected class or section exists in the system. \\ \hline
-Postcondition & The class schedule is created or updated successfully without any detected scheduling conflicts. \\ \hline
-Normal Flow &
-1. The System Administrator opens the class schedule management module. \par
-2. The System Administrator selects a class or section. \par
-3. The system displays the current schedule, if available. \par
-4. The System Administrator enters or modifies the schedule information, including time, room, and assigned lecturer. \par
-5. The system validates the submitted schedule information. \par
-6. The system checks for time conflicts involving the room, lecturer, and assigned students. \par
-7. The system saves the schedule if no conflicts are detected. \par
-8. The system displays a confirmation message. \\ \hline
-Alternative Flow &
-\textbf{A1: View an existing schedule} \par
-1. At step 3, the System Administrator chooses to view the current schedule without modifying it. \par
-2. The system displays the schedule details. \par
-3. The use case ends without changing the schedule. \par\vspace{4pt}
-\textbf{A2: Modify an existing schedule} \par
-1. At step 4, the System Administrator updates an existing schedule. \par
-2. The system validates the updated information and performs the conflict checks. \par
-3. The System Administrator continues with step 7 of the normal flow if no conflicts are found. \\ \hline
-Exception Flow &
-\textbf{E1: Invalid schedule information} \par
-1. At step 5 of the normal flow, the system detects missing or invalid schedule information. \par
-2. The system displays validation errors and requests corrections. \par\vspace{4pt}
-\textbf{E2: Scheduling conflict detected} \par
-1. At step 6 of the normal flow, the system detects a conflict involving the schedule time, room, lecturer, or assigned students. \par
-2. The system rejects the schedule change and identifies the detected conflict. \par\vspace{4pt}
-\textbf{E3: Schedule update failure} \par
-1. At step 7 of the normal flow, the system cannot save the schedule. \par
-2. The system displays an error message and retains the previous valid schedule. \\ \hline
-\end{longtable}
-
-
-% ==========================================
-% UC-ADM-11: Send Notifications
-% ==========================================
-\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
-\hline
-Use-case ID & UC-ADM-11 \\ \hline
+Use-case ID & UC-ADM-08 \\ \hline
 Use-case name & Send Notifications \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to send notifications to relevant users through the system's available notification channels. \\ \hline
@@ -938,11 +795,11 @@ Exception Flow &
 
 
 % ==========================================
-% UC-ADM-12: Manage System Configuration
+% UC-ADM-09: Manage System Configuration
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
-Use-case ID & UC-ADM-12 \\ \hline
+Use-case ID & UC-ADM-09 \\ \hline
 Use-case name & Manage System Configuration \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to view and update configurable system settings according to the administrator's permissions. \\ \hline
@@ -995,7 +852,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-010 \\ \hline
+Use-case ID & UC-TEA-01 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & View Teaching Course \\ \hline
 %--------------------------------------------------------------------------------
@@ -1043,7 +900,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-011 \\ \hline
+Use-case ID & UC-TEA-02 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & View Enrolled Students \\ \hline
 %--------------------------------------------------------------------------------
@@ -1092,7 +949,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-012 \\ \hline
+Use-case ID & UC-TEA-03 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & Upload Learning Materials \\ \hline
 %--------------------------------------------------------------------------------
@@ -1149,7 +1006,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-013 \\ \hline
+Use-case ID & UC-TEA-04 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & Manage Quizzes \\ \hline
 %--------------------------------------------------------------------------------
@@ -1209,7 +1066,7 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-014 \\ \hline
+Use-case ID & UC-TEA-05 \\ \hline
 %--------------------------------------------------------------------------------
 Use-case name & Manage Assignments \\ \hline
 %--------------------------------------------------------------------------------
@@ -1268,56 +1125,55 @@ Exception Flow &
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
 \hline
 %--------------------------------------------------------------------------------
-Use-case ID & UC-015 \\ \hline
+Use-case ID & UC-TEA-06 \\ \hline
 %--------------------------------------------------------------------------------
-Use-case name & View At-Risk Students and Risk Explanations \\ \hline
+Use-case name & View Early Warning Dashboard and Risk Explanations \\ \hline
 %--------------------------------------------------------------------------------
 Author & Thai Thien Hai Long \\ \hline
 %--------------------------------------------------------------------------------
 Description &
-Allows the teacher to review an AI-analyzed roster of enrolled students at academic risk within a specific course, inspect feature-based explanations (e.g., inactivity duration, assignment delays, or quiz drop-offs), and trigger personalized outreach interventions. \\ \hline
+Allows the teacher to review the Early Warning roster of enrolled students at academic risk within a course, inspect TreeSHAP feature-based explanations (e.g., inactivity duration, assignment delays, or quiz drop-offs), and send personalized intervention emails. \\ \hline
 %--------------------------------------------------------------------------------
 Actor & Teacher, AI Service (Secondary) \\ \hline
 %--------------------------------------------------------------------------------
 Trigger &
-The teacher navigates to the ``Analytics / At-Risk Students'' section from the course management dashboard. \\ \hline
+The teacher navigates to the ``Early Warning'' section from the course management dashboard. \\ \hline
 %--------------------------------------------------------------------------------
 Precondition &
 1. The user is authenticated and logged in with the Teacher role. \par
 2. The user has accessed a course they are actively assigned to teach. \par
-3. The background feature extraction and AI prediction pipeline has processed current student activity and grade logs. \\ \hline
+3. The Early Warning pipeline (\texttt{local\_early\_warning}) has extracted student feature snapshots and persisted CatBoost + TreeSHAP risk evaluations. \\ \hline
 %--------------------------------------------------------------------------------
 Postcondition &
-The teacher reviews categorized student risk profiles and explanations, and optional intervention actions (e.g., outreach email logs) are recorded. \\ \hline
+The teacher reviews categorized student risk profiles and TreeSHAP explanations, and optional intervention actions (e.g., outreach emails) are sent or recorded. \\ \hline
 %--------------------------------------------------------------------------------
 Normal Flow &
-1. From the course home page, the teacher navigates to the ``At-Risk Students'' analytics overview. \par
-2. The system queries the AI service and displays the student roster categorized into risk levels (\textit{High Risk}, \textit{Medium Risk}, \textit{Safe}). \par
-3. The teacher filters or sorts the roster by risk severity or student identifier. \par
+1. From the course home page, the teacher navigates to the ``Early Warning'' overview. \par
+2. The system loads the persisted evaluation insights from the Moodle plugin tables and displays the student roster categorized into risk levels (\textit{At-Risk}, \textit{Borderline}, \textit{Safe}) with risk probabilities. \par
+3. The teacher filters or sorts the roster by risk level or student identifier. \par
 4. The teacher selects a flagged student to view detailed risk indicators. \par
-5. The system requests the explanation payload from the AI service. \par
-6. The AI service computes/retrieves feature attributions and returns plain-language pedagogical reasons (e.g., prolonged inactivity, negative quiz score slopes, missing submissions). \par
-7. The system renders the student risk profile along with the primary contributing factors and impact weights. \par
-8. The teacher reviews the assessment and closes or acknowledges the report. \\ \hline
+5. The system retrieves the student's behavioral snapshot and stored TreeSHAP explanation payload. \par
+6. The system presents the top contributing risk factors with their SHAP impact values and localized plain-language pedagogical reasons (e.g., prolonged inactivity, quiz score drop, missed assignments). \par
+7. The teacher reviews the risk profile, contributing factors, and suggested actions, then closes or acknowledges the report. \\ \hline
 %--------------------------------------------------------------------------------
 Alternative Flow &
-\textbf{A1: Generate AI Intervention Outreach} \par
-1. At step 7 of the normal flow, the teacher clicks ``Draft Personalized Outreach''. \par
-2. The system prompts the generative AI service with the student's contributing risk factors to draft an empathetic email. \par
-3. The teacher reviews, edits, and sends the drafted communication. \par
-4. The system logs the intervention status and returns to step 3. \par\vspace{4pt}
-\textbf{A2: Filter by Safe or Moderate Thresholds} \par
-1. At step 3 of the normal flow, the teacher selects a filter to inspect stable or low-risk students. \par
-2. The system updates the roster view to show students whose performance indicators meet course baselines. \\ \hline
+\textbf{A1: Send Intervention Email Draft} \par
+1. At step 6 of the normal flow, the teacher clicks ``Draft Intervention Email''. \par
+2. The system pre-fills an empathetic intervention email template populated with the student's top TreeSHAP contributing factors. \par
+3. The teacher reviews, edits, and sends the email. \par
+4. The system logs the outreach action and returns to step 3. \par\vspace{4pt}
+\textbf{A2: Filter by Safe or Borderline Thresholds} \par
+1. At step 3 of the normal flow, the teacher selects a filter to inspect \textit{Safe} or \textit{Borderline} students. \par
+2. The system updates the roster view to show students matching the selected risk tier. \\ \hline
 %--------------------------------------------------------------------------------
 Exception Flow &
-\textbf{E1: Insufficient Activity Data for Evaluation} \par
-1. At step 2 of the normal flow, the course has insufficient student interaction logs or submission records to compute reliable risk predictions. \par
-2. The system displays an informational status banner: ``Insufficient activity data available to generate early warning predictions.'' \par
+\textbf{E1: No Evaluations Recorded Yet} \par
+1. At step 2 of the normal flow, the course has not been evaluated yet or lacks sufficient student activity data. \par
+2. The system displays an informational empty state: ``No early warning evaluations recorded yet.'' \par
 3. The flow terminates without rendering risk tiers. \par\vspace{4pt}
-\textbf{E2: AI Service / Analytics Endpoint Unavailable} \par
-1. At step 2 or step 5 of the normal flow, the connection to the AI analytics microservice times out or returns an error. \par
-2. The system displays a notification alert: ``Unable to retrieve predictive analytics. Please try again later.'' \par
+\textbf{E2: AI Service Unavailable During On-Demand Evaluation} \par
+1. If an evaluation is triggered when the FastAPI AI Service is unreachable or the CatBoost model is not loaded, the service times out or returns HTTP 503. \par
+2. The system displays a non-blocking alert: ``Early Warning analysis is currently unavailable. Please try again later.'' \par
 3. The system falls back to displaying raw gradebook summaries without AI risk classifications. \\ \hline
 \end{longtable}
 }
