@@ -1,14 +1,14 @@
 \section{Non-functional Requirements}
 
-The non-functional requirements below are stated with measurable targets wherever possible, so that they can be verified during testing. Because the system is evaluated at a small scale (a few courses and sample users, see Section 1.3), the targets are set for that scale and for the limited hardware available to the team.
+The non-functional requirements below are stated with measurable targets wherever possible, so that they can be verified during testing. Because the system is evaluated at a small scale (a few courses and sample users on a single development machine, see Section 1.3), the targets are set for that scale and for the limited hardware available to the team. As in Section 3.1, the "Phase" column shows whether a requirement is addressed by the current implementation (Phase 1) or planned for the graduation project (Phase 2).
 
 \newcommand{\nfrtablehead}{%
 \hline
-\textbf{ID} & \textbf{Category} & \textbf{Requirement} \\ \hline}
+\textbf{ID} & \textbf{Category} & \textbf{Requirement} & \textbf{Phase} \\ \hline}
 
 \newenvironment{nfrtable}[2]{%
 \small\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.56\textwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.15\textwidth}|>{\raggedright\arraybackslash}p{0.16\textwidth}|>{\raggedright\arraybackslash}p{0.52\textwidth}|>{\centering\arraybackslash}p{0.07\textwidth}|}
 \caption{#1}\label{#2}\\
 \nfrtablehead
 \endfirsthead
@@ -19,59 +19,60 @@ The non-functional requirements below are stated with measurable targets whereve
 
 \subsection{Performance and scalability}
 \begin{nfrtable}{Non-functional requirements: performance and scalability}{tab:nfr-performance}
-NFR-PER-01 & Response time & Non-AI pages and API calls of the portal shall respond within 2 seconds (95th percentile) with 100 concurrent users. \\ \hline
-NFR-PER-02 & AI response time & The chatbot shall display the first part of a streamed answer within 3 seconds and complete answers of up to about 300 words within 15 seconds (95th percentile). \\ \hline
-NFR-PER-03 & Dashboard load & The at-risk student dashboard of a class of up to 200 students shall load within 3 seconds, because risk scores are computed in advance and not at request time. \\ \hline
-NFR-PER-04 & Batch processing & Risk indicators and scores for all test courses shall be recomputed by a scheduled job (at least daily) that finishes within 30 minutes. \\ \hline
-NFR-PER-05 & Asynchronous processing & Document conversion, indexing, and model inference shall run asynchronously through a message queue, so that uploading a file or requesting an analysis never blocks the user interface; a 50-page PDF shall be searchable within 5 minutes of upload. \\ \hline
-NFR-SCA-01 & Scalability & The backend gateway and the AI Service shall be stateless and packaged as containers, so that more instances can be added behind the reverse proxy to handle a higher load without code changes. \\ \hline
+NFR-PER-01 & Response time & Moodle pages that do not call the AI Service shall respond within 2 seconds (95th percentile) with 20 concurrent users on the test deployment. & 1 \\ \hline
+NFR-PER-02 & AI response time & With a local language model and its reasoning phase disabled, the chatbot shall return a complete answer within 15 seconds, and the retrieval step alone shall take less than 1 second for a course with up to 50 indexed documents. In Phase 2, with streaming, the first part of the answer shall appear within 3 seconds. & 1 \\ \hline
+NFR-PER-03 & Pre-computed risk & Risk scores shall be computed in advance by the scheduled task and stored in the database, so that reading them never calls the model at request time; the teacher dashboard of a class of up to 200 students shall load within 3 seconds. & 2 \\ \hline
+NFR-PER-04 & Batch processing & The risk evaluation task shall run at least daily (by default at 02:00) and finish within 30 minutes for all test courses. & 1 \\ \hline
+NFR-PER-05 & Asynchronous processing & Document conversion and indexing shall run asynchronously through a job queue, so that uploading a file never blocks the user interface; a 50-page PDF shall be searchable within 5 minutes of upload. In Phase 1, embeddings are already computed in a background thread, but synchronization is triggered manually and runs synchronously. & 2 \\ \hline
+NFR-SCA-01 & Scalability & The AI Service shall be stateless, keeping its index in a shared vector database, so that more instances can be added behind a reverse proxy without code changes. In Phase 1, the AI Service is packaged as a container and runs as a single instance with a local file-based index. & 2 \\ \hline
 \end{nfrtable}
 
 \subsection{Reliability and availability}
 \begin{nfrtable}{Non-functional requirements: reliability and availability}{tab:nfr-reliability}
-NFR-REL-01 & Fault isolation & A failure of the AI Service or the language model provider shall not affect the core LMS functions; the portal shall show a clear temporary error for the AI features only. \\ \hline
-NFR-REL-02 & Graceful degradation & When the warning model cannot run, the system shall display the most recently computed results together with their computation time, or fall back to the threshold rules. \\ \hline
-NFR-REL-03 & Data consistency & Data synchronization from Moodle shall be idempotent and resumable: re-running a synchronization job shall not create duplicate records. \\ \hline
-NFR-REL-04 & Backup & The databases (Moodle, application, and vector database) shall be backed up at least daily, and a backup shall be restorable within 2 hours. \\ \hline
+NFR-REL-01 & Fault isolation & A failure of the AI Service, the language model, or the embedding model shall not affect the core Moodle functions. If the language model is unavailable, the chatbot shall still answer in extractive mode with citations; if the embedding model is unavailable, retrieval shall fall back to keyword search; if the AI Service is unreachable, the chat drawer shall show a clear error message. & 1 \\ \hline
+NFR-REL-02 & Graceful degradation & When the warning model cannot run, the risk evaluation of the affected course shall fail without stopping the task for other courses, and the most recently computed results shall be kept together with their evaluation time. & 1 \\ \hline
+NFR-REL-03 & Data consistency & Synchronization of course materials shall be idempotent: each document is identified by its course module and content hash, so re-running a synchronization shall not create duplicate documents. & 1 \\ \hline
+NFR-REL-04 & Backup and recovery & The Moodle database shall be restorable from a SQL dump (a sample dump is restored automatically on the first start of the database container), and the AI index shall be rebuildable at any time by synchronizing the courses again. Automated daily backups are planned for Phase 2. & 1 \\ \hline
 \end{nfrtable}
 
 \subsection{Security and privacy}
 \begin{nfrtable}{Non-functional requirements: security and privacy}{tab:nfr-security}
-NFR-SEC-01 & Transport security & All communication between clients and the system, and between public services, shall use HTTPS (TLS 1.2 or higher). \\ \hline
-NFR-SEC-02 & Authentication & Every API request to the gateway and the AI Service shall carry a valid access token; tokens shall expire after a configurable period. \\ \hline
-NFR-SEC-03 & Authorization & Role and enrollment checks shall be enforced on the server side for every request: a student can only access their own data and enrolled courses, and a teacher can only access the courses they teach. \\ \hline
-NFR-SEC-04 & Credential handling & User passwords shall be managed only by Moodle and never stored by the extension services; API keys and secrets shall be stored in environment variables or a secret store, never in source code. \\ \hline
-NFR-SEC-05 & Abuse prevention & The chatbot shall limit each user to a configurable number of requests per minute (default 20), validate all inputs, and apply instructions that prevent prompt injection from overriding system rules. \\ \hline
-NFR-PRI-01 & Data minimization & Only the question and the retrieved course text shall be sent to an external language model; names, student IDs, emails, and grades shall not be included in prompts, and student identifiers shall be pseudonymized. \\ \hline
-NFR-PRI-02 & Warning visibility & Risk warnings of a student shall be visible only to that student, the teachers of the course, and administrators. \\ \hline
-NFR-AUD-01 & Auditability & The system shall log administrative actions and AI requests (user, course, time, latency, token usage, status) for monitoring and auditing, without storing passwords or access tokens. \\ \hline
+NFR-SEC-01 & Transport security & In a public deployment, all communication between clients and the system shall use HTTPS (TLS 1.2 or higher) through a reverse proxy. The development environment uses HTTP on localhost. & 2 \\ \hline
+NFR-SEC-02 & Authentication & Browser requests shall use Moodle's session and session key (AJAX web services). Every call from Moodle to the AI Service shall carry a shared secret key in a request header, compared in constant time; requests without a valid key shall be rejected with HTTP 401. Short-lived, per-user access tokens are planned for Phase 2. & 1 \\ \hline
+NFR-SEC-03 & Authorization & Role, capability, and enrollment checks shall be enforced on the Moodle server for every request: a student can only query the materials of their enrolled courses, and only teachers and managers can synchronize materials or read risk data. & 1 \\ \hline
+NFR-SEC-04 & Credential handling & User passwords shall be managed only by Moodle and never stored by the plugins or the AI Service; API keys and secrets shall be supplied through environment variables or Moodle's administration settings, not hard-coded. The default keys in the Docker configuration are for development only and must be changed before deployment. & 1 \\ \hline
+NFR-SEC-05 & Input validation & All inputs shall be validated: questions are limited to 2,000 characters, only the last 6 conversation turns (up to 4,000 characters each) are forwarded, the number of retrieved passages is limited to 10, only PDF, DOCX, TXT, and Markdown files are indexed, and citation links are only returned if they point to the same Moodle site. The system prompt instructs the model to answer only from the provided passages. & 1 \\ \hline
+NFR-SEC-06 & Abuse prevention & The chatbot shall limit each user to a configurable number of requests per minute (default 20) and shall detect prompt-injection attempts in questions and documents. & 2 \\ \hline
+NFR-PRI-01 & Data minimization & Only the question, the recent conversation turns, and the retrieved course passages shall be sent to the language model; names, student IDs, e-mails, and grades shall not be included in prompts. By default, the language model runs locally, so no course content leaves the server. & 1 \\ \hline
+NFR-PRI-02 & Warning visibility & Risk data of a student shall be accessible only to users with the \texttt{local/early\_warning:view} capability in that course (teachers and managers); in Phase 2, each student will also see their own warnings. & 1 \\ \hline
+NFR-AUD-01 & Auditability & Administrative actions shall be recorded in Moodle's standard logs. In Phase 2, AI requests shall also be logged (user, course, time, latency, token usage, status) without storing passwords or access tokens. & 1 \\ \hline
 \end{nfrtable}
 
 \subsection{Maintainability, extensibility, and portability}
 \begin{nfrtable}{Non-functional requirements: maintainability, extensibility, and portability}{tab:nfr-maintainability}
-NFR-MNT-01 & Upgrade safety & The Moodle core shall not be modified; all extensions shall be implemented as Moodle plugins or external services, so that Moodle can be upgraded independently. \\ \hline
-NFR-MNT-02 & Modularity & The portal, backend gateway, data-processing service, and AI Service shall communicate only through documented REST APIs (OpenAPI specification), so that each component can be developed, tested, and deployed independently. \\ \hline
-NFR-MNT-03 & Extensibility & The language model provider, embedding model, and warning model shall be replaceable through configuration and model versioning, without changing business logic. \\ \hline
-NFR-MNT-04 & Code quality & Source code shall be managed with Git using feature branches merged into a development branch through pull requests; core business logic and AI pipelines shall have automated tests. \\ \hline
-NFR-POR-01 & Portability & The whole system (Moodle, databases, backend gateway, AI Service, and portal) shall be started with a single Docker Compose configuration in development and test environments. \\ \hline
+NFR-MNT-01 & Upgrade safety & The Moodle core shall not be modified; all extensions shall be implemented as Moodle local plugins (\texttt{local\_ai\_qa}, \texttt{local\_early\_warning}, \texttt{local\_deadline\_extension}) or as the external AI Service, so that Moodle can be upgraded independently. & 1 \\ \hline
+NFR-MNT-02 & Modularity & The Moodle plugins and the AI Service shall communicate only through REST APIs, documented automatically with OpenAPI (Swagger UI at \texttt{/docs}), so that each component can be developed, tested, and deployed independently. & 1 \\ \hline
+NFR-MNT-03 & Extensibility & The language model and the embedding model shall be replaceable through environment variables (any server that implements the OpenAI-compatible API), and the warning model shall be loaded from a versioned model file, without changing business logic. & 1 \\ \hline
+NFR-MNT-04 & Code quality & Source code shall be managed with Git using feature branches merged into the development branch through pull requests; the AI Service shall have automated tests (pytest) for its API endpoints and retrieval. & 1 \\ \hline
+NFR-POR-01 & Portability & PostgreSQL, Moodle, and the AI Service shall be started with a single Docker Compose configuration in development and test environments; the language model server (e.g., LM Studio or Ollama) runs separately and is reached through a configurable URL. & 1 \\ \hline
 \end{nfrtable}
 
 \subsection{Usability and compatibility}
 \begin{nfrtable}{Non-functional requirements: usability and compatibility}{tab:nfr-usability}
-NFR-USA-01 & Language & The interface shall support Vietnamese as the primary language and English as a secondary language. \\ \hline
-NFR-USA-02 & Clarity & Risk warnings shall be presented with a color-coded level (red, amber, green) and their contributing factors in plain language, so that users without technical knowledge can understand why a student was flagged. \\ \hline
-NFR-USA-03 & Responsiveness & The portal shall be usable on screens from 360 pixels wide (mobile phones) to desktop monitors. \\ \hline
-NFR-USA-04 & Learnability & A new user shall be able to ask the chatbot a question or open the at-risk student list without training, within three clicks from their dashboard. \\ \hline
-NFR-COM-01 & Browser support & The portal shall work on the two latest major versions of Google Chrome, Microsoft Edge, and Mozilla Firefox. \\ \hline
-NFR-COM-02 & Platform & The extensions shall be compatible with Moodle 5.x and PostgreSQL. \\ \hline
+NFR-USA-01 & Language & The chatbot shall answer in the language of the question (Vietnamese or English), and risk explanations and intervention drafts shall be available in both languages. A Vietnamese language pack for the plugin interfaces is planned for Phase 2. & 1 \\ \hline
+NFR-USA-02 & Clarity & Risk warnings shall be presented with a color-coded level (red, amber, green) and their contributing factors in plain language, so that users without technical knowledge can understand why a student was flagged. & 2 \\ \hline
+NFR-USA-03 & Responsiveness & The interface, including the chat drawer, shall remain usable on screens from 360 pixels wide (mobile phones) to desktop monitors, relying on Moodle's responsive theme. & 1 \\ \hline
+NFR-USA-04 & Learnability & A new user shall be able to open the chatbot with one click from any course page and ask a question without training. & 1 \\ \hline
+NFR-COM-01 & Browser support & The system shall work on the latest versions of Google Chrome, Microsoft Edge, and Mozilla Firefox. & 1 \\ \hline
+NFR-COM-02 & Platform & The plugins shall be compatible with Moodle 5.x and PostgreSQL 17; the AI Service runs on Python 3.12 (the version of its container image). & 1 \\ \hline
 \end{nfrtable}
 
 \subsection{Quality of AI components}
 \begin{nfrtable}{Non-functional requirements: quality of AI components}{tab:nfr-ai}
-NFR-AI-01 & Retrieval quality & On a test set of at least 100 questions built by the team from course materials, the relevant chunk shall be among the top 5 retrieved results (Recall@5) for at least 80\% of the questions. \\ \hline
-NFR-AI-02 & Answer faithfulness & Answers shall reach a faithfulness score of at least 0.8 (RAGAS), and every answer shall either cite at least one source or state that no answer was found. \\ \hline
-NFR-AI-03 & Warning effectiveness & Evaluated on held-out course presentations, the warning model shall reach a recall of at least 0.75 for the at-risk class when about 40\% of the course has elapsed, and a higher PR-AUC than the logistic regression baseline. \\ \hline
-NFR-AI-04 & Explainability & Every risk prediction shall include its top three contributing factors, and the displayed factors shall be consistent with the model's SHAP values. \\ \hline
-NFR-AI-05 & Fairness & The difference in model performance between demographic groups (e.g., gender, region) shall be measured (ABROCA) and reported; demographic attributes shall not be used as input features. \\ \hline
-NFR-AI-06 & Human oversight & AI outputs shall be presented as decision support only; the system shall not automatically take academic decisions (such as grading or penalties) based on them. \\ \hline
+NFR-AI-01 & Retrieval quality & On a test set of at least 100 questions built by the team from course materials, the relevant chunk shall be among the top 5 retrieved results (Recall@5) for at least 80\% of the questions. & 2 \\ \hline
+NFR-AI-02 & Answer faithfulness & Every answer shall either cite at least one source or state that no answer was found (enforced in Phase 1 by the prompt and the extractive fallback). In Phase 2, answers shall reach a faithfulness score of at least 0.8 (RAGAS). & 2 \\ \hline
+NFR-AI-03 & Warning effectiveness & On the held-out test set, the warning model shall reach a recall of at least 0.75 for the at-risk class and a PR-AUC not lower than the MLP baseline. & 1 \\ \hline
+NFR-AI-04 & Explainability & Every risk prediction shall include its top three contributing factors, taken from the model's TreeSHAP values. & 1 \\ \hline
+NFR-AI-05 & Fairness & Demographic attributes shall not be used as input features. In Phase 2, the difference in model performance between demographic groups (e.g., gender, region) shall be measured (ABROCA) and reported. & 1 \\ \hline
+NFR-AI-06 & Human oversight & AI outputs shall be presented as decision support only; the system shall not automatically take academic decisions (such as grading or penalties) based on them, and intervention e-mails are only drafts for the teacher to review. & 1 \\ \hline
 \end{nfrtable}
