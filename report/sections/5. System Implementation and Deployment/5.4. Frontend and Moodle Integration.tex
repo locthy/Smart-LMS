@@ -1,44 +1,78 @@
 \section{Frontend and Moodle Integration}
 
+Rather than building a separate single-page application bundle or modifying Moodle Core themes, Smart-LMS implements all user-facing extensions natively inside Moodle~5.2 local plugins (\texttt{moodle/\allowbreak public/\allowbreak local/*}) on top of the standard Boost theme. This section documents only the frontend and Moodle integration components currently implemented in the repository.
+
 \subsection{Source Code Organization}
-Aligned with the mockups in Section~4.4 (Figures~\ref{fig:ui-flow-student}--\ref{fig:ui-profile}), the frontend keeps UI components separate from Moodle core files.
+The implemented frontend layer combines Moodle~5.2 Hook API callbacks, Mustache templates, scoped plugin stylesheets, Moodle forms (\texttt{moodleform}), and RequireJS/AMD JavaScript calling Moodle External Web Services. Figure~\ref{fig:impl-fe-tree} shows the actual frontend and integration files across the active plugins.
 
 \begin{figure}[H]
-    \centering
-    \fbox{\parbox[c][5.5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot of the Frontend / Moodle UI module folder structure]}}}
-    \caption{Source code organization for the Frontend UI layer}
-    \label{fig:impl-fe-tree}
+\centering
+\begin{minipage}{0.96\textwidth}
+\begin{lstlisting}[frame=single,numbers=none,basicstyle=\ttfamily\scriptsize,breaklines=false]
+moodle/public/local/
+|-- ai_qa/
+|   |-- db/hooks.php            # Footer hook registration
+|   |-- db/services.php         # AJAX services (ask, get_documents, sync_course)
+|   |-- db/access.php           # local/ai_qa:use, local/ai_qa:manage
+|   |-- classes/hook_callbacks.php  # Injects drawer context and preferences
+|   |-- classes/scope.php       # Resolves allowed course IDs & role
+|   |-- classes/external/       # ask.php, get_documents.php, sync_course.php
+|   |-- amd/src/drawer.js       # AMD chat drawer (mirrored to amd/build/)
+|   |-- templates/drawer.mustache   # Left-edge tab, panel, docs list, input
+|   `-- styles.css              # Floating drawer and citation styling
+`-- deadline_extension/
+    |-- db/hooks.php            # secondary_extend & footer hook registration
+    |-- classes/hook_callbacks.php  # Course tabs, action bar, Dashboard pills
+    |-- classes/form/           # request_form.php, review_form.php (moodleform)
+    |-- request.php, myrequests.php, manage.php, review.php
+    |-- templates/              # course_action_bar, dashboard_badges,
+    |                           # manage_requests, my_requests, review_detail
+    `-- styles.css              # Figma-aligned cards, KPI boxes, pills, tables
+\end{lstlisting}
+\end{minipage}
+\caption{Implemented frontend and Moodle integration files (\texttt{local\_\allowbreak ai\_\allowbreak qa} and \texttt{local\_\allowbreak deadline\_\allowbreak extension})}
+\label{fig:impl-fe-tree}
 \end{figure}
 
+In the current codebase, \texttt{local\_\allowbreak early\_\allowbreak warning} implements backend feature extraction, FastAPI prediction calls, and database persistence together with CLI tools and a frontend integration guide (\texttt{docs/\allowbreak FE\_\allowbreak INTEGRATION\_\allowbreak GUIDE.md}), while its Moodle UI views remain planned for Phase~2; \texttt{local\_\allowbreak ai\_\allowbreak advisor} currently contains only its plugin metadata skeleton (\texttt{version.php} and English language strings).
+
+\subsection{Implemented Role-Based Views}
 \begin{itemize}
-    \item \textbf{src/pages/:} Role-based views matching Section~4.4: Login, Student Dashboard, Course Detail, Lecturer Dashboard, Learning Material Management, Admin Dashboard, Course Management, Notification Center, and Profile Management.
-    \item \textbf{src/components/\allowbreak ai\_assist/:} Course-scoped chat widget (Figure~\ref{fig:ui-ai-assist}) showing answers, loading states, and clickable source links.
-    \item \textbf{src/components/\allowbreak early\_\allowbreak warning/:} Risk indicators and TreeSHAP factor cards for students (Figure~\ref{fig:ui-early-warning-student}) and lecturers (Figure~\ref{fig:ui-early-warning-lecturer}).
-    \item \textbf{src/components/\allowbreak deadline\_\allowbreak extension/:} Forms for extension requests and the lecturer Approve/Reject queue.
-    \item \textbf{src/hooks/ \& src/services/:} State management and Moodle web service wrappers (AI service keys stay on the backend).
-    \item \textbf{dist/ \& build configs:} Production bundle and build config (\texttt{package.json}, bundler, and Tailwind CSS).
+    \item \textbf{Core Moodle Boost Views:} Standard Moodle~5.2 pages provide Login, Dashboard (\texttt{/my/}), My Courses, Course Home, Quiz and Assignment activities, Gradebook, Notifications, and Admin Course/User Management without custom theme overrides.
+    \item \textbf{AI Document Assistant Drawer (\texttt{local\_\allowbreak ai\_\allowbreak qa}):} On any permitted layout (excluding \texttt{login}, \texttt{popup}, \texttt{print}, and similar utility layouts), \texttt{hook\_\allowbreak callbacks::\allowbreak before\_\allowbreak footer\_\allowbreak html\_\allowbreak generation()} renders \texttt{local\_\allowbreak ai\_\allowbreak qa/\allowbreak drawer}. Logged-in users open the left-edge \textit{Assistant} tab to ask course-scoped questions, resize or pin the drawer (preferences saved via \texttt{core\_\allowbreak user/\allowbreak repository}), browse indexed documents, keep the last 20 session messages in \texttt{sessionStorage}, and follow same-site source links. Users with \texttt{local/\allowbreak ai\_\allowbreak qa:\allowbreak manage} also see teacher-mode answers and a \textit{Sync course materials} action.
+    \item \textbf{Deadline Extension UI (\texttt{local\_\allowbreak deadline\_\allowbreak extension}):} Students and teachers access extension workflows via secondary navigation tabs and quick-action cards injected on course and Assign/Quiz pages, while teachers see pending extension pills below course categories on \texttt{/my/}. Dedicated pages (\texttt{request.php}, \texttt{myrequests.php}, \texttt{manage.php}, \texttt{review.php}) use Figma-aligned white cards, KPI summaries, segmented status filters, live search, and dot-pill badges (Figures~\ref{fig:ui-de-student-course}--\ref{fig:ui-de-review-page}).
 \end{itemize}
 
-\subsection{Role-Based Views}
-\begin{itemize}
-    \item \textbf{Student:} Dashboard with courses, deadlines, and risk status; Course Detail links to AI Assist, personal Early Warning feedback, and Deadline Extension requests.
-    \item \textbf{Lecturer:} Dashboard with course analytics and alerts; access to Learning Material Management, Early Warning Module explanations, and the Deadline Extension queue.
-    \item \textbf{Administrator:} Admin Dashboard and Course Management, plus shared Notification and Profile pages.
-\end{itemize}
+\subsection{Hook Injection, Asset Loading, and AJAX Bridge}
+Both active plugins integrate UI widgets and client scripts cleanly into Moodle~5.2 through four standard mechanisms (Figure~\ref{fig:impl-moodle-amd}):
 
-\subsection{Loading Assets in Moodle}
-To add the frontend bundle without editing Moodle Core, it is loaded through Moodle's RequireJS/AMD system:
 \begin{enumerate}
-    \item Copy the built bundle (e.g., \texttt{smartlms\_\allowbreak ui.min.js}) into the theme or plugin \texttt{js/} folder.
-    \item Register its path and shim in \texttt{amd/\allowbreak src/\allowbreak config.js} via \texttt{window.\allowbreak requirejs.\allowbreak config(...)}.
-    \item Create a wrapper in \texttt{amd/\allowbreak src/\allowbreak widgetjs.js} declaring the bundle as an AMD dependency.
-    \item Add an initializer in \texttt{amd/\allowbreak src/\allowbreak widget.js} that mounts the UI with the user role, course ID, and \texttt{sesskey}.
-    \item Call the AMD module from the theme's \texttt{config.php} or plugin footer hook.
+    \item \textbf{Automatic Plugin Stylesheet Loading:} Each plugin places its CSS rules in \texttt{styles.css} at the plugin root, which Moodle automatically compiles and serves through the Boost theme stylesheet bundle.
+    \item \textbf{Moodle~5.2 Hook API Registration (\texttt{db/\allowbreak hooks.php}):} Plugins subscribe to \texttt{\textbackslash\allowbreak core\textbackslash\allowbreak hook\textbackslash\allowbreak navigation\textbackslash\allowbreak secondary\_\allowbreak extend} for course/module tabs and \texttt{\textbackslash\allowbreak core\textbackslash\allowbreak hook\textbackslash\allowbreak output\textbackslash\allowbreak before\_\allowbreak footer\_\allowbreak html\_\allowbreak generation} to inject rendered Mustache fragments into the page DOM.
+    \item \textbf{Mustache \texttt{\{\{\#js\}\}} and AMD/RequireJS Execution:} Templates such as \texttt{course\_\allowbreak action\_\allowbreak bar.mustache} and \texttt{dashboard\_\allowbreak badges.mustache} mount elements cleanly into \texttt{\#region-main} or course cards via inline \texttt{\{\{\#js\}\}} scripts, whereas \texttt{drawer.mustache} invokes \texttt{require(['local\_\allowbreak ai\_\allowbreak qa/\allowbreak drawer'], ...)} to load \texttt{amd/\allowbreak src/\allowbreak drawer.js} (mirrored as \texttt{amd/\allowbreak build/\allowbreak drawer.min.js}).
+    \item \textbf{Session-Authenticated AJAX Web Services:} The AMD drawer module imports \texttt{core/\allowbreak ajax} and calls Moodle external functions declared with \texttt{'ajax' => true} in \texttt{db/\allowbreak services.php} (\texttt{local\_\allowbreak ai\_\allowbreak qa\_\allowbreak ask}, \texttt{local\_\allowbreak ai\_\allowbreak qa\_\allowbreak get\_\allowbreak documents}, and \texttt{local\_\allowbreak ai\_\allowbreak qa\_\allowbreak sync\_\allowbreak course}). Moodle validates the user session and \texttt{sesskey} before PHP (\texttt{api\_client.php}) forwards requests to FastAPI using \texttt{X-RAG-Key}, keeping service credentials off the browser.
 \end{enumerate}
 
 \begin{figure}[H]
-    \centering
-    \fbox{\parbox[c][5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot showing Moodle AMD integration (\texttt{amd/\allowbreak src/\allowbreak config.js} and compiled asset inside theme/plugin folder)]}}}
-    \caption{Integrating bundled frontend assets into Moodle via AMD}
-    \label{fig:impl-moodle-amd}
+\centering
+\begin{minipage}{0.96\textwidth}
+\begin{lstlisting}[frame=single,numbers=none,basicstyle=\ttfamily\scriptsize,breaklines=false]
+<!-- templates/drawer.mustache (before_footer_html_generation) -->
+{{#js}}
+require(['local_ai_qa/drawer'], function(drawer) {
+    drawer.init('local-ai-qa-{{uniqid}}');
+});
+{{/js}}
+
+// amd/src/drawer.js -> Moodle External Web Services (db/services.php)
+define(['core/ajax', 'core/str', 'core_user/repository',
+        'core_filters/events'],
+function(Ajax, Str, UserRepo, FilterEvents) {
+    // Calls local_ai_qa_ask, local_ai_qa_get_documents, local_ai_qa_sync_course
+    // PHP validates sesskey + capabilities and proxies to FastAPI :8001
+});
+\end{lstlisting}
+\end{minipage}
+\caption{Native Moodle Hook, Mustache \texttt{\{\{\#js\}\}}, and RequireJS/AJAX integration flow}
+\label{fig:impl-moodle-amd}
 \end{figure}

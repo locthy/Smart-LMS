@@ -49,7 +49,7 @@ Role-based access control, UI injection, and referential cleanup are configured 
 
 \begin{table}[H]
 \centering
-\caption{Capabilities, hooks, and event observers registered by \texttt{local\_\allowbreak deadline\_\allowbreak extension}}
+\caption[Capabilities, hooks, and event observers of the Deadline Extension plugin]{Capabilities, hooks, and event observers registered by \texttt{local\_\allowbreak deadline\_\allowbreak extension}}
 \label{tab:de-impl-hooks}
 \begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.6cm} X}
 \toprule
@@ -77,8 +77,8 @@ The implemented runtime pipeline executes across four stages (with live user int
 
     \item \textbf{Automated Moodle~5.2 Override and Student Notification:} On approval inside \texttt{review\_\allowbreak request()}, \texttt{apply\_\allowbreak core\_\allowbreak override()} synchronizes the personal deadline directly into Moodle Core:
     \begin{itemize}
-        \item \textbf{Assignment (\texttt{mod\_assign}):} \texttt{apply\_\allowbreak assign\_\allowbreak override()} upserts \texttt{mdl\_\allowbreak assign\_\allowbreak overrides} (updating \texttt{duedate} and extending \texttt{cutoffdate} if earlier than the approved deadline), invalidates the \texttt{mod\_assign/\allowbreak overrides} MUC cache, triggers \texttt{\textbackslash mod\_assign\textbackslash event\textbackslash user\_\allowbreak override\_\allowbreak created} or \texttt{user\_\allowbreak override\_\allowbreak updated}, and calls \texttt{assign\_\allowbreak update\_\allowbreak events()} to update the student's calendar.
-        \item \textbf{Quiz (\texttt{mod\_quiz}):} \texttt{apply\_\allowbreak quiz\_\allowbreak override()} invokes Moodle~5.2's \texttt{\textbackslash mod\_quiz\textbackslash local\textbackslash override\_\allowbreak manager::save\_\allowbreak override()} to upsert \texttt{mdl\_\allowbreak quiz\_\allowbreak overrides} (\texttt{timeclose}) while preserving existing \texttt{timeopen}, \texttt{timelimit}, and \texttt{attempts} settings and refreshing quiz events/caches.
+        \item \textbf{Assignment (\texttt{mod\_assign}):} \texttt{apply\_\allowbreak assign\_\allowbreak override()} upserts \texttt{mdl\_\allowbreak assign\_\allowbreak overrides} (updating \texttt{duedate} and extending \texttt{cutoffdate} if earlier than the approved deadline), invalidates the \texttt{mod\_\allowbreak assign/\allowbreak overrides} MUC cache, triggers \texttt{\textbackslash\allowbreak mod\_\allowbreak assign\textbackslash\allowbreak event\textbackslash\allowbreak user\_\allowbreak override\_\allowbreak created} or \texttt{user\_\allowbreak override\_\allowbreak updated}, and calls \texttt{assign\_\allowbreak update\_\allowbreak events()} to update the student's calendar.
+        \item \textbf{Quiz (\texttt{mod\_quiz}):} \texttt{apply\_\allowbreak quiz\_\allowbreak override()} invokes Moodle~5.2's \texttt{\textbackslash\allowbreak mod\_\allowbreak quiz\textbackslash\allowbreak local\textbackslash\allowbreak override\_\allowbreak manager::\allowbreak save\_\allowbreak override()} to upsert \texttt{mdl\_\allowbreak quiz\_\allowbreak overrides} (\texttt{timeclose}) while keeping existing open, time-limit, and attempt settings (\texttt{timeopen}, \texttt{timelimit}, \texttt{attempts}) intact and refreshing quiz events/caches.
     \end{itemize}
     Finally, \texttt{notify\_\allowbreak student\_\allowbreak on\_\allowbreak decision()} dispatches the \texttt{extension\_\allowbreak decision} notification (enabled for both \texttt{popup} and \texttt{email} channels in \texttt{db/\allowbreak messages.php}) to the requesting student.
 \end{enumerate}
