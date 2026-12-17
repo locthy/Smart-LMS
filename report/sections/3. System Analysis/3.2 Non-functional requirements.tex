@@ -7,8 +7,10 @@ The non-functional requirements below are stated with measurable targets whereve
 \textbf{ID} & \textbf{Category} & \textbf{Requirement} \\ \hline}
 
 \newenvironment{nfrtable}[2]{%
-\small\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.56\textwidth}|}
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}%
+\setlength{\tabcolsep}{6pt}%
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.19\textwidth}|>{\raggedright\arraybackslash}p{0.54\textwidth}|}
 \caption{#1}\label{#2}\\
 \nfrtablehead
 \endfirsthead

@@ -8,8 +8,10 @@ This section lists the functional requirements of the system, grouped by module.
 \textbf{ID} & \textbf{Requirement} & \textbf{Source} & \textbf{Phase} \\ \hline}
 
 \newenvironment{frtable}[2]{%
-\small\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.15\textwidth}|>{\raggedright\arraybackslash}p{0.5\textwidth}|>{\centering\arraybackslash}p{0.12\textwidth}|>{\centering\arraybackslash}p{0.08\textwidth}|}
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}%
+\setlength{\tabcolsep}{6pt}%
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.155\textwidth}|>{\raggedright\arraybackslash}p{0.565\textwidth}|>{\centering\arraybackslash}p{0.105\textwidth}|>{\centering\arraybackslash}p{0.068\textwidth}|}
 \caption{#1}\label{#2}\\
 \frtablehead
 \endfirsthead
