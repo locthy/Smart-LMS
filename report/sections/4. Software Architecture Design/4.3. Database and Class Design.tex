@@ -15,6 +15,13 @@
     \label{fig:erd-ai-service}
 \end{figure}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd/erd_deadline_extension.png}
+    \caption{Deadline Extension Module ERD (\texttt{mdl\_local\_deadline\_extension} and Moodle Core Tables)}
+    \label{fig:erd-deadline-extension}
+\end{figure}
+
 \subsection{Relational Mapping}
 \begin{figure}[H]
     \centering
@@ -25,10 +32,17 @@
 
 \noindent\textit{Note:} The Early Warning Module tables use the prefix \texttt{mdl\_local\_\allowbreak early\_\allowbreak warning\_} inside the Moodle PostgreSQL database. For the AI Learning Assistant, the PostgreSQL and Qdrant tables show the target persistent schema; the current version stores course material indexes locally (\texttt{store.json} and \texttt{embeddings.npz}).
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd/relational_deadline_extension.png}
+    \caption{Deadline Extension Module Relational Schema}
+    \label{fig:relational-deadline-extension}
+\end{figure}
+
 \subsection{Class Diagram}
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/class_smart_lms.png}
+    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/class_deadline_extension.png}
     \caption{Smart LMS Class Diagram}
     \label{fig:class-diagram}
 \end{figure}

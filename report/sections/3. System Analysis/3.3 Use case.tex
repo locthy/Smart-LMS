@@ -2,7 +2,9 @@
 \subsection{System Actors}
 
 {
-\renewcommand{\arraystretch}{1.2}
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.2\textwidth}|>{\raggedright\arraybackslash}p{0.68\textwidth}|}
 \caption{System actors}\label{tab:system-actors}\\
 \hline
@@ -363,16 +365,16 @@ Exception Flow &
 Use-case ID & UC-STU-08 \\ \hline
 Use-case name & View Schedule \\ \hline
 Author & Dinh Cao Thien Loc \\ \hline
-Description & Allows the student to view their academic timetable, including classes, assignment deadlines, and exam dates on a calendar interface. \\ \hline
+Description & Allows the student to view their assignment deadlines, and exam dates on a calendar interface. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student navigates to the ``Schedule'' or ``Calendar'' module. \\ \hline
 Precondition &
 1. The Student is authenticated and enrolled in at least one course. \par
-2. Classes and events are mapped to a timetable. \\ \hline
+2. Assignments and events are mapped to a timetable. \\ \hline
 Postcondition & The Student successfully views their academic timetable and upcoming deadlines. \\ \hline
 Normal Flow &
 1. The Student opens the calendar view (daily, weekly, or monthly). \par
-2. The system retrieves class timings, assignment deadlines, and exam dates related to the Student's enrollments. \par
+2. The system retrieves assignment deadlines, and exam dates related to the Student's enrollments. \par
 3. The system plots these events onto a visual calendar interface. \par
 4. The Student clicks on a specific event to view location, time, and details. \\ \hline
 Alternative Flow & N/A. \\ \hline
@@ -431,6 +433,7 @@ Exception Flow &
 % Admin Use Case Descriptions
 % ==========================================
 
+{
 \linespread{1.15}\selectfont
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
@@ -835,6 +838,7 @@ Exception Flow &
 1. At step 7 of the normal flow, the system cannot save the configuration. \par
 2. The system displays an error message and retains the previous valid configuration. \\ \hline
 \end{longtable}
+}
 
 
 \subsubsection{Teacher use case}
@@ -1175,5 +1179,120 @@ Exception Flow &
 1. If an evaluation is triggered when the FastAPI AI Service is unreachable or the CatBoost model is not loaded, the service times out or returns HTTP 503. \par
 2. The system displays a non-blocking alert: ``Early Warning analysis is currently unavailable. Please try again later.'' \par
 3. The system falls back to displaying raw gradebook summaries without AI risk classifications. \\ \hline
+\end{longtable}
+}
+
+\subsubsection{Deadline Extension Workflow Use Case}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth, height=0.65\textheight, keepaspectratio]{images/usecase/deadline_extension_usecase.png}
+    \caption{Deadline Extension Module Use Case Diagram}
+    \label{fig:deadline-extension-usecase}
+\end{figure}
+
+{
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{6pt}
+\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\hline
+Use-case ID & UC-STU-10 \\ \hline
+Use-case name & Request Deadline Extension \\ \hline
+Author & Dinh Cao Thien Loc \\ \hline
+Description & Allows an enrolled student to submit a deadline extension request for an Assignment or Quiz in a course, specifying a new deadline, written justification, and optional supporting evidence via the Moodle File API. \\ \hline
+Actor & Student \\ \hline
+Trigger & The student clicks ``Request Deadline Extension'' from the course action bar, activity page, or secondary navigation menu. \\ \hline
+Precondition &
+1. The student is authenticated and actively enrolled in the target course. \par
+2. At least one Assignment (\texttt{mod\_assign}) or Quiz (\texttt{mod\_quiz}) exists in the course. \par
+3. The student does not already have a pending request for the selected activity. \\ \hline
+Postcondition & A new extension request record is saved with status \textit{Pending}, attached evidence is stored in Moodle File API, and course teachers receive an in-app and email notification. \\ \hline
+Normal Flow &
+1. From the course or activity page, the student opens the Request Deadline Extension form (\texttt{request.php}). \par
+2. The system lists eligible Assignments and Quizzes in the course with their current effective deadlines. \par
+3. The student selects an activity, picks a requested new deadline, enters a reason, and optionally uploads PDF/image evidence. \par
+4. The student submits the form (validated with \texttt{sesskey}). \par
+5. The system verifies enrollment, activity ownership, date validity, and absence of duplicate pending requests. \par
+6. The system inserts the record into \texttt{mdl\_local\_deadline\_extension}, saves evidence files, and notifies course teachers via Moodle Messaging API. \par
+7. The system redirects the student to ``My Extension Requests'' with a confirmation banner. \\ \hline
+Alternative Flow &
+\textbf{A1: Pre-selected Activity from Module Page} \par
+1. When triggered from an Assignment or Quiz page, the form pre-selects that activity automatically via \texttt{cmid}. \par\vspace{4pt}
+\textbf{A2: Submit Without Attachment} \par
+1. At step 3, the student omits optional evidence; the request is saved with \texttt{attachment\_itemid = 0}. \\ \hline
+Exception Flow &
+\textbf{E1: Requested Deadline Not Extended} \par
+1. At step 5, the requested deadline is earlier than or equal to the current deadline (or open date). \par
+2. The system rejects submission and prompts the student to select a later timestamp. \par\vspace{4pt}
+\textbf{E2: Duplicate Pending Request} \par
+1. At step 5, an active \textit{Pending} request already exists for the same student and activity. \par
+2. The system blocks duplicate submission and displays an error message. \\ \hline
+\end{longtable}
+}
+
+{
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{6pt}
+\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\hline
+Use-case ID & UC-STU-11 \\ \hline
+Use-case name & View My Extension Requests \\ \hline
+Author & Dinh Cao Thien Loc \\ \hline
+Description & Allows a student to track all deadline extension requests they submitted in a course, including statuses, granted deadlines, uploaded files, and reviewer feedback. \\ \hline
+Actor & Student \\ \hline
+Trigger & The student opens ``My Extension Requests'' (\texttt{myrequests.php}) from the course action bar or secondary navigation. \\ \hline
+Precondition & The student is authenticated and holds the \texttt{local/deadline\_extension:viewown} capability in the course. \\ \hline
+Postcondition & The student's extension request history for the course is displayed. \\ \hline
+Normal Flow &
+1. The student navigates to ``My Extension Requests''. \par
+2. The system queries \texttt{mdl\_local\_deadline\_extension} filtered by the current user and course. \par
+3. The system renders each request's activity, original/requested/granted deadlines, reason, secure File API download links, status badge, and reviewer note. \\ \hline
+Alternative Flow &
+\textbf{A1: No Requests Submitted Yet} \par
+1. At step 2, no records exist for the student in the course. \par
+2. The system displays an informational notice and a button to submit a new request. \\ \hline
+Exception Flow &
+\textbf{E1: Unauthorized File Access} \par
+1. A user attempts to download another student's attachment URL directly without review permissions. \par
+2. \texttt{local\_deadline\_extension\_pluginfile} denies access and returns HTTP 404/forbidden. \\ \hline
+\end{longtable}
+}
+
+{
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{6pt}
+\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\hline
+Use-case ID & UC-016 \\ \hline
+Use-case name & Review and Decide Extension Requests \\ \hline
+Author & Dinh Cao Thien Loc \\ \hline
+Description & Allows a course teacher or manager to inspect pending student deadline extension requests, download supporting evidence, and either approve (automatically applying a Moodle user override) or reject each request. \\ \hline
+Actor & Teacher, Moodle Core (Overrides \& Messaging) \\ \hline
+Trigger & The teacher clicks ``Review Extension Requests'' from the course action bar or ``Extension Requests'' in secondary navigation. \\ \hline
+Precondition &
+1. The user is authenticated with \texttt{local/deadline\_extension:review} capability in the course. \par
+2. At least one extension request exists in the course. \\ \hline
+Postcondition & The request status is updated to \textit{Approved} or \textit{Rejected}, an override and calendar update are applied if approved, and the student is notified. \\ \hline
+Normal Flow &
+1. The teacher opens the approval queue (\texttt{manage.php}) showing summary KPI cards and status filter pills. \par
+2. The teacher clicks ``Review'' on a pending request to open \texttt{review.php}. \par
+3. The system displays student details, original and requested deadlines, reason, and evidence download links. \par
+4. The teacher selects \textit{Approve}, keeps or adjusts the granted deadline, optionally enters a reviewer note, and submits the form. \par
+5. The system creates or updates the student's user override in \texttt{assign\_overrides} or \texttt{quiz\_overrides} (via \texttt{mod\_quiz\textbackslash local\textbackslash override\_manager}), purges core override caches, and updates Moodle calendar events. \par
+6. The system marks the request \textit{Approved}, sends an \texttt{extension\_decision} notification to the student, and redirects to \texttt{manage.php}. \\ \hline
+Alternative Flow &
+\textbf{A1: Reject Extension Request} \par
+1. At step 4, the teacher selects \textit{Reject} and provides an explanatory reviewer note. \par
+2. The system updates the request status to \textit{Rejected} without creating any Moodle activity override, then notifies the student. \\ \hline
+Exception Flow &
+\textbf{E1: Request Already Reviewed} \par
+1. At step 4, the request is no longer in \textit{Pending} state (e.g., reviewed concurrently). \par
+2. The system prevents duplicate override writes and displays an error message. \par\vspace{4pt}
+\textbf{E2: Invalid Adjusted Deadline} \par
+1. At step 4, the teacher specifies an approved deadline earlier than or equal to the original deadline. \par
+2. The system halts submission and highlights the validation error on the form. \\ \hline
 \end{longtable}
 }

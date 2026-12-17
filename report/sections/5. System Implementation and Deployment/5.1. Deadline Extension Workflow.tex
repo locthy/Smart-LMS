@@ -1,50 +1,86 @@
 \section{Deadline Extension Workflow Plugin}
 
 \subsection{Motivation and Scope}
-In standard Moodle, students asking for a deadline extension (due to illness, exam conflicts, or emergencies) usually send emails or messages outside the platform. Lecturers then have to open each assignment or quiz and add a \textit{User Override} manually, which takes time and leaves no record of the reason or evidence.
+In standard Moodle, students requesting a deadline extension due to illness, exam clashes, or emergencies typically email or message lecturers outside the platform. Lecturers must then manually navigate into each individual assignment or quiz to create a \textit{User Override}, without a centralized audit trail linking the decision, reviewer feedback, and supporting medical or academic documentation.
 
-The \texttt{local\_\allowbreak deadline\_\allowbreak extension} plugin solves this by adding an in-course request and approval workflow directly inside Moodle.
+The \texttt{local\_\allowbreak deadline\_\allowbreak extension} local plugin (release \texttt{0.1.0}, version \texttt{2026121400}) solves this within Moodle~5.2 without modifying any Moodle Core files. It provides an integrated in-course request and approval workflow covering both Assignments (\texttt{mod\_assign}) and Quizzes (\texttt{mod\_quiz}), complete with File API attachment handling, Dashboard pending-count badges, automated Moodle user-override creation, Calendar event synchronization, and in-app/email notifications.
 
 \subsection{Source Code Organization}
-Figure~\ref{fig:impl-deadline-tree} shows the directory layout at \texttt{local/\allowbreak deadline\_\allowbreak extension/}.
+The plugin resides entirely inside \texttt{moodle/\allowbreak public/\allowbreak local/\allowbreak deadline\_\allowbreak extension/} following Moodle's Frankenstyle local-plugin conventions. Figure~\ref{fig:impl-deadline-tree} shows the implemented module layout.
 
 \begin{figure}[H]
-    \centering
-    \fbox{\parbox[c][5.5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot of the \texttt{local/\allowbreak deadline\_\allowbreak extension/} plugin folder structure]}}}
-    \caption{Source code organization for the Deadline Extension Workflow plugin}
-    \label{fig:impl-deadline-tree}
+\centering
+\begin{minipage}{0.96\textwidth}
+\begin{lstlisting}[frame=single, basicstyle=\ttfamily\scriptsize, numbers=none, breaklines=false]
+moodle/public/local/deadline_extension/
+|-- version.php                 # Plugin metadata & Moodle 5.2+ requirement
+|-- lib.php                     # File API serving callback (_pluginfile)
+|-- styles.css                  # Figma-aligned card, pill, KPI, and table CSS
+|-- request.php                 # Student request submission form page
+|-- myrequests.php              # Student request history and decision log
+|-- manage.php                  # Lecturer approval queue (filters & search)
+|-- review.php                  # Lecturer detail & Approve/Reject decision page
+|-- classes/
+|   |-- extension_manager.php   # Validation, CRUD, overrides, notifications
+|   |-- hook_callbacks.php      # Moodle 5.2 Hook API UI & navigation callbacks
+|   |-- observer.php            # Cleanup on course/user/module deletion
+|   |-- form/
+|   |   |-- request_form.php    # Student form (activity, deadline, reason, files)
+|   |   `-- review_form.php     # Lecturer form (Approve/Reject toggle & note)
+|   `-- privacy/provider.php    # GDPR Privacy API metadata provider
+|-- db/
+|   |-- install.xml             # Schema for mdl_local_deadline_extension
+|   |-- upgrade.php             # Schema migration entry point
+|   |-- access.php              # Course capabilities (request, viewown, review)
+|   |-- hooks.php               # Registers secondary_extend & footer hooks
+|   |-- events.php              # Lifecycle event observer registrations
+|   `-- messages.php            # Providers (extension_requested, _decision)
+|-- lang/en/local_deadline_extension.php
+|-- templates/                  # Mustache templates (bar, badges, queue, detail)
+`-- cli/verify_workflow.php     # Automated 27-assertion CLI verification suite
+\end{lstlisting}
+\end{minipage}
+\caption{Source code organization for the Deadline Extension plugin (\texttt{local\_\allowbreak deadline\_\allowbreak extension})}
+\label{fig:impl-deadline-tree}
 \end{figure}
 
-\textbf{Root directory:}
-\begin{itemize}
-    \item \textbf{version.php:} Plugin metadata, version number, and minimum Moodle version.
-    \item \textbf{lib.php:} Navigation hooks that link the request form and approval queue from each course page.
-    \item \textbf{request.php:} Student form for picking an activity, new due date, reason, and evidence file.
-    \item \textbf{manage.php:} Lecturer dashboard for filtering and reviewing pending, approved, and rejected requests.
-    \item \textbf{history.php:} Course log of past requests, reviewer notes, timestamps, and override status.
-\end{itemize}
+\subsection{Access Control, Hooks, and Event Lifecycle}
+Role-based access control, UI injection, and referential cleanup are configured declaratively under \texttt{db/} and implemented without altering Moodle Core themes or activity modules:
 
-\textbf{Key subdirectories:}
-\begin{itemize}
-    \item \textbf{classes/form/:} Moodle forms for student submissions (activity, new deadline, reason, PDF/image evidence) and lecturer decisions (Approve/Reject toggle and note).
-    \item \textbf{classes/service/:} Core logic in \texttt{extension\_\allowbreak service.php} (status transitions), \texttt{override\_\allowbreak applier.php} (writes to \texttt{assign\_\allowbreak overrides} and \texttt{quiz\_\allowbreak overrides}), and \texttt{notifier.php} (email notifications via Moodle Messaging API).
-    \item \textbf{classes/external/:} AJAX/Web Service endpoints for querying the approval queue.
-    \item \textbf{db/:} Contains \texttt{install.xml} (tables \texttt{local\_\allowbreak deadline\_\allowbreak ext\_\allowbreak req} and \texttt{local\_\allowbreak deadline\_\allowbreak ext\_\allowbreak log}), \texttt{access.php} (permissions), and \texttt{messages.php} (notification providers).
-    \item \textbf{lang/en/ and lang/vi/:} English and Vietnamese UI text and email templates.
-    \item \textbf{templates/:} Mustache templates for the request form, evidence preview, and approval table.
-\end{itemize}
+\begin{table}[H]
+\centering
+\caption[Capabilities, hooks, and event observers of the Deadline Extension plugin]{Capabilities, hooks, and event observers registered by \texttt{local\_\allowbreak deadline\_\allowbreak extension}}
+\label{tab:de-impl-hooks}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{4.6cm} X}
+\toprule
+\textbf{Mechanism} & \textbf{Identifier} & \textbf{Role / Runtime Behavior} \\
+\midrule
+Capability & \texttt{local/\allowbreak deadline\_\allowbreak extension:\allowbreak request} & Grants students in \texttt{CONTEXT\_\allowbreak COURSE} permission to submit extension requests. \\
+Capability & \texttt{local/\allowbreak deadline\_\allowbreak extension:\allowbreak viewown} & Allows enrolled users to view their own request statuses and attached evidence. \\
+Capability & \texttt{local/\allowbreak deadline\_\allowbreak extension:\allowbreak review} & Grants teachers, editing teachers, and managers access to the review queue and overrides. \\
+Hook & \texttt{secondary\_\allowbreak extend} & Adds \textit{Request Extension}, \textit{My Extension Requests}, and \textit{Extension Requests (N)} tabs to course and activity navigation. \\
+Hook & \texttt{before\_\allowbreak footer\_\allowbreak html\_\allowbreak generation} & Injects the course/activity quick-action card (\texttt{course\_\allowbreak action\_\allowbreak bar}) and pending extension pills below course categories on \texttt{/my/} (\texttt{dashboard\_\allowbreak badges}). \\
+Observer & \texttt{course\_\allowbreak deleted}, \texttt{user\_\allowbreak deleted}, \texttt{course\_\allowbreak module\_\allowbreak deleted} & Deletes orphaned records in \texttt{mdl\_\allowbreak local\_\allowbreak deadline\_\allowbreak extension} and purges stored evidence from Moodle File API (\texttt{mdl\_files}). \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\subsection{Workflow and Automated Override}
-The plugin runs in three steps:
+\subsection{Workflow, Automated Core Override, and Verification}
+The implemented runtime pipeline executes across four stages (with live user interfaces shown in Section~4.4, Figures~\ref{fig:ui-de-student-course}--\ref{fig:ui-de-review-page}):
+
 \begin{enumerate}
-    \item \textbf{Request Submission:} A student picks an Assignment (\texttt{mod\_assign}) or Quiz (\texttt{mod\_quiz}), sets a new due date, writes a reason, and uploads evidence (PDF or image) via Moodle's File Storage API. The request is saved as \texttt{pending} and notifies the lecturer.
-    \item \textbf{Review and Decision:} The lecturer checks the request, attached file, and current deadline in the approval queue, then selects \textbf{Approve} or \textbf{Reject} with an optional note.
-    \item \textbf{Override and Logging:} On approval, the plugin writes a user override into Moodle's \texttt{assign\_\allowbreak overrides} (\texttt{duedate}, \texttt{cutoffdate}) or \texttt{quiz\_\allowbreak overrides} (\texttt{timeclose}). It also records an audit log entry and emails the result to the student.
+    \item \textbf{Activity Discovery and Validation:} \texttt{extension\_\allowbreak manager::get\_\allowbreak course\_\allowbreak activities()} inspects \texttt{get\_\allowbreak fast\_\allowbreak modinfo()} for visible \texttt{assign} and \texttt{quiz} instances, resolving effective deadlines by checking any existing personal override before falling back to \texttt{duedate} or \texttt{timeclose}. Upon submission in \texttt{request.php}, \texttt{create\_\allowbreak request()} enforces course enrollment, non-empty reason, strict deadline extension (\texttt{validate\_\allowbreak deadline()} checks \texttt{newdeadline > original\_\allowbreak deadline} and \texttt{newdeadline > opendate}), and single-pending-request uniqueness (\texttt{has\_\allowbreak pending\_\allowbreak request()}).
+
+    \item \textbf{Evidence Storage and Teacher Alerting:} Uploaded files are persisted via \texttt{file\_\allowbreak save\_\allowbreak draft\_\allowbreak area\_\allowbreak files()} under \texttt{component='local\_\allowbreak deadline\_\allowbreak extension'}, \texttt{filearea='attachment'}, and \texttt{itemid=\$record->id} (up to 3 files in \texttt{.pdf}, \texttt{.png}, \texttt{.jpg}, \texttt{.jpeg}, \texttt{.webp}, or \texttt{.gif} format, capped at 10~MB subject to site/course upload limits), and served securely through \texttt{local\_\allowbreak deadline\_\allowbreak extension\_\allowbreak pluginfile()}. A \texttt{pending} row is inserted into \texttt{mdl\_\allowbreak local\_\allowbreak deadline\_\allowbreak extension}, and \texttt{notify\_\allowbreak teachers\_\allowbreak on\_\allowbreak request()} dispatches the \texttt{extension\_\allowbreak requested} notification to course reviewers via \texttt{message\_\allowbreak send()}.
+
+    \item \textbf{Lecturer Queue and Decision (\texttt{manage.php} / \texttt{review.php}):} Teachers see pending counts directly on Dashboard course cards and course action bars, filter requests via segmented status controls (\textit{All}, \textit{Pending}, \textit{Approved}, \textit{Rejected}) with live client-side search, inspect student reasons and evidence downloads, and either \textbf{Approve} (optionally adjusting \texttt{approved\_\allowbreak deadline}) or \textbf{Reject} with a feedback note.
+
+    \item \textbf{Automated Moodle~5.2 Override and Student Notification:} On approval inside \texttt{review\_\allowbreak request()}, \texttt{apply\_\allowbreak core\_\allowbreak override()} synchronizes the personal deadline directly into Moodle Core:
+    \begin{itemize}
+        \item \textbf{Assignment (\texttt{mod\_assign}):} \texttt{apply\_\allowbreak assign\_\allowbreak override()} upserts \texttt{mdl\_\allowbreak assign\_\allowbreak overrides} (updating \texttt{duedate} and extending \texttt{cutoffdate} if earlier than the approved deadline), invalidates the \texttt{mod\_\allowbreak assign/\allowbreak overrides} MUC cache, triggers \texttt{\textbackslash\allowbreak mod\_\allowbreak assign\textbackslash\allowbreak event\textbackslash\allowbreak user\_\allowbreak override\_\allowbreak created} or \texttt{user\_\allowbreak override\_\allowbreak updated}, and calls \texttt{assign\_\allowbreak update\_\allowbreak events()} to update the student's calendar.
+        \item \textbf{Quiz (\texttt{mod\_quiz}):} \texttt{apply\_\allowbreak quiz\_\allowbreak override()} invokes Moodle~5.2's \texttt{\textbackslash\allowbreak mod\_\allowbreak quiz\textbackslash\allowbreak local\textbackslash\allowbreak override\_\allowbreak manager::\allowbreak save\_\allowbreak override()} to upsert \texttt{mdl\_\allowbreak quiz\_\allowbreak overrides} (\texttt{timeclose}) while keeping existing open, time-limit, and attempt settings (\texttt{timeopen}, \texttt{timelimit}, \texttt{attempts}) intact and refreshing quiz events/caches.
+    \end{itemize}
+    Finally, \texttt{notify\_\allowbreak student\_\allowbreak on\_\allowbreak decision()} dispatches the \texttt{extension\_\allowbreak decision} notification (enabled for both \texttt{popup} and \texttt{email} channels in \texttt{db/\allowbreak messages.php}) to the requesting student.
 \end{enumerate}
 
-\begin{figure}[H]
-    \centering
-    \fbox{\parbox[c][5.5cm][c]{0.85\textwidth}{\centering\textit{[Placeholder: Screenshot of the Student Deadline Extension Request Form and Lecturer Approval Queue UI]}}}
-    \caption{Deadline Extension Request Form and Lecturer Approval Dashboard}
-    \label{fig:impl-deadline-ui}
-\end{figure}
+All 19 PHP files pass \texttt{php -l} syntax checks, and the end-to-end automated CLI verification suite (\texttt{cli/\allowbreak verify\_\allowbreak workflow.php}) validates activity discovery, RBAC enforcement, cross-course isolation, deadline validation, File API storage, override persistence for both Assignments and Quizzes, notification records, and deletion-observer cleanup with \textbf{27 passed and 0 failed} assertions.

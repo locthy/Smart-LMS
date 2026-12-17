@@ -45,3 +45,9 @@ report/*.snm
 report/*.vrb
 report/*.tmp
 report/page1_*.png
+
+# === Skill agent ===
+.agents/
+
+# === Docs drawio ===
+docs/drawio/

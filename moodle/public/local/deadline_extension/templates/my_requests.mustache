@@ -1,0 +1,151 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+}}
+{{!
+    @template local_deadline_extension/my_requests
+
+    Figma 4.4.2-aligned student extension history with 4 KPI cards and clean record table card.
+}}
+<div class="local-de-page">
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="local-de-kpi-card d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="local-de-kpi-label">{{#str}}summary_total, local_deadline_extension{{/str}}</div>
+                    <div class="local-de-kpi-value mt-1">{{counts.total}}</div>
+                    <div class="local-de-kpi-sub mt-1">{{#str}}kpi_student_total_sub, local_deadline_extension{{/str}}</div>
+                </div>
+                <span class="local-de-icon-box is-blue">
+                    <i class="icon fa fa-list-alt fa-fw m-0" aria-hidden="true"></i>
+                </span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="local-de-kpi-card is-pending {{#counts.pending}}has-items{{/counts.pending}} d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="local-de-kpi-label">{{#str}}summary_pending, local_deadline_extension{{/str}}</div>
+                    <div class="local-de-kpi-value is-amber mt-1">{{counts.pending}}</div>
+                    <div class="local-de-kpi-sub mt-1">{{#str}}kpi_student_pending_sub, local_deadline_extension{{/str}}</div>
+                </div>
+                <span class="local-de-icon-box is-amber">
+                    <i class="icon fa fa-clock-o fa-fw m-0" aria-hidden="true"></i>
+                </span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="local-de-kpi-card is-approved {{#counts.approved}}has-items{{/counts.approved}} d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="local-de-kpi-label">{{#str}}summary_approved, local_deadline_extension{{/str}}</div>
+                    <div class="local-de-kpi-value is-green mt-1">{{counts.approved}}</div>
+                    <div class="local-de-kpi-sub mt-1">{{#str}}kpi_student_approved_sub, local_deadline_extension{{/str}}</div>
+                </div>
+                <span class="local-de-icon-box is-green">
+                    <i class="icon fa fa-check-circle fa-fw m-0" aria-hidden="true"></i>
+                </span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="local-de-kpi-card d-flex justify-content-between align-items-start gap-2">
+                <div>
+                    <div class="local-de-kpi-label">{{#str}}summary_rejected, local_deadline_extension{{/str}}</div>
+                    <div class="local-de-kpi-value is-rose mt-1">{{counts.rejected}}</div>
+                    <div class="local-de-kpi-sub mt-1">{{#str}}kpi_student_rejected_sub, local_deadline_extension{{/str}}</div>
+                </div>
+                <span class="local-de-icon-box is-rose">
+                    <i class="icon fa fa-times-circle fa-fw m-0" aria-hidden="true"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="local-de-card overflow-hidden">
+        <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="fw-bold fs-6">{{#str}}student_card_title, local_deadline_extension{{/str}}</span>
+                <span class="local-de-pill is-info">{{#str}}student_record_badge, local_deadline_extension{{/str}}</span>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {{#canrequest}}
+                    <a href="{{requesturl}}" class="btn local-de-btn-primary btn-sm px-3">
+                        <i class="icon fa fa-calendar-plus-o fa-fw me-1" aria-hidden="true"></i>
+                        {{#str}}btn_request_extension, local_deadline_extension{{/str}}
+                    </a>
+                {{/canrequest}}
+                <a href="{{courseurl}}" class="btn local-de-btn-outline btn-sm px-3">
+                    <i class="icon fa fa-arrow-left fa-fw me-1" aria-hidden="true"></i>
+                    {{#str}}btn_back_to_course, local_deadline_extension{{/str}}
+                </a>
+            </div>
+        </div>
+
+        {{^hasrequests}}
+            <div class="p-4 text-center" style="color:#6b7280;">
+                <i class="icon fa fa-calendar-o fa-2x mb-2 d-block" style="color:#9ca3af;" aria-hidden="true"></i>
+                {{#str}}no_requests_student, local_deadline_extension{{/str}}
+            </div>
+        {{/hasrequests}}
+
+        {{#hasrequests}}
+            <div class="table-responsive">
+                <table class="table align-middle local-de-table">
+                    <thead>
+                        <tr>
+                            <th>{{#str}}col_activity, local_deadline_extension{{/str}}</th>
+                            <th>Deadline Timeline</th>
+                            <th>{{#str}}col_reason, local_deadline_extension{{/str}}</th>
+                            <th>{{#str}}col_evidence, local_deadline_extension{{/str}}</th>
+                            <th>{{#str}}col_status, local_deadline_extension{{/str}}</th>
+                            <th>{{#str}}col_review_note, local_deadline_extension{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#requests}}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{activityname}}</div>
+                                    <span class="local-de-pill is-neutral mt-1">{{typelabel}}</span>
+                                </td>
+                                <td>
+                                    <div class="local-de-timeline">
+                                        <div><span class="local-de-timeline-lbl">Orig:</span> {{originalstr}}</div>
+                                        <div><span class="local-de-timeline-lbl">Req:</span> <span class="fw-semibold" style="color:#0f62fe;">{{requestedstr}}</span></div>
+                                        <div><span class="local-de-timeline-lbl">Grant:</span> <span class="fw-semibold">{{approvedstr}}</span></div>
+                                    </div>
+                                </td>
+                                <td><div class="local-de-reason small">{{reason}}</div></td>
+                                <td>
+                                    {{#hasattachments}}
+                                        <div class="d-flex flex-wrap gap-1">
+                                            {{#attachments}}
+                                                <a href="{{url}}" class="local-de-pill is-info text-decoration-none">
+                                                    <i class="icon fa fa-paperclip fa-fw" aria-hidden="true"></i>{{filename}}
+                                                </a>
+                                            {{/attachments}}
+                                        </div>
+                                    {{/hasattachments}}
+                                    {{^hasattachments}}
+                                        <span class="small" style="color:#9ca3af;">{{#str}}no_attachment, local_deadline_extension{{/str}}</span>
+                                    {{/hasattachments}}
+                                </td>
+                                <td>
+                                    <span class="local-de-pill {{statuspill}}">
+                                        <span class="local-de-pill-dot" aria-hidden="true"></span>{{statuslabel}}
+                                    </span>
+                                    {{#reviewername}}
+                                        <div class="small mt-1" style="color:#6b7280;">{{reviewername}}</div>
+                                    {{/reviewername}}
+                                </td>
+                                <td><div class="local-de-reason small">{{reviewnote}}</div></td>
+                            </tr>
+                        {{/requests}}
+                    </tbody>
+                </table>
+            </div>
+        {{/hasrequests}}
+    </div>
+</div>

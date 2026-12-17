@@ -39,10 +39,19 @@ In addition to these core functionalities, Moodle supports various plugin types,
 \subsection {Overall architecture diagram}
 \begin{figure}[H]
     \centering
-    % Placeholder: insert system architecture diagram image here
-    \includegraphics[width=0.85\textwidth, keepaspectratio]{images/architecture_diagram/component-diagram.png}
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{images/architecture_diagram/overall_architecture.png}
     \caption{Overall System Architecture Diagram}
     \label{fig:arch-overview}
 \end{figure}
 
-Figure~\ref{fig:arch-overview} illustrates the high-level Component Architecture of the proposed Intelligent Learning Management System (Smart LMS). The system adopts a hybrid modular architecture that decouples core academic administration from computationally intensive Artificial Intelligence (AI) workloads. By bridging an open-source Moodle core with an independent Python-based AI microservice via RESTful APIs, the design ensures high maintainability, scalability, and separation of concerns.
+Figure~\ref{fig:arch-overview} illustrates the high-level Layered Architecture of Smart-LMS, organizing the system into the Presentation \& Client Layer (Boost UI hooks and AI QA drawer), the Moodle~5.2 Core \& Local Plugins Layer (\texttt{local\_deadline\_extension}, \texttt{local\_early\_warning}, \texttt{local\_ai\_qa}, and \texttt{local\_ai\_advisor}), the Python FastAPI AI Microservice, and the Persistence/External LLM Layer.
+
+\subsection{Deployment View}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth, keepaspectratio]{images/architecture_diagram/deployment_view.png}
+    \caption{Smart-LMS Deployment View}
+    \label{fig:arch-deployment}
+\end{figure}
+
+Figure~\ref{fig:arch-deployment} maps the runtime execution nodes defined in \texttt{docker-compose.yml} and hybrid development mode: client browsers connect over HTTP (\texttt{:8000}) to the Moodle PHP~8.5 runtime (\texttt{lms-moodle} or host PHP) backed by \texttt{moodledata}, while Docker Desktop hosts \texttt{lms-postgres} (\texttt{postgres:17-alpine}, port \texttt{5432:5432}) and \texttt{lms-ai-service} (Uvicorn FastAPI, port \texttt{8001:8001}), communicating with external/host LLM (\texttt{:1234/v1}) and SMTP/Mailpit services.

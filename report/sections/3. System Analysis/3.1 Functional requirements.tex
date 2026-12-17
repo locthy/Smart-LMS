@@ -1,6 +1,6 @@
 \section{Functional Requirements}
 
-This section lists the functional requirements of the system, grouped by module. Because the project extends Moodle instead of rebuilding a learning management system, each requirement states whether it is \textbf{inherited} from Moodle (used through Moodle's standard interface after configuration) or \textbf{new} (developed by the team as Moodle local plugins or as the external AI Service). The "Phase" column indicates whether the requirement is delivered in the specialized project (Phase 1) or planned for the graduation project (Phase 2). A requirement marked Phase 1 is available in the current source code; a requirement marked Phase 2 is a planned extension and is not yet implemented.
+This section lists the functional requirements of the system, grouped by module. Because the project extends Moodle instead of rebuilding a learning management system, each requirement states whether it is \textbf{inherited} from Moodle (configured and exposed through the new portal) or \textbf{new} (developed by the team as plugins or external services). The "Phase" column indicates whether the requirement is delivered in the specialized project (Phase 1) or the graduation project (Phase 2).
 
 
 \newcommand{\frtablehead}{%
@@ -8,8 +8,10 @@ This section lists the functional requirements of the system, grouped by module.
 \textbf{ID} & \textbf{Requirement} & \textbf{Source} & \textbf{Phase} \\ \hline}
 
 \newenvironment{frtable}[2]{%
-\small\renewcommand{\arraystretch}{1.15}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.15\textwidth}|>{\raggedright\arraybackslash}p{0.5\textwidth}|>{\centering\arraybackslash}p{0.12\textwidth}|>{\centering\arraybackslash}p{0.08\textwidth}|}
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}%
+\setlength{\tabcolsep}{6pt}%
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.155\textwidth}|>{\raggedright\arraybackslash}p{0.565\textwidth}|>{\centering\arraybackslash}p{0.105\textwidth}|>{\centering\arraybackslash}p{0.068\textwidth}|}
 \caption{#1}\label{#2}\\
 \frtablehead
 \endfirsthead
@@ -20,100 +22,97 @@ This section lists the functional requirements of the system, grouped by module.
 
 \subsection{Common user functions}
 \begin{frtable}{Functional requirements: common user functions}{tab:fr-user}
-FR-USR-01 & The system shall allow every user to log in with a username and password and shall redirect the user to their dashboard, whose content depends on their role (Student, Teacher, or Administrator). & Inherited & 1 \\ \hline
+FR-USR-01 & The system shall allow every user to log in with a username or email and password and shall redirect the user to the dashboard of their role (Student, Teacher, or Administrator). & Inherited & 1 \\ \hline
 FR-USR-02 & The system shall allow users to log out and shall end a session automatically after a configurable period of inactivity. & Inherited & 1 \\ \hline
-FR-USR-03 & The system shall allow users to view their profile and update the fields that the administrator allows them to edit (e.g., avatar, phone number, description), while locked fields remain read-only. & Inherited & 1 \\ \hline
-FR-USR-04 & The system shall restrict every function and every piece of data according to the user's role and course enrollment (role-based access control). The new plugins extend Moodle's role model with their own capabilities (e.g., \texttt{local/ai\_qa:use}, \texttt{local/ai\_qa:manage}, \texttt{local/early\_warning:view}, \texttt{local/deadline\_extension:review}). & Inherited, extended & 1 \\ \hline
-FR-USR-05 & The system shall deliver in-app (pop-up) and e-mail notifications to the users concerned, for example about forum posts, assignment deadlines, and deadline extension requests and decisions. & Inherited & 1 \\ \hline
+FR-USR-03 & The system shall allow users to view their profile and update editable fields (phone number, avatar, personal email), while keeping identity fields (user ID, full name, role) read-only. & Inherited & 1 \\ \hline
+FR-USR-04 & The system shall restrict every function and every piece of data according to the user's role and course enrollment (role-based access control). & New & 1 \\ \hline
+FR-USR-05 & The system shall display in-app notifications (e.g., new materials, deadlines, risk warnings) to the users concerned. & Inherited & 1 \\ \hline
 \end{frtable}
 
 \subsection{Student module}
 \begin{frtable}{Functional requirements: student module}{tab:fr-student}
-FR-STU-01 & The system shall allow students to browse and search the course catalog and view course details (summary, teachers, enrollment options). & Inherited & 1 \\ \hline
-FR-STU-02 & The system shall allow students to join a course through the enrollment methods enabled by the administrator (manual enrollment by the administrator, or self-enrollment with an optional enrollment key). Checks of prerequisites, credit limits, and schedule conflicts belong to the university's registration system and are out of scope. & Inherited & 1 \\ \hline
+FR-STU-01 & The system shall allow students to browse, search, and filter the catalog of available courses and view course details (description, credits, prerequisites, lecturer, schedule). & Inherited & 1 \\ \hline
+FR-STU-02 & The system shall allow students to register for a course section during the registration period, checking prerequisites, credit limits, seat availability, and schedule conflicts. & Inherited & 1 \\ \hline
 FR-STU-03 & The system shall allow students to view the list of courses they are enrolled in. & Inherited & 1 \\ \hline
 FR-STU-04 & The system shall allow students to view and download the learning materials of their enrolled courses. & Inherited & 1 \\ \hline
 FR-STU-05 & The system shall allow students to take online quizzes within the configured time window and attempt limit. & Inherited & 1 \\ \hline
 FR-STU-06 & The system shall allow students to submit assignments as files or online text before the deadline and shall mark late submissions. & Inherited & 1 \\ \hline
 FR-STU-07 & The system shall allow students to view their published grades and the feedback given by teachers. & Inherited & 1 \\ \hline
-FR-STU-08 & The system shall display each student's learning progress (completed and remaining activities) for each enrolled course when activity completion is enabled. & Inherited & 1 \\ \hline
-FR-STU-09 & The system shall display a calendar and a timeline of course events, assignment deadlines, and quiz closing dates for the student's enrolled courses. & Inherited & 1 \\ \hline
+FR-STU-08 & The system shall display each student's learning progress (completed and remaining activities) for each enrolled course. & Inherited & 1 \\ \hline
+FR-STU-09 & The system shall display a calendar of classes, assignment deadlines, and exam dates for the student's enrolled courses. & Inherited & 1 \\ \hline
 FR-STU-10 & The system shall allow students to communicate with teachers and classmates through course forums and messages. & Inherited & 1 \\ \hline
 \end{frtable}
 
 \subsection{Teacher module}
 \begin{frtable}{Functional requirements: teacher module}{tab:fr-teacher}
 FR-TEA-01 & The system shall allow teachers to view the list of courses they are assigned to teach and open each course's home page. & Inherited & 1 \\ \hline
-FR-TEA-02 & The system shall allow teachers to view, search, and filter the list of enrolled students, including each student's last access time. & Inherited & 1 \\ \hline
-FR-TEA-03 & The system shall allow teachers to upload learning materials (e.g., PDF, DOCX, PPTX files, folders, pages, and links) to course sections. & Inherited & 1 \\ \hline
+FR-TEA-02 & The system shall allow teachers to view, search, and filter the roster of enrolled students, including each student's last access time. & Inherited & 1 \\ \hline
+FR-TEA-03 & The system shall allow teachers to upload learning materials (PDF, DOCX, PPTX, links) to course sections. & Inherited & 1 \\ \hline
 FR-TEA-04 & The system shall allow teachers to create, edit, and delete quizzes, including time windows, attempt limits, and questions from the question bank. & Inherited & 1 \\ \hline
 FR-TEA-05 & The system shall allow teachers to create, edit, and delete assignments with submission dates, deadlines, and file limits. & Inherited & 1 \\ \hline
 FR-TEA-06 & The system shall allow teachers to grade quizzes and assignments and give feedback to students. & Inherited & 1 \\ \hline
-FR-TEA-07 & The system shall allow teachers to view the academic performance of each student and of the whole class through the gradebook and course reports. & Inherited & 1 \\ \hline
+FR-TEA-07 & The system shall allow teachers to view the academic performance of each student and of the whole class. & Inherited & 1 \\ \hline
 \end{frtable}
 
 \subsection{Administrator module}
 \begin{frtable}{Functional requirements: administrator module}{tab:fr-admin}
-FR-ADM-01 & The system shall allow administrators to create, update, and suspend user accounts, individually or by bulk upload (CSV). & Inherited & 1 \\ \hline
+FR-ADM-01 & The system shall allow administrators to create, update, and deactivate user accounts, individually or by bulk import. & Inherited & 1 \\ \hline
 FR-ADM-02 & The system shall allow administrators to assign and revoke roles (Student, Teacher, Administrator). & Inherited & 1 \\ \hline
-FR-ADM-03 & The system shall allow administrators to create, update, and delete courses and course categories. & Inherited & 1 \\ \hline
-FR-ADM-04 & The system shall allow administrators to enroll teachers and students in courses and to organize students into cohorts and groups. & Inherited & 1 \\ \hline
-FR-ADM-05 & The system shall allow administrators to view and manage the enrollments of each course. & Inherited & 1 \\ \hline
-FR-ADM-06 & The system shall allow administrators to send messages or announcements to selected users or to all users. & Inherited & 1 \\ \hline
-FR-ADM-07 & The system shall allow administrators to configure the AI features from Moodle's administration pages: enable or disable the learning assistant, set the AI Service URL and shared key, choose whether the assistant is shown outside courses, and change the schedule of the risk evaluation task. The language model and embedding model are configured through environment variables of the AI Service. & New & 1 \\ \hline
-FR-ADM-08 & The system shall allow administrators to monitor the AI services, including request counts, latency, error rates, and language model token usage. Phase 1 only provides status and health-check endpoints. & New & 2 \\ \hline
-\end{frtable}
-
-\subsection{Deadline extension workflow}
-\begin{frtable}{Functional requirements: deadline extension workflow}{tab:fr-extension}
-FR-EXT-01 & The system shall allow a student to request a deadline extension for an assignment or a quiz of an enrolled course, stating the requested deadline, a reason, and an optional supporting file. & New & 1 \\ \hline
-FR-EXT-02 & The system shall allow students to view the list and status (pending, approved, rejected) of their own extension requests. & New & 1 \\ \hline
-FR-EXT-03 & The system shall allow teachers to view the pending requests of their courses and approve (with the requested or an adjusted deadline) or reject each request with a note. & New & 1 \\ \hline
-FR-EXT-04 & When a request is approved, the system shall automatically create a user override of the assignment or quiz deadline for that student only. & New & 1 \\ \hline
-FR-EXT-05 & The system shall notify teachers of new requests and notify the student of the decision, through Moodle's pop-up and e-mail notifications. & New & 1 \\ \hline
+FR-ADM-03 & The system shall allow administrators to create, update, and delete courses. & Inherited & 1 \\ \hline
+FR-ADM-04 & The system shall allow administrators to create classes and sections, assign teachers to them, and assign students to them. & Inherited & 1 \\ \hline
+FR-ADM-05 & The system shall allow administrators to review course registrations and manage class schedules. & Inherited & 1 \\ \hline
+FR-ADM-06 & The system shall allow administrators to send notifications to selected users, classes, or all users. & Inherited & 1 \\ \hline
+FR-ADM-07 & The system shall allow administrators to manage system configuration, including the settings of the AI features (language model provider, risk thresholds, synchronization schedule). & New & 1 \\ \hline
+FR-ADM-08 & The system shall allow administrators to monitor the AI services, including request counts, latency, error rates, and language model token usage. & New & 2 \\ \hline
 \end{frtable}
 
 \subsection{Data integration and document processing}
 \begin{frtable}{Functional requirements: data integration and document processing}{tab:fr-integration}
-FR-INT-01 & The system shall obtain the data needed by the AI features directly from Moodle through local plugins, without modifying the Moodle core: course files and pages for the learning assistant; access logs, assignment submissions, quiz grades, and course progress for the Early Warning Module. & New & 1 \\ \hline
-FR-INT-02 & The browser shall never call the AI Service directly. Every AI request shall go through a Moodle plugin web service, which authenticates the user, checks capabilities and enrollment, and then calls the AI Service server-to-server with a shared secret key. & New & 1 \\ \hline
-FR-INT-03 & The system shall automatically convert newly uploaded course materials (PDF, DOCX, PPTX) into structured Markdown text that keeps headings and page numbers, triggered by Moodle file events. & New & 2 \\ \hline
-FR-INT-04 & The system shall split the extracted text into chunks of about 900 characters, compute their embeddings, and store them in the index of the AI Service together with metadata (course, file name, page number, and link to the Moodle activity). & New & 1 \\ \hline
-FR-INT-05 & When a course is synchronized again, the system shall re-index the documents whose content has changed and remove the documents that were deleted from the course, without duplicating unchanged documents. & New & 1 \\ \hline
+FR-INT-01 & The system shall synchronize users, courses, enrollments, grades, submissions, and activity logs from Moodle to the extension services through Moodle Web Services or scheduled database extraction, without modifying the Moodle core. & New & 1 \\ \hline
+FR-INT-02 & The system shall route every request from the portal to the AI Service through the backend gateway, which authenticates the user and checks permissions before forwarding the request. & New & 1 \\ \hline
+FR-INT-03 & The system shall automatically convert newly uploaded course materials (PDF, DOCX, PPTX) into structured Markdown text that keeps headings and page numbers. & New & 1 \\ \hline
+FR-INT-04 & The system shall split the converted text into chunks, compute their embeddings, and store them in the vector database together with metadata (course, section, file, page). & New & 1 \\ \hline
+FR-INT-05 & The system shall re-index a document when it is updated and remove its chunks when it is deleted from the course. & New & 1 \\ \hline
 FR-INT-06 & The system shall extract text from scanned documents using optical character recognition (OCR). & New & 2 \\ \hline
-FR-INT-07 & The system shall allow teachers to synchronize the materials of a course (visible File, Folder, and Page activities in PDF, DOCX, TXT, or Markdown format) into the learning assistant on demand, from the chat drawer or from a command-line script, and to view the list of indexed documents. Text is extracted page by page so that citations carry page numbers. & New & 1 \\ \hline
 \end{frtable}
 
 \subsection{AI learning assistant (RAG chatbot)}
 \begin{frtable}{Functional requirements: AI learning assistant}{tab:fr-chatbot}
-FR-CHAT-01 & The system shall allow students and teachers to ask questions in natural language (Vietnamese or English) from a chat drawer embedded in Moodle pages, within the context of the current course, or across all their courses when asked from the dashboard. & New & 1 \\ \hline
+FR-CHAT-01 & The system shall allow students and teachers to ask questions in natural language (Vietnamese or English) within the context of a course. & New & 1 \\ \hline
 FR-CHAT-02 & The system shall retrieve context only from the materials of courses the user is enrolled in or teaches. & New & 1 \\ \hline
-FR-CHAT-03 & The system shall generate answers grounded in the retrieved context and attach numbered citations (file name, page number, matching passage, and link to the Moodle activity) to each answer. & New & 1 \\ \hline
+FR-CHAT-03 & The system shall generate answers grounded in the retrieved context and attach citations (file name and page or section) to each answer. & New & 1 \\ \hline
 FR-CHAT-04 & The system shall state explicitly that it cannot find the answer when no sufficiently relevant context is retrieved, instead of generating unsupported content. & New & 1 \\ \hline
-FR-CHAT-05 & The system shall stream answers to the interface progressively as they are generated. & New & 2 \\ \hline
-FR-CHAT-06 & The system shall store chat sessions, messages, and citations in the database so that users can review their conversation history across sessions and devices. & New & 2 \\ \hline
-FR-CHAT-07 & The system shall allow users to open the cited source document directly at the referenced page. & New & 2 \\ \hline
+FR-CHAT-05 & The system shall stream answers to the interface progressively as they are generated. & New & 1 \\ \hline
+FR-CHAT-06 & The system shall store chat sessions, messages, and citations so that users can review their conversation history and ask follow-up questions in context. & New & 1 \\ \hline
+FR-CHAT-07 & The system shall allow users to open the cited source document at the referenced page. & New & 2 \\ \hline
 FR-CHAT-08 & The system shall allow users to limit the search scope to a specific chapter or document and to rate answers (like or dislike). & New & 2 \\ \hline
-FR-CHAT-09 & The system shall replace TF-IDF keyword scoring with BM25 and re-rank the retrieved chunks with a cross-encoder model to improve answer accuracy. & New & 2 \\ \hline
-FR-CHAT-10 & The system shall combine keyword search (TF-IDF over words and character n-grams, tolerant of missing Vietnamese diacritics and small typos) with semantic search (embeddings), and fall back to keyword search alone when the embedding model is unavailable. & New & 1 \\ \hline
-FR-CHAT-11 & The system shall keep the conversation of the current browser session and send the most recent turns with each question so that users can ask follow-up questions in context, and shall allow users to clear the conversation. & New & 1 \\ \hline
-FR-CHAT-12 & The system shall give teachers a teaching-oriented mode in which they can ask for summaries, review or multiple-choice questions, and lecture outlines generated only from the course materials. & New & 1 \\ \hline
+FR-CHAT-09 & The system shall combine semantic (vector) search with keyword (BM25) search and re-rank the retrieved chunks to improve answer accuracy. & New & 2 \\ \hline
 \end{frtable}
 
 \subsection{Early Warning Module}
 \begin{frtable}{Functional requirements: Early Warning Module}{tab:fr-warning}
-FR-RISK-01 & The system shall periodically (by a daily scheduled task, or on demand from the command line) compute a snapshot of indicators for each enrolled student, including the longest period without access, the average number of active days, the delay before the first access, the number of missed assignments, the average submission delay, the average quiz score, the drop in quiz score, and the course progress. & New & 1 \\ \hline
-FR-RISK-02 & The system shall store a configuration for each course, including the risk probability threshold and the thresholds for inactivity days, quiz score drop, and missed assignments. & New & 1 \\ \hline
-FR-RISK-03 & The system shall predict each student's probability of failing or withdrawing from a course with a machine learning model (gradient boosted trees, CatBoost) trained on a public historical learning dataset (OULAD). & New & 1 \\ \hline
-FR-RISK-04 & The system shall classify each student into a risk level (at risk, borderline, or safe) by comparing the predicted probability with the course's risk threshold. & New & 1 \\ \hline
-FR-RISK-05 & The system shall explain each prediction by its three main contributing factors, computed with TreeSHAP and translated into plain-language advice in English or Vietnamese. & New & 1 \\ \hline
-FR-RISK-06 & The system shall display to teachers a list of at-risk students for each course, which can be sorted and filtered by risk level, together with a detailed view of each student's indicators and risk history. Phase 1 stores all the data this view needs. & New & 2 \\ \hline
-FR-RISK-07 & The system shall display to each student only their own warnings, together with suggested actions (e.g., materials to review, assignments to submit). & New & 2 \\ \hline
-FR-RISK-08 & The system shall prepare, for each at-risk student, a draft intervention e-mail (English or Vietnamese) based on the warning factors, for the teacher to review. & New & 1 \\ \hline
-FR-RISK-09 & The system shall allow teachers to send the reviewed reminder to the student through Moodle messaging, optionally improving the draft with the language model. & New & 2 \\ \hline
+FR-RISK-01 & The system shall periodically compute risk indicators for each enrolled student, including days since last access, activity completion rate, recent assessment scores and their trend, submission delays, and number of missing submissions. & New & 1 \\ \hline
+FR-RISK-02 & The system shall flag at-risk students using configurable threshold rules (e.g., no access for more than 7 days, completion rate below 50\%, latest score below 5.0 or missing submission). & New & 1 \\ \hline
+FR-RISK-03 & The system shall predict each student's probability of failing or withdrawing from a course with a machine learning model (gradient boosted trees) trained on historical learning data. & New & 2 \\ \hline
+FR-RISK-04 & The system shall classify each student into a risk level (High, Medium, or Low) based on the computed rules or predicted probability. & New & 1 \\ \hline
+FR-RISK-05 & The system shall explain each warning by listing its main contributing factors in plain language (e.g., ``Inactive for 14 days'', ``Quiz score dropped 25\% below the student's average''), computed with SHAP in Phase 2. & New & 1 \\ \hline
+FR-RISK-06 & The system shall display to teachers a list of at-risk students for each course, which can be sorted and filtered by risk level, together with a detailed view of each student's indicators and risk history. & New & 1 \\ \hline
+FR-RISK-07 & The system shall display to each student only their own warnings, together with suggested actions (e.g., materials to review, assignments to submit). & New & 1 \\ \hline
+FR-RISK-08 & The system shall allow teachers to send a reminder message to an at-risk student, optionally starting from a draft generated by the language model from the warning factors. & New & 2 \\ \hline
 \end{frtable}
 
 \subsection{Course recommendation}
 \begin{frtable}{Functional requirements: course recommendation}{tab:fr-recommendation}
 FR-REC-01 & The system shall recommend suitable courses to students based on their major, completed courses, prerequisites, and academic results, and shall give the reason for each recommendation. & New & 2 \\ \hline
+\end{frtable}
+
+\subsection{Deadline Extension Workflow}
+\begin{frtable}{Functional requirements: Deadline Extension Workflow}{tab:fr-deadline-extension}
+FR-EXT-01 & The system shall allow enrolled students to submit a deadline extension request for an Assignment (\texttt{mod\_assign}) or Quiz (\texttt{mod\_quiz}) within a course, specifying a requested deadline strictly later than the current deadline, a justification reason, and optional supporting evidence (PDF or image) via the Moodle File API. & New & 1 \\ \hline
+FR-EXT-02 & The system shall allow students to view their submitted extension requests for a course, including original, requested, and granted deadlines, uploaded attachments, current status (\textit{Pending}, \textit{Approved}, or \textit{Rejected}), and reviewer notes. & New & 1 \\ \hline
+FR-EXT-03 & The system shall enforce server-side validation to prevent non-enrolled submissions, cross-course activity tampering, empty reasons, non-extended dates, and duplicate pending requests for the same activity. & New & 1 \\ \hline
+FR-EXT-04 & The system shall provide course teachers and managers with an approval queue displaying summary counts, status filters (\textit{All}, \textit{Pending}, \textit{Approved}, \textit{Rejected}), and a pending count indicator in course navigation. & New & 1 \\ \hline
+FR-EXT-05 & The system shall allow teachers to inspect student reasons and download attached evidence, then approve a pending request (keeping or adjusting the requested deadline) or reject it with an optional reviewer note. & New & 1 \\ \hline
+FR-EXT-06 & Upon approval, the system shall automatically create or update the student's Moodle user override in \texttt{assign\_overrides} (\texttt{duedate} and \texttt{cutoffdate} when earlier) or \texttt{quiz\_overrides} (\texttt{timeclose} via \texttt{mod\_quiz\textbackslash local\textbackslash override\_manager}), invalidate override caches, and synchronize Moodle calendar events. & New & 1 \\ \hline
+FR-EXT-07 & The system shall deliver notifications via the Moodle Messaging API (\texttt{popup} and \texttt{email}) to course teachers upon submission and to the student upon decision, and shall clean up request records and stored files when a user, course, or activity module is deleted. & New & 1 \\ \hline
 \end{frtable}

@@ -1,0 +1,98 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+}}
+{{!
+    @template local_deadline_extension/dashboard_badges
+
+    Figma-styled pending deadline extension dot-pills below each course category on Dashboard / My Courses
+    plus a clean white summary card above Course overview.
+}}
+<div id="local-de-dashsummary-{{uniqid}}" class="local-de-dashsummary mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2 d-print-none">
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="local-de-icon-box is-amber" style="width:30px;height:30px;font-size:0.85rem;">
+            <i class="icon fa fa-clock-o fa-fw m-0" aria-hidden="true"></i>
+        </span>
+        <span class="fw-semibold small" style="color:#111827;">
+            {{#str}}dashboard_summary_title, local_deadline_extension{{/str}}
+        </span>
+        {{#courses}}
+            <a href="{{url}}" class="local-de-dash-pill" title="{{fullname}}">
+                <span class="local-de-pill-dot" aria-hidden="true"></span>
+                {{shortname}} &middot; {{label}}
+            </a>
+        {{/courses}}
+    </div>
+</div>
+{{#js}}
+(function() {
+    var pendingMap = {{{payloadjson}}};
+    var summary = document.getElementById('local-de-dashsummary-{{uniqid}}');
+    var myOverview = document.querySelector('#region-main .block_myoverview');
+    var regionMain = document.getElementById('region-main') || document.body;
+    if (summary) {
+        if (myOverview && myOverview.parentNode) {
+            myOverview.parentNode.insertBefore(summary, myOverview);
+        } else if (regionMain) {
+            regionMain.insertBefore(summary, regionMain.firstChild);
+        }
+    }
+
+    function decorateCards() {
+        var cards = document.querySelectorAll('[data-region="course-content"][data-course-id]');
+        cards.forEach(function(card) {
+            if (card.getAttribute('data-local-de-decorated') === '1') {
+                return;
+            }
+            var cid = card.getAttribute('data-course-id');
+            if (!cid || !Object.prototype.hasOwnProperty.call(pendingMap, cid)) {
+                return;
+            }
+            card.setAttribute('data-local-de-decorated', '1');
+
+            var info = pendingMap[cid];
+            var wrap = document.createElement('div');
+            wrap.className = 'local-de-card-badge mt-1';
+
+            var link = document.createElement('a');
+            link.href = info.url;
+            link.className = 'local-de-card-pill';
+            var dot = document.createElement('span');
+            dot.className = 'local-de-pill-dot';
+            dot.setAttribute('aria-hidden', 'true');
+            link.appendChild(dot);
+            link.appendChild(document.createTextNode(info.label));
+            wrap.appendChild(link);
+
+            var cat = card.querySelector('.categoryname');
+            if (cat) {
+                var catContainer = cat.closest('.text-muted.muted');
+                if (catContainer && catContainer.parentNode) {
+                    catContainer.parentNode.insertBefore(wrap, catContainer.nextSibling);
+                    return;
+                }
+                if (cat.parentNode) {
+                    cat.parentNode.insertBefore(wrap, cat.nextSibling);
+                    return;
+                }
+            }
+            var nameLink = card.querySelector('a.coursename');
+            if (nameLink && nameLink.parentNode) {
+                nameLink.parentNode.insertBefore(wrap, nameLink.nextSibling);
+            }
+        });
+    }
+
+    decorateCards();
+    if (typeof MutationObserver !== 'undefined') {
+        var observer = new MutationObserver(function() {
+            decorateCards();
+        });
+        observer.observe(regionMain || document.body, {childList: true, subtree: true});
+    }
+})();
+{{/js}}
