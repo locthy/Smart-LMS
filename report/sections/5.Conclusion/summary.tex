@@ -1,0 +1,34 @@
+\section{Conclusion}
+
+\subsection{Work Completed}
+During the specialized project, the team analyzed, designed, and partially implemented Smart-LMS, an intelligent learning management system built on top of Moodle~5.2 without modifying the Moodle core. On the analysis side, the team surveyed existing LMS platforms (Chapter~2), defined the functional and non-functional requirements, and modeled the system with use case, activity, sequence, and class diagrams (Chapter~3). On the design side, the team defined the overall architecture, the deployment view, the database design, and the user interface with its navigation flows (Chapter~4). On the implementation side, the team built three extension modules as Moodle local plugins, supported by a Python FastAPI AI Service and a Docker Compose development environment (Chapter~5).
+
+\subsection{Results Achieved}
+Table~\ref{tab:phase1-status} summarizes the implementation status of the main features at the end of the specialized project. A feature is marked \textit{Completed} when it runs end to end in the development environment, \textit{Partial} when only part of its requirements is implemented, and \textit{Planned} when it is scheduled for the graduation project.
+
+{
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{5pt}
+\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{6.7cm}|>{\centering\arraybackslash}p{1.9cm}|>{\raggedright\arraybackslash}p{2.6cm}|}
+\caption{Implementation status of the main features at the end of the specialized project}\label{tab:phase1-status}\\
+\hline
+\textbf{Feature} & \textbf{Implemented scope} & \textbf{Status} & \textbf{Evidence} \\ \hline
+\endfirsthead
+\hline
+\textbf{Feature} & \textbf{Implemented scope} & \textbf{Status} & \textbf{Evidence} \\ \hline
+\endhead
+Deadline Extension Workflow & Student requests with evidence files, teacher approval queue and review page, automatic Assignment and Quiz user overrides with calendar update, popup and email notifications, cleanup on deletion. & Completed & Section~5.1; CLI suite, 27 of 27 checks passed \\ \hline
+AI Learning Assistant (RAG) & Chat drawer on Moodle pages, enrollment-based course scope, ingestion of PDF, DOCX, TXT, and MD files, hybrid lexical and semantic retrieval for Vietnamese, answers with file and page citations, extractive fallback when the language model is unavailable. & Partial & Section~5.2; \texttt{pytest} suite \\ \hline
+Early Warning: prediction service & Extraction of nine features from Moodle logs, scheduled risk evaluation, CatBoost model trained on OULAD (ROC-AUC 0.8952, PR-AUC 0.9212 on the holdout set), TreeSHAP explanations, template-based intervention drafts. & Partial & Section~5.3; benchmark on 39,112 test snapshots \\ \hline
+Early Warning: dashboards & Teacher at-risk dashboard and student warning view; only the integration guide for the frontend exists. & Planned & FR-RISK-06/07 \\ \hline
+Course Recommendation & Not started; scheduled for the graduation project. & Planned & FR-REC-01 \\ \hline
+Development environment & Docker Compose setup for Moodle, PostgreSQL, and the AI Service; Git workflow with feature branches and pull requests. & Completed & Section~4.1 \\ \hline
+\end{longtable}
+}
+
+\subsection{Limitations and Remaining Work}
+Several limitations remain at the end of this phase. First, the AI Learning Assistant still stores its index in local JSON and NumPy files, does not support PPTX or scanned documents, and neither streams answers nor keeps a persistent chat history (FR-INT-03/06/07, FR-CHAT-05/06). Second, the Early Warning model is trained and evaluated only on the public OULAD dataset and tested in Moodle with fifteen synthetic students, because real learning data from the university is not yet available; its teacher and student interfaces have not been built. Third, the Course Recommendation Module has not been started. Fourth, the non-functional requirements of Section~3.2, in particular the retrieval quality, answer faithfulness, and response time targets, have been defined but not yet measured. Finally, some activity and sequence diagrams describe the target architecture of the graduation project rather than the current implementation.
+
+These points form the basis of the graduation project plan presented in the next section, which completes the remaining Phase~2 requirements, adds the Course Recommendation Module, and reserves dedicated weeks for integration, verification of the non-functional requirements, and user acceptance testing.

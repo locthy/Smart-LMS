@@ -1,109 +1,14 @@
-% Graduation Project (Phase 2) plan: detailed task table and Gantt chart.
-% Requires colortbl (row colours), lscape, and graphicx in the preamble.
+% Graduation Project (Phase 2) plan: short description and Gantt chart.
 
 \section{Graduation Project Plan}
 
-In the graduation project phase, the team continues the four feature modules started in the specialized project and completes the system through integration, verification, and deployment. Each module keeps a single responsible member so that progress can be tracked and evaluated clearly:
+In the graduation project, each of the four modules keeps one responsible member: the AI Learning Assistant (RAG chatbot) is developed by Nguyen Manh Tri Minh, the Early Warning Module by Thai Thien Hai Long, the Deadline Extension Workflow and system deployment by Dinh Cao Thien Loc, and the new Course Recommendation Module by Tran Tri Dung. The plan spans 15 weeks in three stages: feature development in weeks 1--10, integration, verification of the non-functional requirements, and user acceptance testing in weeks 11--13, and the graduation report and defense in weeks 13--15.
 
-\begin{itemize}
-  \item \textbf{AI Learning Assistant (RAG chatbot)} --- Nguyen Manh Tri Minh;
-  \item \textbf{Early Warning Module} --- Thai Thien Hai Long;
-  \item \textbf{Deadline Extension Workflow and system deployment} --- Dinh Cao Thien Loc;
-  \item \textbf{Course Recommendation Module} (new in Phase 2) --- Tran Tri Dung.
-\end{itemize}
+\noindent Figure~\ref{fig:phase2-gantt} presents the plan as a Gantt chart. Each bar is one task, its colour identifies the module and its owner, and the red dashed lines mark the four milestones: the mid-term review in week~7, the feature freeze in week~10, the report submission in week~14, and the defense in week~15.
 
-The plan spans 15 weeks and is divided into three stages. In \textbf{Stage A (weeks 1--10)}, each member completes the remaining Phase~2 requirements of their module, including the unit and integration tests of that module. In \textbf{Stage B (weeks 11--13)}, the team integrates all modules into one Moodle instance, verifies the non-functional requirements of Section~3.2 with the measurement method stated for each requirement, and runs user acceptance testing. In \textbf{Stage C (weeks 13--15)}, the team completes the graduation report and prepares the defense. A feature freeze at the end of week~10 leaves three weeks for testing and one week of buffer before the report is submitted.
-
-\noindent Table~\ref{tab:phase2-tasks} lists every task with its identifier, scheduled weeks, and expected output, grouped by the responsible member. Figure~\ref{fig:phase2-gantt} shows the same tasks as a Gantt chart: each bar spans the weeks of one task, the colour identifies the module and its owner, and the red dashed lines mark the four milestones (mid-term review in week~7, feature freeze in week~10, report submission in week~14, and the defense in week~15).
-
-% ---------------------------------------------------------------------------
-% Detailed task table
-% ---------------------------------------------------------------------------
-{
-\linespread{1.1}\selectfont
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{4pt}
-\small
-\begin{longtable}{|>{\centering\arraybackslash}p{0.9cm}|>{\raggedright\arraybackslash}p{7.2cm}|>{\centering\arraybackslash}p{1.2cm}|>{\raggedright\arraybackslash}p{5.4cm}|}
-\caption{Detailed task list of the graduation project phase}\label{tab:phase2-tasks}\\
-\hline
-\textbf{ID} & \textbf{Task} & \textbf{Week} & \textbf{Output / related requirement} \\ \hline
-\endfirsthead
-\hline
-\textbf{ID} & \textbf{Task} & \textbf{Week} & \textbf{Output / related requirement} \\ \hline
-\endhead
-% ---------------- RAG
-\multicolumn{4}{|l|}{\cellcolor{blue!10}\textbf{AI Learning Assistant (RAG chatbot) --- Nguyen Manh Tri Minh}} \\ \hline
-R1 & Align RAG activity and sequence diagrams with the implemented architecture & 1 & Revised Figures in Chapters 3--4 \\ \hline
-R2 & Build an evaluation set of at least 100 question--answer pairs from course materials & 1--3 & Test set for NFR-AI-01/02 \\ \hline
-R3 & Select and set up the vector database; design collections and metadata & 2 & Vector DB schema \\ \hline
-R4 & Migrate the index from JSON/NumPy files to the vector database without changing the service API & 3--4 & FR-INT-04 \\ \hline
-R5 & Add PPTX parsing and layout-aware Markdown conversion (headings, pages) & 3--4 & FR-INT-03 \\ \hline
-R6 & Extract text from scanned PDF files with OCR & 5 & FR-INT-06 \\ \hline
-R7 & Replace TF-IDF lexical retrieval with BM25 & 5 & FR-CHAT-09 \\ \hline
-R8 & Add reciprocal rank fusion and cross-encoder re-ranking & 6 & FR-CHAT-09 \\ \hline
-R9 & Trigger re-indexing from Moodle file events through an asynchronous job queue & 6--7 & FR-INT-05, NFR-PER-05 \\ \hline
-R10 & Stream answers to the assistant drawer (server-sent events) & 7--8 & FR-CHAT-05 \\ \hline
-R11 & Store chat sessions and rewrite follow-up questions using history & 8 & FR-CHAT-06 \\ \hline
-R12 & Open cited sources at the referenced page; scope filter; answer rating & 9--10 & FR-CHAT-07/08 \\ \hline
-R13 & Unit and API tests for the new retrieval and ingestion components & 9--10 & \texttt{pytest} suite \\ \hline
-% ---------------- Early warning
-\multicolumn{4}{|l|}{\cellcolor{orange!15}\textbf{Early Warning Module --- Thai Thien Hai Long}} \\ \hline
-E1 & Revise Early Warning diagrams (merge node before the join, risk levels) & 1 & Revised Figures in Chapters 3--4 \\ \hline
-E2 & Tune CatBoost hyperparameters on OULAD & 1--2 & Tuned model, benchmark table \\ \hline
-E3 & Calibrate predicted probabilities and set risk-level thresholds & 2--3 & FR-RISK-03/04 \\ \hline
-E4 & Measure fairness across demographic groups with ABROCA & 3--4 & NFR-AI-05 report \\ \hline
-E5 & Schedule the daily risk job with fallback to threshold rules & 4--5 & FR-RISK-01/02, NFR-REL-02, NFR-PER-04 \\ \hline
-E6 & Teacher dashboard: at-risk list with sorting and filtering & 5--6 & FR-RISK-06 \\ \hline
-E7 & Student detail view with indicators and risk history & 6--7 & FR-RISK-06 \\ \hline
-E8 & Student view of own warnings with suggested actions & 7--8 & FR-RISK-07 \\ \hline
-E9 & Notify teachers and students of new or escalated warnings & 8 & FR-USR-05 \\ \hline
-E10 & Reminder message with an LLM-generated draft edited by the teacher & 9 & FR-RISK-08 \\ \hline
-E11 & Check consistency of displayed factors with SHAP values; module tests & 9--10 & NFR-AI-04 \\ \hline
-% ---------------- Deadline extension & deployment
-\multicolumn{4}{|l|}{\cellcolor{green!12}\textbf{Deadline Extension Workflow and deployment --- Dinh Cao Thien Loc}} \\ \hline
-D1 & Fix the deadline extension use case diagram (direction of the \textit{extend} relation, use case IDs) & 1 & Revised Figure in Chapter 3 \\ \hline
-D2 & Plugin settings: allowed file types, maximum size, number of files & 1--2 & Admin settings page \\ \hline
-D3 & Implement the Moodle Privacy API provider (export and delete user data) & 2--3 & Privacy compliance \\ \hline
-D4 & PHPUnit tests for \texttt{extension\_manager} and override adapters & 3--4 & NFR-MNT-04 \\ \hline
-D5 & Behat acceptance tests for the request, queue, and review pages & 4--5 & NFR-MNT-04, NFR-USA-05 \\ \hline
-D6 & One Docker Compose configuration for Moodle, PostgreSQL, AI Service, and vector DB & 5--6 & NFR-POR-01 \\ \hline
-D7 & Nginx reverse proxy with HTTPS (TLS 1.2+) & 6 & NFR-SEC-01 \\ \hline
-D8 & Daily database backups and a restore drill & 7 & NFR-REL-04 \\ \hline
-D9 & Rate limiting and audit logging for AI endpoints & 7--8 & NFR-SEC-05, NFR-AUD-01 \\ \hline
-D10 & Continuous integration on GitHub Actions (lint, \texttt{pytest}, PHPUnit) & 8--9 & CI pipeline \\ \hline
-D11 & Integrate the four plugins in one Moodle instance; regression tests & 9--10 & Integrated test environment \\ \hline
-% ---------------- Recommendation
-\multicolumn{4}{|l|}{\cellcolor{violet!12}\textbf{Course Recommendation Module --- Tran Tri Dung}} \\ \hline
-C1 & Analyze requirements; write use cases, activity and sequence diagrams & 1--2 & FR-REC-01, diagrams \\ \hline
-C2 & Collect curriculum data: courses, credits, prerequisites, study plan & 1--2 & Curriculum dataset \\ \hline
-C3 & Design recommendation tables (ERD and relational schema) & 2--3 & Database design \\ \hline
-C4 & Generate synthetic student transcripts for testing & 3--4 & Test dataset \\ \hline
-C5 & Rule engine: prerequisite, credit-limit, and already-passed filters & 4 & Candidate course list \\ \hline
-C6 & Ranking model: grade-based scoring and similar-student collaborative filtering & 5--6 & Ranked recommendations \\ \hline
-C7 & Generate a plain-language reason for each recommendation & 6--7 & FR-REC-01 \\ \hline
-C8 & Recommendation endpoint in the FastAPI AI Service & 7 & REST API \\ \hline
-C9 & Moodle plugin and student recommendation page & 7--9 & Student interface \\ \hline
-C10 & Offline evaluation (Precision@K, hit rate) and model refinement & 9--10 & Evaluation report \\ \hline
-C11 & Unit and API tests for the module & 10 & \texttt{pytest} suite \\ \hline
-% ---------------- Whole team
-\multicolumn{4}{|l|}{\cellcolor{gray!15}\textbf{Whole team}} \\ \hline
-T1 & Integration testing of all modules & 11 & Integration test report \\ \hline
-T2 & Verify non-functional requirements; each member measures the NFRs of their module & 11--12 & NFR verification table \\ \hline
-T3 & System testing and bug fixing & 12 & Stable release candidate \\ \hline
-T4 & User acceptance testing with sample students and teachers & 13 & UAT feedback \\ \hline
-T5 & Fix issues found in UAT & 13 & Final release \\ \hline
-T6 & Write the graduation report; each member writes the chapters of their module & 13--14 & Graduation report \\ \hline
-T7 & Prepare slides and record a demo video & 14--15 & Slides, demo video \\ \hline
-T8 & Rehearse the presentation and defend & 15 & Defense \\ \hline
-\end{longtable}
-}
-
-\begin{landscape}
 \begin{figure}[p]
 \centering
-\includegraphics[width=\linewidth, height=0.92\textheight, keepaspectratio]{images/plan/gantt_phase2.png}
+\includegraphics[angle=90, width=\textwidth, height=0.9\textheight, keepaspectratio]{images/plan/gantt_phase2.png}
 \caption{Gantt chart of the graduation project phase}
 \label{fig:phase2-gantt}
 \end{figure}
-\end{landscape}
