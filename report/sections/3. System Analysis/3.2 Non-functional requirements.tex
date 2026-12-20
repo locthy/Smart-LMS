@@ -25,7 +25,7 @@ NFR-PER-01 & Response time & Non-AI pages and API calls of the portal shall resp
 NFR-PER-02 & AI response time & The chatbot shall display the first part of a streamed answer within 3 seconds and complete answers of up to about 300 words within 15 seconds (95th percentile). \\ \hline
 NFR-PER-03 & Dashboard load & The at-risk student dashboard of a class of up to 200 students shall load within 3 seconds, because risk scores are computed in advance and not at request time. \\ \hline
 NFR-PER-04 & Batch processing & Risk indicators and scores for all test courses shall be recomputed by a scheduled job (at least daily) that finishes within 30 minutes. \\ \hline
-NFR-PER-05 & Asynchronous processing & Document conversion, indexing, and model inference shall run asynchronously through a message queue, so that uploading a file or requesting an analysis never blocks the user interface; a 50-page PDF shall be searchable within 5 minutes of upload. \\ \hline
+NFR-PER-05 & Asynchronous processing & In Phase 2, document conversion, indexing, and model inference shall run asynchronously through a message queue, so that uploading a file or requesting an analysis never blocks the user interface; a 50-page PDF shall be searchable within 5 minutes of upload. \\ \hline
 NFR-SCA-01 & Scalability & The backend gateway and the AI Service shall be stateless and packaged as containers, so that more instances can be added behind the reverse proxy to handle a higher load without code changes. \\ \hline
 \end{nfrtable}
 

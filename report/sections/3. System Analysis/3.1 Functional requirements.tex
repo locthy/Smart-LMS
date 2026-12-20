@@ -1,6 +1,6 @@
 \section{Functional Requirements}
 
-This section lists the functional requirements of the system, grouped by module. Because the project extends Moodle instead of rebuilding a learning management system, each requirement states whether it is \textbf{inherited} from Moodle (configured and exposed through the new portal) or \textbf{new} (developed by the team as plugins or external services). The "Phase" column indicates whether the requirement is delivered in the specialized project (Phase 1) or the graduation project (Phase 2).
+This section lists the functional requirements of the system, grouped by module. Because the project extends Moodle instead of rebuilding a learning management system, each requirement states whether it is \textbf{inherited} from Moodle (configured and exposed through the new portal) or \textbf{new} (developed by the team as plugins or external services). The "Phase" column indicates whether the requirement is delivered in the specialized project (Phase 1) or the graduation project (Phase 2). Phase 1 reflects what is implemented in the current version of the system; requirements marked Phase 2 are planned for the graduation project, and their schedule is given in the graduation project plan.
 
 
 \newcommand{\frtablehead}{%
@@ -69,11 +69,12 @@ FR-ADM-08 & The system shall allow administrators to monitor the AI services, in
 \subsection{Data integration and document processing}
 \begin{frtable}{Functional requirements: data integration and document processing}{tab:fr-integration}
 FR-INT-01 & The system shall synchronize users, courses, enrollments, grades, submissions, and activity logs from Moodle to the extension services through Moodle Web Services or scheduled database extraction, without modifying the Moodle core. & New & 1 \\ \hline
-FR-INT-02 & The system shall route every request from the portal to the AI Service through the backend gateway, which authenticates the user and checks permissions before forwarding the request. & New & 1 \\ \hline
-FR-INT-03 & The system shall automatically convert newly uploaded course materials (PDF, DOCX, PPTX) into structured Markdown text that keeps headings and page numbers. & New & 1 \\ \hline
-FR-INT-04 & The system shall split the converted text into chunks, compute their embeddings, and store them in the vector database together with metadata (course, section, file, page). & New & 1 \\ \hline
+FR-INT-02 & The system shall route every request to the AI Service through the Moodle plugins, which authenticate the user and check capabilities and course enrollment before forwarding the request with a shared service key. & New & 1 \\ \hline
+FR-INT-03 & The system shall automatically convert newly uploaded course materials (PDF, DOCX, PPTX) into structured Markdown text that keeps headings and page numbers. & New & 2 \\ \hline
+FR-INT-04 & The system shall split the extracted text into chunks, compute their embeddings, and store them in a searchable index together with metadata (course, section, file, page). & New & 1 \\ \hline
 FR-INT-05 & The system shall re-index a document when it is updated and remove its chunks when it is deleted from the course. & New & 1 \\ \hline
 FR-INT-06 & The system shall extract text from scanned documents using optical character recognition (OCR). & New & 2 \\ \hline
+FR-INT-07 & The system shall store the chunk index in a dedicated vector database instead of local files, without changing the AI Service API. & New & 2 \\ \hline
 \end{frtable}
 
 \subsection{AI learning assistant (RAG chatbot)}
@@ -82,8 +83,8 @@ FR-CHAT-01 & The system shall allow students and teachers to ask questions in na
 FR-CHAT-02 & The system shall retrieve context only from the materials of courses the user is enrolled in or teaches. & New & 1 \\ \hline
 FR-CHAT-03 & The system shall generate answers grounded in the retrieved context and attach citations (file name and page or section) to each answer. & New & 1 \\ \hline
 FR-CHAT-04 & The system shall state explicitly that it cannot find the answer when no sufficiently relevant context is retrieved, instead of generating unsupported content. & New & 1 \\ \hline
-FR-CHAT-05 & The system shall stream answers to the interface progressively as they are generated. & New & 1 \\ \hline
-FR-CHAT-06 & The system shall store chat sessions, messages, and citations so that users can review their conversation history and ask follow-up questions in context. & New & 1 \\ \hline
+FR-CHAT-05 & The system shall stream answers to the interface progressively as they are generated. & New & 2 \\ \hline
+FR-CHAT-06 & The system shall store chat sessions, messages, and citations so that users can review their conversation history and ask follow-up questions in context. & New & 2 \\ \hline
 FR-CHAT-07 & The system shall allow users to open the cited source document at the referenced page. & New & 2 \\ \hline
 FR-CHAT-08 & The system shall allow users to limit the search scope to a specific chapter or document and to rate answers (like or dislike). & New & 2 \\ \hline
 FR-CHAT-09 & The system shall combine semantic (vector) search with keyword (BM25) search and re-rank the retrieved chunks to improve answer accuracy. & New & 2 \\ \hline
@@ -93,12 +94,12 @@ FR-CHAT-09 & The system shall combine semantic (vector) search with keyword (BM2
 \begin{frtable}{Functional requirements: Early Warning Module}{tab:fr-warning}
 FR-RISK-01 & The system shall periodically compute risk indicators for each enrolled student, including days since last access, activity completion rate, recent assessment scores and their trend, submission delays, and number of missing submissions. & New & 1 \\ \hline
 FR-RISK-02 & The system shall flag at-risk students using configurable threshold rules (e.g., no access for more than 7 days, completion rate below 50\%, latest score below 5.0 or missing submission). & New & 1 \\ \hline
-FR-RISK-03 & The system shall predict each student's probability of failing or withdrawing from a course with a machine learning model (gradient boosted trees) trained on historical learning data. & New & 2 \\ \hline
+FR-RISK-03 & The system shall predict each student's probability of failing or withdrawing from a course with a machine learning model (gradient boosted trees) trained on historical learning data. & New & 1 \\ \hline
 FR-RISK-04 & The system shall classify each student into a risk level (High, Medium, or Low) based on the computed rules or predicted probability. & New & 1 \\ \hline
-FR-RISK-05 & The system shall explain each warning by listing its main contributing factors in plain language (e.g., ``Inactive for 14 days'', ``Quiz score dropped 25\% below the student's average''), computed with SHAP in Phase 2. & New & 1 \\ \hline
+FR-RISK-05 & The system shall explain each warning by listing its main contributing factors in plain language (e.g., ``Inactive for 14 days'', ``Quiz score dropped 25\% below the student's average''), computed with TreeSHAP. & New & 1 \\ \hline
 FR-RISK-06 & The system shall display to teachers a list of at-risk students for each course, which can be sorted and filtered by risk level, together with a detailed view of each student's indicators and risk history. & New & 1 \\ \hline
 FR-RISK-07 & The system shall display to each student only their own warnings, together with suggested actions (e.g., materials to review, assignments to submit). & New & 1 \\ \hline
-FR-RISK-08 & The system shall allow teachers to send a reminder message to an at-risk student, optionally starting from a draft generated by the language model from the warning factors. & New & 2 \\ \hline
+FR-RISK-08 & The system shall allow teachers to send a reminder message to an at-risk student, optionally starting from a draft generated from the warning factors (template-based in Phase 1, generated by the language model in Phase 2). & New & 1/2 \\ \hline
 \end{frtable}
 
 \subsection{Course recommendation}
