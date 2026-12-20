@@ -1,34 +1,5 @@
-% Graduation Project (Phase 2) plan: detailed task table and Gantt charts.
-% Requires \usepackage{pgfgantt} in the preamble (longtable, array, float are already loaded).
-
-% ---------------------------------------------------------------------------
-% Shared Gantt chart style (15 weeks, portrait page)
-% ---------------------------------------------------------------------------
-\ganttset{
-  smartlms/.style={
-    hgrid,
-    vgrid={*1{gray!40, dotted}},
-    x unit=0.6cm,
-    y unit title=0.5cm,
-    y unit chart=0.5cm,
-    title height=1,
-    title label font=\scriptsize\bfseries,
-    bar height=0.6,
-    bar top shift=0.2,
-    bar label font=\scriptsize,
-    group height=0.3,
-    group top shift=0.35,
-    group right shift=0,
-    group peaks tip position=0,
-    group peaks height=0.2,
-    group label font=\scriptsize\bfseries,
-    group/.append style={fill=black!70},
-    milestone height=0.6,
-    milestone label font=\scriptsize\itshape,
-    milestone/.append style={fill=red!70, draw=red!70},
-    link/.append style={thick, black!60},
-  }
-}
+% Graduation Project (Phase 2) plan: detailed task table and Gantt chart.
+% Requires colortbl (row colours), lscape, and graphicx in the preamble.
 
 \section{Graduation Project Plan}
 
@@ -43,35 +14,7 @@ In the graduation project phase, the team continues the four feature modules sta
 
 The plan spans 15 weeks and is divided into three stages. In \textbf{Stage A (weeks 1--10)}, each member completes the remaining Phase~2 requirements of their module, including the unit and integration tests of that module. In \textbf{Stage B (weeks 11--13)}, the team integrates all modules into one Moodle instance, verifies the non-functional requirements of Section~3.2 with the measurement method stated for each requirement, and runs user acceptance testing. In \textbf{Stage C (weeks 13--15)}, the team completes the graduation report and prepares the defense. A feature freeze at the end of week~10 leaves three weeks for testing and one week of buffer before the report is submitted.
 
-\noindent Figure~\ref{fig:gantt-overview} gives an overview of the three stages and their milestones. Table~\ref{tab:phase2-tasks} then lists every task with its identifier, owner, scheduled weeks, and expected output, and Figures~\ref{fig:gantt-rag}--\ref{fig:gantt-team} show the detailed Gantt chart of each module. Arrows in the detailed charts indicate tasks that can only start after another task has finished.
-
-% ---------------------------------------------------------------------------
-% Overview chart
-% ---------------------------------------------------------------------------
-\begin{figure}[H]
-\centering
-\begin{ganttchart}[smartlms, bar/.append style={fill=blue!25}]{1}{15}
-  \gantttitle{Week}{15} \\
-  \gantttitlelist{1,...,15}{1} \\
-  \ganttgroup{Stage A: Feature development}{1}{10} \\
-  \ganttbar[bar/.append style={fill=blue!30}]{RAG Chatbot (Minh)}{1}{10} \\
-  \ganttbar[bar/.append style={fill=orange!40}]{Early Warning (Long)}{1}{10} \\
-  \ganttbar[bar/.append style={fill=green!35}]{Deadline Ext. \& Deployment (Loc)}{1}{10} \\
-  \ganttbar[bar/.append style={fill=violet!30}]{Course Recommendation (Dung)}{1}{10} \\
-  \ganttgroup{Stage B: Integration \& verification}{11}{13} \\
-  \ganttbar{Integration and NFR verification}{11}{12} \\
-  \ganttbar{User acceptance testing}{13}{13} \\
-  \ganttgroup{Stage C: Finalization}{13}{15} \\
-  \ganttbar{Graduation report}{13}{14} \\
-  \ganttbar{Slides, demo, and defense}{14}{15} \\
-  \ganttmilestone{M1: Mid-term progress review}{7} \\
-  \ganttmilestone{M2: Feature freeze}{10} \\
-  \ganttmilestone{M3: Report submission}{14} \\
-  \ganttmilestone{M4: Defense}{15}
-\end{ganttchart}
-\caption{Overview Gantt chart of the graduation project phase}
-\label{fig:gantt-overview}
-\end{figure}
+\noindent Table~\ref{tab:phase2-tasks} lists every task with its identifier, scheduled weeks, and expected output, grouped by the responsible member. Figure~\ref{fig:phase2-gantt} shows the same tasks as a Gantt chart: each bar spans the weeks of one task, the colour identifies the module and its owner, and the red dashed lines mark the four milestones (mid-term review in week~7, feature freeze in week~10, report submission in week~14, and the defense in week~15).
 
 % ---------------------------------------------------------------------------
 % Detailed task table
@@ -156,134 +99,11 @@ T8 & Rehearse the presentation and defend & 15 & Defense \\ \hline
 \end{longtable}
 }
 
-% ---------------------------------------------------------------------------
-% Detailed charts per module
-% ---------------------------------------------------------------------------
-\begin{figure}[H]
+\begin{landscape}
+\begin{figure}[p]
 \centering
-\begin{ganttchart}[smartlms, bar/.append style={fill=blue!30}]{1}{15}
-  \gantttitle{Week}{15} \\
-  \gantttitlelist{1,...,15}{1} \\
-  \ganttbar[name=r1]{R1 Align diagrams}{1}{1} \\
-  \ganttbar[name=r2]{R2 Evaluation question set}{1}{3} \\
-  \ganttbar[name=r3]{R3 Vector DB setup}{2}{2} \\
-  \ganttbar[name=r4]{R4 Index migration}{3}{4} \\
-  \ganttbar[name=r5]{R5 PPTX, Markdown conversion}{3}{4} \\
-  \ganttbar[name=r6]{R6 OCR}{5}{5} \\
-  \ganttbar[name=r7]{R7 BM25 retrieval}{5}{5} \\
-  \ganttbar[name=r8]{R8 RRF, re-ranking}{6}{6} \\
-  \ganttbar[name=r9]{R9 Event-driven re-indexing}{6}{7} \\
-  \ganttbar[name=r10]{R10 Streaming answers}{7}{8} \\
-  \ganttbar[name=r11]{R11 Chat history}{8}{8} \\
-  \ganttbar[name=r12]{R12 Source view, filter, rating}{9}{10} \\
-  \ganttbar[name=r13]{R13 Tests}{9}{10} \\
-  \ganttmilestone{RAG feature complete}{10}
-  \ganttlink{r3}{r4}
-  \ganttlink{r4}{r9}
-  \ganttlink{r7}{r8}
-  \ganttlink{r10}{r11}
-\end{ganttchart}
-\caption{Detailed Gantt chart: AI Learning Assistant (Nguyen Manh Tri Minh)}
-\label{fig:gantt-rag}
+\includegraphics[width=\linewidth, height=0.92\textheight, keepaspectratio]{images/plan/gantt_phase2.png}
+\caption{Gantt chart of the graduation project phase}
+\label{fig:phase2-gantt}
 \end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{ganttchart}[smartlms, bar/.append style={fill=orange!40}]{1}{15}
-  \gantttitle{Week}{15} \\
-  \gantttitlelist{1,...,15}{1} \\
-  \ganttbar[name=e1]{E1 Revise diagrams}{1}{1} \\
-  \ganttbar[name=e2]{E2 Hyperparameter tuning}{1}{2} \\
-  \ganttbar[name=e3]{E3 Calibration, thresholds}{2}{3} \\
-  \ganttbar[name=e4]{E4 Fairness (ABROCA)}{3}{4} \\
-  \ganttbar[name=e5]{E5 Daily job, rule fallback}{4}{5} \\
-  \ganttbar[name=e6]{E6 Teacher dashboard}{5}{6} \\
-  \ganttbar[name=e7]{E7 Student detail, history}{6}{7} \\
-  \ganttbar[name=e8]{E8 Student warning view}{7}{8} \\
-  \ganttbar[name=e9]{E9 Notifications}{8}{8} \\
-  \ganttbar[name=e10]{E10 LLM reminder draft}{9}{9} \\
-  \ganttbar[name=e11]{E11 SHAP checks, tests}{9}{10} \\
-  \ganttmilestone{Early Warning feature complete}{10}
-  \ganttlink{e2}{e3}
-  \ganttlink{e5}{e6}
-  \ganttlink{e6}{e7}
-  \ganttlink{e8}{e9}
-\end{ganttchart}
-\caption{Detailed Gantt chart: Early Warning Module (Thai Thien Hai Long)}
-\label{fig:gantt-ew}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{ganttchart}[smartlms, bar/.append style={fill=green!35}]{1}{15}
-  \gantttitle{Week}{15} \\
-  \gantttitlelist{1,...,15}{1} \\
-  \ganttbar[name=d1]{D1 Fix use case diagram}{1}{1} \\
-  \ganttbar[name=d2]{D2 Plugin settings}{1}{2} \\
-  \ganttbar[name=d3]{D3 Privacy API}{2}{3} \\
-  \ganttbar[name=d4]{D4 PHPUnit tests}{3}{4} \\
-  \ganttbar[name=d5]{D5 Behat tests}{4}{5} \\
-  \ganttbar[name=d6]{D6 Docker Compose stack}{5}{6} \\
-  \ganttbar[name=d7]{D7 Nginx, HTTPS}{6}{6} \\
-  \ganttbar[name=d8]{D8 Backup, restore drill}{7}{7} \\
-  \ganttbar[name=d9]{D9 Rate limit, audit log}{7}{8} \\
-  \ganttbar[name=d10]{D10 CI pipeline}{8}{9} \\
-  \ganttbar[name=d11]{D11 Plugin integration}{9}{10} \\
-  \ganttmilestone{Integrated environment ready}{10}
-  \ganttlink{d4}{d5}
-  \ganttlink{d6}{d7}
-  \ganttlink{d6}{d8}
-  \ganttlink{d4}{d10}
-\end{ganttchart}
-\caption{Detailed Gantt chart: Deadline Extension Workflow and deployment (Dinh Cao Thien Loc)}
-\label{fig:gantt-de}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{ganttchart}[smartlms, bar/.append style={fill=violet!30}]{1}{15}
-  \gantttitle{Week}{15} \\
-  \gantttitlelist{1,...,15}{1} \\
-  \ganttbar[name=c1]{C1 Requirements, diagrams}{1}{2} \\
-  \ganttbar[name=c2]{C2 Curriculum data}{1}{2} \\
-  \ganttbar[name=c3]{C3 Database design}{2}{3} \\
-  \ganttbar[name=c4]{C4 Synthetic transcripts}{3}{4} \\
-  \ganttbar[name=c5]{C5 Rule-based filters}{4}{4} \\
-  \ganttbar[name=c6]{C6 Ranking model}{5}{6} \\
-  \ganttbar[name=c7]{C7 Recommendation reasons}{6}{7} \\
-  \ganttbar[name=c8]{C8 FastAPI endpoint}{7}{7} \\
-  \ganttbar[name=c9]{C9 Moodle plugin, UI}{7}{9} \\
-  \ganttbar[name=c10]{C10 Offline evaluation}{9}{10} \\
-  \ganttbar[name=c11]{C11 Tests}{10}{10} \\
-  \ganttmilestone{Recommendation feature complete}{10}
-  \ganttlink{c1}{c3}
-  \ganttlink{c4}{c6}
-  \ganttlink{c5}{c6}
-  \ganttlink{c8}{c9}
-\end{ganttchart}
-\caption{Detailed Gantt chart: Course Recommendation Module (Tran Tri Dung)}
-\label{fig:gantt-rec}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\begin{ganttchart}[smartlms, bar/.append style={fill=gray!35}]{1}{15}
-  \gantttitle{Week}{15} \\
-  \gantttitlelist{1,...,15}{1} \\
-  \ganttbar[name=t1]{T1 Integration testing}{11}{11} \\
-  \ganttbar[name=t2]{T2 NFR verification}{11}{12} \\
-  \ganttbar[name=t3]{T3 System testing, bug fixing}{12}{12} \\
-  \ganttbar[name=t4]{T4 User acceptance testing}{13}{13} \\
-  \ganttbar[name=t5]{T5 Fix UAT issues}{13}{13} \\
-  \ganttbar[name=t6]{T6 Graduation report}{13}{14} \\
-  \ganttbar[name=t7]{T7 Slides, demo video}{14}{15} \\
-  \ganttbar[name=t8]{T8 Rehearsal, defense}{15}{15} \\
-  \ganttmilestone{Report submission}{14} \\
-  \ganttmilestone{Defense}{15}
-  \ganttlink{t1}{t3}
-  \ganttlink{t3}{t4}
-  \ganttlink{t6}{t7}
-\end{ganttchart}
-\caption{Detailed Gantt chart: whole-team integration, verification, and finalization}
-\label{fig:gantt-team}
-\end{figure}
+\end{landscape}
