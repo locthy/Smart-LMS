@@ -1,22 +1,29 @@
 \section{Sequence Diagram}
+This section presents UML sequence diagrams detailing the implemented chronological message exchanges, API boundaries, authorization checks, and fallback/error-handling branches among Smart-LMS components across its four main runtime workflows.
 
 \subsection{Document Ingestion Pipeline}
+Figure~\ref{fig:seq-doc-ingestion} traces the 14-step implemented ingestion sequence among six participants: \textit{Teacher / CLI}, \textit{\texttt{course\_\allowbreak sync.php} (\texttt{local\_\allowbreak ai\_\allowbreak qa})}, \textit{\texttt{api\_\allowbreak client.php}}, \textit{FastAPI Router (\texttt{/rag/documents*})}, \textit{KnowledgeBase (\texttt{retrieval.py})}, and \textit{\texttt{store.json} \& \texttt{embeddings.npz}}. Inside a \texttt{loop} over visible File, Folder, and Page activities, each supported file is posted to \texttt{/rag/documents} with \texttt{X-RAG-Key}. An \texttt{alt} block returns \textit{unchanged} when \texttt{ext\_key} is already indexed; otherwise, the text is parsed, chunked ($\approx$900 chars), indexed with TF-IDF, persisted to \texttt{store.json}, and optionally embedded in the background into \texttt{embeddings.npz}. After the loop, \texttt{POST /rag/documents/prune} removes stale course documents and vectors before returning the sync summary.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth, height=0.85\textheight, keepaspectratio]{images/sequence_diagram/seq_document_ingestion.png}
+    \includegraphics[width=0.95\textwidth, height=0.80\textheight, keepaspectratio]{images/sequence_diagram/seq_document_ingestion.png}
     \caption{Document Ingestion Pipeline Sequence Diagram}
     \label{fig:seq-doc-ingestion}
 \end{figure}
 
 \subsection{AI Learning Assistant (RAG Chatbot)}
+Figure~\ref{fig:seq-rag-chatbot} details the implemented server-to-server RAG sequence across seven participants: \textit{Student / Teacher}, \textit{Chat Drawer (\texttt{drawer.js})}, \textit{\texttt{local\_\allowbreak ai\_\allowbreak qa} (\texttt{ask.php} \& \texttt{scope.php})}, \textit{FastAPI Router (\texttt{POST /rag/query})}, \textit{KnowledgeBase (\texttt{store.json} / \texttt{.npz})}, \textit{Embedding API (optional)}, and \textit{LLM API (OpenAI-compatible)}. After an AJAX call to \texttt{local\_\allowbreak ai\_\allowbreak qa\_\allowbreak ask}, the plugin validates access via \texttt{scope::for\_context()} and \texttt{local/ai\_qa:use} (throwing an error in the unauthorized \texttt{alt} branch) before forwarding allowed \texttt{course\_ids}, \texttt{role}, and recent history directly to FastAPI. Nested \texttt{alt} blocks distinguish greetings/small talk from academic queries, empty retrievals (\texttt{NOT\_FOUND}) from matched passages, and OpenAI-compatible LLM generation (\texttt{mode='llm'}) from the extractive fallback (\texttt{mode='extractive'}). Finally, \texttt{ask.php} verifies that citation links stay within the same Moodle site and renders the answer in the drawer.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth, height=0.85\textheight, keepaspectratio]{images/sequence_diagram/seq_rag_chatbot.png}
+    \includegraphics[width=0.95\textwidth, height=0.82\textheight, keepaspectratio]{images/sequence_diagram/seq_rag_chatbot.png}
     \caption{AI Learning Assistant (RAG Chatbot) Sequence Diagram}
     \label{fig:seq-rag-chatbot}
 \end{figure}
 
 \subsection{Early Warning Module}
+Figure~\ref{fig:seq-early-warning} illustrates the synchronous risk-assessment sequence involving \textit{Teacher}, \textit{Frontend (Moodle UI)}, \textit{Moodle LMS (\texttt{local\_\allowbreak early\_\allowbreak warning})}, \textit{Python AI Service (FastAPI)}, and \textit{Database (PostgreSQL)}. When a teacher requests an assessment for a course, the plugin checks lecturer access (returning \texttt{403 Forbidden} if unauthorized), queries enrolled students, activity logs, assignments, and quiz attempts, extracts nine weekly expanding-window features into \texttt{mdl\_\allowbreak local\_\allowbreak early\_\allowbreak warning\_\allowbreak snapshots}, and posts them directly to \texttt{/early-warning/predict-batch}. Inside the nested \texttt{alt} block, the AI Service returns \texttt{503} if \texttt{catboost\_\allowbreak risk.cbm} is unloaded; otherwise it validates the features with Pydantic, runs CatBoost prediction, assigns a risk tier (\textit{safe}/\textit{borderline}/\textit{at\_risk}), and computes top-3 TreeSHAP factors. The plugin translates those factors into plain-language reasons and an email draft (\texttt{intervention\_\allowbreak advisor.php}), persists \texttt{mdl\_\allowbreak local\_\allowbreak early\_\allowbreak warning\_\allowbreak insights}, and renders the at-risk dashboard.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.85\textwidth, height=0.85\textheight, keepaspectratio]{images/sequence_diagram/seq_early_warning.png}
@@ -25,6 +32,8 @@
 \end{figure}
 
 \subsection{Deadline Extension Workflow}
+Figure~\ref{fig:seq-deadline-extension} presents the 19-step interaction across \textit{Student}, \textit{Teacher}, \textit{Moodle UI (\texttt{request}/\texttt{manage}/\texttt{review})}, \textit{\texttt{extension\_\allowbreak manager} (PHP Service)}, \textit{Moodle Core APIs (File / Override / Msg)}, and \textit{PostgreSQL (\texttt{mdl\_*})}, divided into two phases. In \textit{Phase~1 (Extension Request Submission)}, the plugin loads eligible activities and deadlines, persists the submitted \textit{pending} request, saves evidence files via \texttt{file\_\allowbreak save\_\allowbreak draft\_\allowbreak area\_\allowbreak files()}, dispatches teacher alerts via \texttt{message\_\allowbreak send()}, and redirects the student to \texttt{myrequests.php}. In \textit{Phase~2 (Lecturer Review \& Core Override)}, the teacher opens \texttt{manage.php}/\texttt{review.php}, inspects evidence links, and submits a decision; an \texttt{alt} block branches between approval (upserting \texttt{assign\_\allowbreak overrides}/\texttt{quiz\_\allowbreak overrides} and calendar events, then setting status to \textit{approved}) and rejection (recording reviewer notes without creating overrides). Both paths send an \texttt{extension\_\allowbreak decision} notification to the student and redirect the teacher back to \texttt{manage.php}.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.95\textwidth, height=0.82\textheight, keepaspectratio]{images/sequence_diagram/seq_deadline_extension.png}

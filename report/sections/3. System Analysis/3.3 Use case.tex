@@ -1,29 +1,12 @@
 \section{Use case}
 \subsection{System Actors}
-
-{
-\linespread{1.15}\selectfont
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{6pt}
-\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.2\textwidth}|>{\raggedright\arraybackslash}p{0.68\textwidth}|}
-\caption{System actors}\label{tab:system-actors}\\
-\hline
-\textbf{Actor} & \textbf{Description} \\ \hline
-\endfirsthead
-\hline
-\textbf{Actor} & \textbf{Description} \\ \hline
-\endhead
-User & Abstract actor representing any authenticated person using the system. It owns the common use cases Login, Logout, and Update Profile, which are inherited by all concrete human actors. \\ \hline
-Student & Learner enrolled in one or more courses. Browses and registers for courses, accesses learning materials, takes quizzes, submits assignments, tracks progress, asks the AI assistant questions about course materials, and views personal learning risk warnings. \\ \hline
-Teacher & Lecturer assigned to teach courses. Manages course materials, quizzes, and assignments, monitors enrolled students, and reviews at-risk students together with the explanations produced by the warning model. \\ \hline
-Administrator & Staff member responsible for operating the system. Manages user accounts and roles, courses, classes and schedules, notifications, and system configuration. \\ \hline
-AI Service & Supporting system actor that answers course-related questions using Retrieval-Augmented Generation and computes academic risk scores with their explanations. It is invoked by the backend and never acts on its own initiative. \\ \hline
-\end{longtable}
-}
+The descriptions, key needs, and permission boundaries of all primary human actors (\textit{User}, \textit{Student}, \textit{Teacher}, and \textit{Administrator}) and the secondary \textit{AI Service} actor are defined upfront in Table~\ref{tab:system-actors} (Section~3.1). The use case diagrams and specifications below trace how those actors interact with Smart-LMS.
 
 \subsection{System use case diagram}
+The following subsections present the system-level and actor-specific use case diagrams together with detailed specifications for each functional flow. Each diagram defines the system boundary, participating actors, and key UML relationships (\texttt{<<include>>} and \texttt{<<extend>>}) between core and optional behaviors.
 
 \subsubsection{System use case}
+Figure~\ref{fig:system-usecase} gives a high-level overview of the Smart-LMS platform and its actors. The concrete human actors (\textit{Administrator}, \textit{Student}, and \textit{Teacher}) specialize the abstract \textit{User} actor via UML generalization arrows, inheriting the shared authentication and profile functions (\textit{Login}, \textit{Logout}, and \textit{Update Profile}). The secondary \textit{AI Service} actor supports \textit{Search Information Using RAG} and \textit{View Learning Risk Warnings}. Administrative, teaching, learning, collaboration, and deadline-extension workflows are grouped within the system boundary, with \textit{Receive Course Recommendations} explicitly scoped for Phase~2.
 
 \begin{figure}[H]
     \centering
@@ -37,6 +20,7 @@ AI Service & Supporting system actor that answers course-related questions using
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-USR-01 -- Login}\label{tab:uc-usr-01}\\
 \hline
 Use-case ID & UC-USR-01 \\ \hline
 Use-case name & Login \\ \hline
@@ -44,6 +28,7 @@ Author & Nguyen Manh Tri Minh \\ \hline
 Description & Allows a user (Student, Teacher, or Administrator) to authenticate and access the features permitted by their role. \\ \hline
 Actor & User (Student, Teacher, Administrator) \\ \hline
 Trigger & The user opens the login page of the system portal. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The user has a valid, active account in the system. \par
 2. The user is not currently logged in. \\ \hline
@@ -77,6 +62,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-USR-02 -- Logout}\label{tab:uc-usr-02}\\
 \hline
 Use-case ID & UC-USR-02 \\ \hline
 Use-case name & Logout \\ \hline
@@ -84,6 +70,7 @@ Author & Nguyen Manh Tri Minh \\ \hline
 Description & Allows a user to securely terminate their active session and leave the system. \\ \hline
 Actor & User (Student, Teacher, Administrator) \\ \hline
 Trigger & The user selects the logout function from the navigation menu. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition & The user is currently logged into the system. \\ \hline
 Postcondition & The user's session is terminated and the access token can no longer be used. \\ \hline
 Normal Flow &
@@ -107,6 +94,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-USR-03 -- Update Profile}\label{tab:uc-usr-03}\\
 \hline
 Use-case ID & UC-USR-03 \\ \hline
 Use-case name & Update Profile \\ \hline
@@ -114,6 +102,7 @@ Author & Nguyen Manh Tri Minh \\ \hline
 Description & Allows a user to view and update the editable fields of their personal profile, such as phone number, avatar, and personal email. Identity fields managed by the university (user ID, full name, role) are read-only. \\ \hline
 Actor & User (Student, Teacher, Administrator) \\ \hline
 Trigger & The user selects the option to view or edit their personal profile. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition & The user is authenticated and logged into the system. \\ \hline
 Postcondition & The updated profile information is saved and reflected throughout the system. \\ \hline
 Normal Flow &
@@ -140,10 +129,11 @@ Exception Flow &
 
 
 \subsubsection{Student use case}
+Figure~\ref{fig:student-usecase} illustrates all independent learning and support goals available directly to the \textit{Student} actor. Core Moodle interactions (browsing and viewing courses, accessing materials, viewing grades, taking quizzes, submitting assignments, tracking learning progress, and viewing schedules) are connected directly to the actor alongside the Smart-LMS extension features: asking the RAG-based AI assistant (\texttt{UC-STU-09}), receiving risk warnings, submitting deadline extension requests (\texttt{UC-STU-10}), and tracking personal extension request history (\texttt{UC-STU-11}).
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.5\textwidth, height=0.5\textheight, keepaspectratio]{images/usecase/student-usecase.png}
+    \includegraphics[width=0.68\textwidth, height=0.72\textheight, keepaspectratio]{images/usecase/student-usecase.png}
     \caption{Student Use Case Diagram}
     \label{fig:student-usecase}
 \end{figure}
@@ -153,6 +143,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-01 -- Browse Available Courses}\label{tab:uc-stu-01}\\
 \hline
 Use-case ID & UC-STU-01 \\ \hline
 Use-case name & Browse Available Courses \\ \hline
@@ -160,6 +151,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to view, search, and filter the catalog of available courses for the upcoming or current semester. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student navigates to the course catalog or registration section. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The Student is authenticated. \par
 2. The system has active courses configured for the upcoming or current semester. \\ \hline
@@ -184,6 +176,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-02 -- View Enrolled Courses}\label{tab:uc-stu-02}\\
 \hline
 Use-case ID & UC-STU-02 \\ \hline
 Use-case name & View Enrolled Courses \\ \hline
@@ -191,6 +184,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to view a list of all courses they are currently enrolled in via their dashboard. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student navigates to their personal dashboard or ``My Courses'' section. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition & The Student is authenticated. \\ \hline
 Postcondition & The Student views their current enrollments. \\ \hline
 Normal Flow &
@@ -210,6 +204,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-03 -- View Course Materials}\label{tab:uc-stu-03}\\
 \hline
 Use-case ID & UC-STU-03 \\ \hline
 Use-case name & View Course Materials \\ \hline
@@ -217,6 +212,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to access, view, or download learning materials uploaded by the lecturer for a specific course. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student selects a specific course and navigates to the ``Materials'' or ``Modules'' section. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The Student is authenticated and officially enrolled in the requested course. \par
 2. The Lecturer has uploaded materials to the course. \\ \hline
@@ -238,6 +234,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-04 -- View Grades}\label{tab:uc-stu-04}\\
 \hline
 Use-case ID & UC-STU-04 \\ \hline
 Use-case name & View Grades \\ \hline
@@ -245,6 +242,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to view their assessment scores, cumulative GPA, and feedback provided by the lecturer. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student navigates to the ``Grades'' or ``Academic Record'' section. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The Student is authenticated and enrolled in courses. \par
 2. Grades have been published by the Lecturer or system. \\ \hline
@@ -266,6 +264,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-05 -- Take Quizzes}\label{tab:uc-stu-05}\\
 \hline
 Use-case ID & UC-STU-05 \\ \hline
 Use-case name & Take Quizzes \\ \hline
@@ -273,6 +272,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to attempt and submit an active online quiz within a scheduled time frame. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student selects an active quiz to begin an attempt. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The Student is authenticated and enrolled in the course. \par
 2. An active quiz is available and open for submission within the scheduled time frame. \\ \hline
@@ -300,6 +300,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-06 -- Submit Assignments}\label{tab:uc-stu-06}\\
 \hline
 Use-case ID & UC-STU-06 \\ \hline
 Use-case name & Submit Assignments \\ \hline
@@ -307,6 +308,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to upload file attachments or text submissions into an open assignment dropbox. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student navigates to an assignment and chooses to upload their work. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The Student is authenticated and enrolled in the course. \par
 2. An assignment dropbox is open and accepting submissions. \\ \hline
@@ -335,6 +337,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-07 -- Track Learning Progress}\label{tab:uc-stu-07}\\
 \hline
 Use-case ID & UC-STU-07 \\ \hline
 Use-case name & Track Learning Progress \\ \hline
@@ -342,6 +345,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to monitor their completion percentage and remaining tasks for a specific course. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student views the course homepage or dashboard. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition & The Student is authenticated and enrolled in courses that utilize progress tracking. \\ \hline
 Postcondition & The Student views an accurate reflection of their course completion status. \\ \hline
 Normal Flow &
@@ -361,6 +365,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-08 -- View Schedule}\label{tab:uc-stu-08}\\
 \hline
 Use-case ID & UC-STU-08 \\ \hline
 Use-case name & View Schedule \\ \hline
@@ -368,6 +373,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to view their assignment deadlines, and exam dates on a calendar interface. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student navigates to the ``Schedule'' or ``Calendar'' module. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The Student is authenticated and enrolled in at least one course. \par
 2. Assignments and events are mapped to a timetable. \\ \hline
@@ -390,6 +396,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-09 -- Ask AI Questions Based on Uploaded/Course Materials}\label{tab:uc-stu-09}\\
 \hline
 Use-case ID & UC-STU-09 \\ \hline
 Use-case name & Ask AI Questions Based on Uploaded/Course Materials \\ \hline
@@ -397,6 +404,7 @@ Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows the student to ask questions and receive AI-generated answers grounded exclusively in the uploaded materials of the course. \\ \hline
 Actor & Student \\ \hline
 Trigger & The Student opens the AI learning assistant interface within a course and submits a question. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The Student is authenticated and enrolled in the course. \par
 2. The AI module is active, and course materials have been successfully indexed into the system's vector database. \\ \hline
@@ -420,17 +428,93 @@ Exception Flow &
 \end{longtable}
 }
 
-\subsubsection{Admin use case}
+
+{
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{6pt}
+\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-10 -- Request Deadline Extension}\label{tab:uc-stu-10}\\
+\hline
+Use-case ID & UC-STU-10 \\ \hline
+Use-case name & Request Deadline Extension \\ \hline
+Author & Dinh Cao Thien Loc \\ \hline
+Description & Allows an enrolled student to submit a deadline extension request for an Assignment or Quiz in a course, specifying a new deadline, written justification, and optional supporting evidence via the Moodle File API. \\ \hline
+Actor & Student \\ \hline
+Trigger & The student clicks ``Request Deadline Extension'' from the course action bar, activity page, or secondary navigation menu. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
+Precondition &
+1. The student is authenticated and actively enrolled in the target course. \par
+2. At least one Assignment (\texttt{mod\_assign}) or Quiz (\texttt{mod\_quiz}) exists in the course. \par
+3. The student does not already have a pending request for the selected activity. \\ \hline
+Postcondition & A new extension request record is saved with status \textit{Pending}, attached evidence is stored in Moodle File API, and course teachers receive an in-app and email notification. \\ \hline
+Normal Flow &
+1. From the course or activity page, the student opens the Request Deadline Extension form (\texttt{request.php}). \par
+2. The system lists eligible Assignments and Quizzes in the course with their current effective deadlines. \par
+3. The student selects an activity, picks a requested new deadline, enters a reason, and optionally uploads PDF/image evidence. \par
+4. The student submits the form (validated with \texttt{sesskey}). \par
+5. The system verifies enrollment, activity ownership, date validity, and absence of duplicate pending requests. \par
+6. The system inserts the record into \texttt{mdl\_local\_deadline\_extension}, saves evidence files, and notifies course teachers via Moodle Messaging API. \par
+7. The system redirects the student to ``My Extension Requests'' with a confirmation banner. \\ \hline
+Alternative Flow &
+\textbf{A1: Pre-selected Activity from Module Page} \par
+1. When triggered from an Assignment or Quiz page, the form pre-selects that activity automatically via \texttt{cmid}. \par\vspace{4pt}
+\textbf{A2: Submit Without Attachment} \par
+1. At step 3, the student omits optional evidence; the request is saved with \texttt{attachment\_itemid = 0}. \\ \hline
+Exception Flow &
+\textbf{E1: Requested Deadline Not Extended} \par
+1. At step 5, the requested deadline is earlier than or equal to the current deadline (or open date). \par
+2. The system rejects submission and prompts the student to select a later timestamp. \par\vspace{4pt}
+\textbf{E2: Duplicate Pending Request} \par
+1. At step 5, an active \textit{Pending} request already exists for the same student and activity. \par
+2. The system blocks duplicate submission and displays an error message. \\ \hline
+\end{longtable}
+}
+
+{
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{6pt}
+\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-STU-11 -- View My Extension Requests}\label{tab:uc-stu-11}\\
+\hline
+Use-case ID & UC-STU-11 \\ \hline
+Use-case name & View My Extension Requests \\ \hline
+Author & Dinh Cao Thien Loc \\ \hline
+Description & Allows a student to track all deadline extension requests they submitted in a course, including statuses, granted deadlines, uploaded files, and reviewer feedback. \\ \hline
+Actor & Student \\ \hline
+Trigger & The student opens ``My Extension Requests'' (\texttt{myrequests.php}) from the course action bar or secondary navigation. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
+Precondition & The student is authenticated and holds the \texttt{local/deadline\_extension:viewown} capability in the course. \\ \hline
+Postcondition & The student's extension request history for the course is displayed. \\ \hline
+Normal Flow &
+1. The student navigates to ``My Extension Requests''. \par
+2. The system queries \texttt{mdl\_local\_deadline\_extension} filtered by the current user and course. \par
+3. The system renders each request's activity, original/requested/granted deadlines, reason, secure File API download links, status badge, and reviewer note. \\ \hline
+Alternative Flow &
+\textbf{A1: No Requests Submitted Yet} \par
+1. At step 2, no records exist for the student in the course. \par
+2. The system displays an informational notice and a button to submit a new request. \\ \hline
+Exception Flow &
+\textbf{E1: Unauthorized File Access} \par
+1. A user attempts to download another student's attachment URL directly without review permissions. \par
+2. \texttt{local\_deadline\_extension\_pluginfile} denies access and returns HTTP 404/forbidden. \\ \hline
+\end{longtable}
+}
+
+\subsubsection{Administrator use case}
+Figure~\ref{fig:admin-usecase} depicts the administrative functions assigned to the \textit{Administrator} actor within the \textit{Administrator Module}, organized into three functional groups: \textit{User Management} (creating, updating, and deactivating accounts, and assigning roles), \textit{Course and Class Management} (managing courses, creating classes or sections, and assigning users to classes), and \textit{System Management} (sending notifications and managing system configuration).
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth, height=0.7\textheight, keepaspectratio]{images/usecase/AdminUsecase.png}
-    \caption{Admin Use Case Diagram}
+    \caption{Administrator Use Case Diagram}
     \label{fig:admin-usecase}
 \end{figure}
 
 
 % ==========================================
-% Admin Use Case Descriptions
+% Administrator Use Case Descriptions
 % ==========================================
 
 {
@@ -442,36 +526,38 @@ Exception Flow &
 % UC-ADM-01: Create User Account
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-01 -- Create User Account}\label{tab:uc-adm-01}\\
 \hline
 Use-case ID & UC-ADM-01 \\ \hline
 Use-case name & Create User Account \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to create a new user account by entering the required information and assigning a mandatory role to the account. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects the create user account function. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator selects the create user account function. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has a valid, active account. \par
-2. The System Administrator has successfully logged in. \par
+1. The Administrator has a valid, active account. \par
+2. The Administrator has successfully logged in. \par
 3. The system's user management service is available. \\ \hline
 Postcondition & A new user account is created successfully with the assigned role and is stored in the system. \\ \hline
 Normal Flow &
-1. The System Administrator opens the user management module. \par
-2. The System Administrator selects the create user account function. \par
+1. The Administrator opens the user management module. \par
+2. The Administrator selects the create user account function. \par
 3. The system displays the user creation form. \par
-4. The System Administrator enters the required user information. \par
-5. The System Administrator selects a role for the new account: Student, Lecturer, or Admin. \par
+4. The Administrator enters the required user information. \par
+5. The Administrator selects a role for the new account: Student, Lecturer, or Administrator. \par
 6. The system validates the submitted information and checks whether the selected role is valid. \par
 7. The system creates the new account and assigns the selected role. \par
 8. The system displays a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: Create an account with a different role} \par
-1. At step 5, the System Administrator selects another available role. \par
+1. At step 5, the Administrator selects another available role. \par
 2. The system updates the selected role in the creation form. \par
-3. The System Administrator continues with step 6 of the normal flow. \\ \hline
+3. The Administrator continues with step 6 of the normal flow. \\ \hline
 Exception Flow &
 \textbf{E1: Missing required information} \par
 1. At step 6 of the normal flow, the system detects missing required information. \par
-2. The system displays validation errors and requests the System Administrator to complete the missing fields. \par\vspace{4pt}
+2. The system displays validation errors and requests the Administrator to complete the missing fields. \par\vspace{4pt}
 \textbf{E2: Role not selected or invalid role} \par
 1. At step 6 of the normal flow, the system detects that no role has been selected or the selected role is invalid. \par
 2. The system rejects the submission and requests a valid role selection. \par\vspace{4pt}
@@ -485,30 +571,32 @@ Exception Flow &
 % UC-ADM-02: Update User Account
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-02 -- Update User Account}\label{tab:uc-adm-02}\\
 \hline
 Use-case ID & UC-ADM-02 \\ \hline
 Use-case name & Update User Account \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to view and update the information of an existing user account. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects a user account to update. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator selects a user account to update. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
+1. The Administrator has successfully logged in. \par
+2. The Administrator has the required administrative permissions. \par
 3. The selected user account exists in the system. \\ \hline
 Postcondition & The selected user account information is updated successfully, and the changes are stored in the system. \\ \hline
 Normal Flow &
-1. The System Administrator opens the user management module. \par
+1. The Administrator opens the user management module. \par
 2. The system displays the available user accounts. \par
-3. The System Administrator searches for and selects a user account. \par
+3. The Administrator searches for and selects a user account. \par
 4. The system displays the selected account's information. \par
-5. The System Administrator modifies the required information. \par
+5. The Administrator modifies the required information. \par
 6. The system validates the updated information. \par
 7. The system saves the changes. \par
 8. The system displays a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: View user account information} \par
-1. At step 4, the System Administrator chooses to view the account without making changes. \par
+1. At step 4, the Administrator chooses to view the account without making changes. \par
 2. The system displays the account information. \par
 3. The use case ends without modifying the account. \\ \hline
 Exception Flow &
@@ -528,32 +616,34 @@ Exception Flow &
 % UC-ADM-03: Deactivate User Account
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-03 -- Deactivate User Account}\label{tab:uc-adm-03}\\
 \hline
 Use-case ID & UC-ADM-03 \\ \hline
 Use-case name & Deactivate User Account \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to deactivate an existing user account without permanently deleting it, preventing the user from logging in while preserving the account's data and learning history. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects the deactivate account function for a user. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator selects the deactivate account function for a user. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
+1. The Administrator has successfully logged in. \par
+2. The Administrator has the required administrative permissions. \par
 3. The selected user account exists and is currently active. \\ \hline
 Postcondition & The selected account is deactivated, the user can no longer log in, and all associated data and learning history are preserved. \\ \hline
 Normal Flow &
-1. The System Administrator opens the user management module. \par
-2. The System Administrator searches for and selects a user account. \par
+1. The Administrator opens the user management module. \par
+2. The Administrator searches for and selects a user account. \par
 3. The system displays the account information and current status. \par
-4. The System Administrator selects the deactivate account function. \par
+4. The Administrator selects the deactivate account function. \par
 5. The system requests confirmation of the operation. \par
-6. The System Administrator confirms the deactivation. \par
+6. The Administrator confirms the deactivation. \par
 7. The system changes the account status to inactive. \par
 8. The system prevents the deactivated user from logging in. \par
 9. The system preserves the account's associated data and learning history. \par
 10. The system displays a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: Cancel account deactivation} \par
-1. At step 5, the System Administrator chooses to cancel the operation. \par
+1. At step 5, the Administrator chooses to cancel the operation. \par
 2. The system keeps the account active. \par
 3. The use case ends without modifying the account status. \\ \hline
 Exception Flow &
@@ -562,7 +652,7 @@ Exception Flow &
 2. The system displays an account not found message. \par\vspace{4pt}
 \textbf{E2: Account already inactive} \par
 1. At step 3 of the normal flow, the system detects that the account is already inactive. \par
-2. The system informs the System Administrator that no deactivation is required. \par\vspace{4pt}
+2. The system informs the Administrator that no deactivation is required. \par\vspace{4pt}
 \textbf{E3: Deactivation failure} \par
 1. At step 7 of the normal flow, the system cannot update the account status. \par
 2. The system displays an error message and retains the previous account status. \\ \hline
@@ -573,32 +663,34 @@ Exception Flow &
 % UC-ADM-04: Assign User Role
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-04 -- Assign User Role}\label{tab:uc-adm-04}\\
 \hline
 Use-case ID & UC-ADM-04 \\ \hline
 Use-case name & Assign User Role \\ \hline
 Author & Tran Tri Dung \\ \hline
-Description & Allows the administrator to assign or change a user's role among Student, Lecturer, and Admin according to the system's access control rules. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects the role assignment function for a user account. \\ \hline
+Description & Allows the administrator to assign or change a user's role among Student, Lecturer, and Administrator according to the system's access control rules. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator selects the role assignment function for a user account. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
+1. The Administrator has successfully logged in. \par
+2. The Administrator has the required administrative permissions. \par
 3. The selected user account exists in the system. \\ \hline
 Postcondition & The selected user account is assigned the new valid role, and the role information is updated in the system. \\ \hline
 Normal Flow &
-1. The System Administrator opens the user management module. \par
-2. The System Administrator selects a user account. \par
+1. The Administrator opens the user management module. \par
+2. The Administrator selects a user account. \par
 3. The system displays the account information and current role. \par
-4. The System Administrator selects the assign or change role function. \par
-5. The system displays the available roles: Student, Lecturer, and Admin. \par
-6. The System Administrator selects the required role. \par
+4. The Administrator selects the assign or change role function. \par
+5. The system displays the available roles: Student, Lecturer, and Administrator. \par
+6. The Administrator selects the required role. \par
 7. The system validates the selected role and checks the administrator's permissions. \par
 8. The system updates the user's role. \par
 9. The system applies the corresponding access permissions. \par
 10. The system displays a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: Keep the current role} \par
-1. At step 6, the System Administrator chooses to retain the existing role. \par
+1. At step 6, the Administrator chooses to retain the existing role. \par
 2. The system makes no changes to the account's role. \par
 3. The use case ends. \\ \hline
 Exception Flow &
@@ -618,34 +710,36 @@ Exception Flow &
 % UC-ADM-05: Manage Courses
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-05 -- Manage Courses}\label{tab:uc-adm-05}\\
 \hline
 Use-case ID & UC-ADM-05 \\ \hline
 Use-case name & Manage Courses \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to create, view, update, and deactivate courses in the learning management system. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator accesses the course management module. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator accesses the course management module. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
+1. The Administrator has successfully logged in. \par
+2. The Administrator has the required administrative permissions. \par
 3. The course management service is available. \\ \hline
 Postcondition & Course information is created or updated successfully, or the selected course is deactivated while its associated data is preserved. \\ \hline
 Normal Flow &
-1. The System Administrator opens the course management module. \par
+1. The Administrator opens the course management module. \par
 2. The system displays the available courses and management functions. \par
-3. The System Administrator selects an operation, such as creating, viewing, updating, or deactivating a course. \par
-4. The System Administrator enters or modifies the required course information. \par
+3. The Administrator selects an operation, such as creating, viewing, updating, or deactivating a course. \par
+4. The Administrator enters or modifies the required course information. \par
 5. The system validates the submitted information. \par
 6. The system saves the new or updated course information, or changes the course status to inactive when deactivation is selected. \par
 7. The system preserves associated course records when a course is deactivated. \par
 8. The system displays a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: View course information} \par
-1. At step 3, the System Administrator selects a course to view. \par
+1. At step 3, the Administrator selects a course to view. \par
 2. The system displays the course details and current status. \par
 3. The use case ends without modifying the course. \par\vspace{4pt}
 \textbf{A2: Cancel course deactivation} \par
-1. At step 3, the System Administrator selects the deactivation function but cancels the confirmation. \par
+1. At step 3, the Administrator selects the deactivation function but cancels the confirmation. \par
 2. The system keeps the course active. \\ \hline
 Exception Flow &
 \textbf{E1: Invalid course information} \par
@@ -664,42 +758,44 @@ Exception Flow &
 % UC-ADM-06: Create Classes or Sections
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-06 -- Create Classes or Sections}\label{tab:uc-adm-06}\\
 \hline
 Use-case ID & UC-ADM-06 \\ \hline
 Use-case name & Create Classes or Sections \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to create a class or section associated with an existing course. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects the create class or section function. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator selects the create class or section function. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
+1. The Administrator has successfully logged in. \par
+2. The Administrator has the required administrative permissions. \par
 3. The associated course exists and is active. \\ \hline
 Postcondition & A new class or section is created and associated with the selected course. \\ \hline
 Normal Flow &
-1. The System Administrator opens the class management module. \par
-2. The System Administrator selects the create class or section function. \par
+1. The Administrator opens the class management module. \par
+2. The Administrator selects the create class or section function. \par
 3. The system displays the class creation form and available courses. \par
-4. The System Administrator selects an existing course. \par
-5. The System Administrator enters the required class or section information. \par
+4. The Administrator selects an existing course. \par
+5. The Administrator enters the required class or section information. \par
 6. The system validates the submitted information and verifies the selected course. \par
 7. The system creates the class or section and associates it with the selected course. \par
 8. The system displays a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: Select another course} \par
-1. At step 4, the System Administrator selects a different available course. \par
+1. At step 4, the Administrator selects a different available course. \par
 2. The system updates the selected course in the form. \par
-3. The System Administrator continues with step 5 of the normal flow. \\ \hline
+3. The Administrator continues with step 5 of the normal flow. \\ \hline
 Exception Flow &
 \textbf{E1: Course not found or inactive} \par
 1. At step 6 of the normal flow, the system detects that the selected course does not exist or is inactive. \par
-2. The system rejects the creation request and asks the System Administrator to select an active course. \par\vspace{4pt}
+2. The system rejects the creation request and asks the Administrator to select an active course. \par\vspace{4pt}
 \textbf{E2: Invalid class information} \par
 1. At step 6 of the normal flow, the system detects missing or invalid class information. \par
 2. The system displays validation errors and requests corrections. \par\vspace{4pt}
 \textbf{E3: Class creation failure} \par
 1. At step 7 of the normal flow, the system cannot create the class or section. \par
-2. The system displays an error message and allows the System Administrator to retry. \\ \hline
+2. The system displays an error message and allows the Administrator to retry. \\ \hline
 \end{longtable}
 
 
@@ -707,49 +803,51 @@ Exception Flow &
 % UC-ADM-07: Assign Users to Classes
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-07 -- Assign Users to Classes}\label{tab:uc-adm-07}\\
 \hline
 Use-case ID & UC-ADM-07 \\ \hline
 Use-case name & Assign Users to Classes \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to assign eligible Students and Lecturers to an existing class or section. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects the user assignment function for a class or section. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator selects the user assignment function for a class or section. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
+1. The Administrator has successfully logged in. \par
+2. The Administrator has the required administrative permissions. \par
 3. The selected class or section exists and is active. \\ \hline
 Postcondition & The selected eligible users are assigned to the class or section, and the assignment information is stored in the system. \\ \hline
 Normal Flow &
-1. The System Administrator opens the class management module. \par
-2. The System Administrator selects an existing class or section. \par
+1. The Administrator opens the class management module. \par
+2. The Administrator selects an existing class or section. \par
 3. The system displays the class information and current assigned users. \par
-4. The System Administrator selects the assign users function. \par
+4. The Administrator selects the assign users function. \par
 5. The system displays the available user accounts and their roles. \par
-6. The System Administrator selects the user or users to assign, including Students or Lecturers. \par
+6. The Administrator selects the user or users to assign, including Students or Lecturers. \par
 7. The system verifies that each selected account is active and has an eligible role (Student or Lecturer). \par
 8. The system checks whether the selected users have already been assigned to the class or section. \par
 9. The system assigns the eligible users to the selected class or section. \par
 10. The system displays the assignment results and a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: Assign multiple users} \par
-1. At step 6, the System Administrator selects multiple Students and/or Lecturers. \par
+1. At step 6, the Administrator selects multiple Students and/or Lecturers. \par
 2. The system validates the eligibility of each selected user. \par
 3. The system assigns the eligible users to the selected class or section. \par
 4. The system displays the assignment results. \par\vspace{4pt}
 \textbf{A2: Change the selected users} \par
-1. At step 6, the System Administrator changes the selected users before confirming the assignment. \par
+1. At step 6, the Administrator changes the selected users before confirming the assignment. \par
 2. The system updates the selection. \par
-3. The System Administrator continues with step 7 of the normal flow. \\ \hline
+3. The Administrator continues with step 7 of the normal flow. \\ \hline
 Exception Flow &
 \textbf{E1: Invalid user account or role} \par
 1. At step 7 of the normal flow, the system detects that a selected account is inactive or does not have the Student or Lecturer role. \par
-2. The system rejects the invalid selection and informs the System Administrator. \par\vspace{4pt}
+2. The system rejects the invalid selection and informs the Administrator. \par\vspace{4pt}
 \textbf{E2: User already assigned to the class} \par
 1. At step 8 of the normal flow, the system detects that a selected user is already assigned to the class or section. \par
-2. The system prevents duplicate assignment and informs the System Administrator. \par\vspace{4pt}
+2. The system prevents duplicate assignment and informs the Administrator. \par\vspace{4pt}
 \textbf{E3: Assignment failure} \par
 1. At step 9 of the normal flow, the system cannot save the user assignment. \par
-2. The system displays an error message and allows the System Administrator to retry. \\ \hline
+2. The system displays an error message and allows the Administrator to retry. \\ \hline
 \end{longtable}
 
 
@@ -757,40 +855,42 @@ Exception Flow &
 % UC-ADM-08: Send Notifications
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-08 -- Send Notifications}\label{tab:uc-adm-08}\\
 \hline
 Use-case ID & UC-ADM-08 \\ \hline
 Use-case name & Send Notifications \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to send notifications to relevant users through the system's available notification channels. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator selects the send notification function. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator selects the send notification function. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
+1. The Administrator has successfully logged in. \par
+2. The Administrator has the required administrative permissions. \par
 3. The notification service is available. \\ \hline
 Postcondition & The notification is created and submitted to the selected delivery channel or channels. \\ \hline
 Normal Flow &
-1. The System Administrator opens the notification management module. \par
-2. The System Administrator selects the send notification function. \par
+1. The Administrator opens the notification management module. \par
+2. The Administrator selects the send notification function. \par
 3. The system displays the notification form. \par
-4. The System Administrator enters the notification title and content. \par
-5. The System Administrator selects the intended recipients. \par
-6. The System Administrator selects the available notification channels, such as in-system notifications or email. \par
+4. The Administrator enters the notification title and content. \par
+5. The Administrator selects the intended recipients. \par
+6. The Administrator selects the available notification channels, such as in-system notifications or email. \par
 7. The system validates the notification content and recipient information. \par
 8. The system submits the notification through the selected channels. \par
 9. The system displays a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: Send a notification to a specific group} \par
-1. At step 5, the System Administrator selects a specific group of users, such as Students or Lecturers. \par
+1. At step 5, the Administrator selects a specific group of users, such as Students or Lecturers. \par
 2. The system identifies the users belonging to the selected group. \par
-3. The System Administrator continues with step 6 of the normal flow. \\ \hline
+3. The Administrator continues with step 6 of the normal flow. \\ \hline
 Exception Flow &
 \textbf{E1: Invalid notification content} \par
 1. At step 7 of the normal flow, the system detects missing or invalid notification information. \par
 2. The system displays validation errors and requests corrections. \par\vspace{4pt}
 \textbf{E2: No valid recipients} \par
 1. At step 7 of the normal flow, the system determines that no valid recipients are available. \par
-2. The system informs the System Administrator and does not send the notification. \par\vspace{4pt}
+2. The system informs the Administrator and does not send the notification. \par\vspace{4pt}
 \textbf{E3: Notification delivery failure} \par
 1. At step 8 of the normal flow, the system cannot submit the notification through one or more selected channels. \par
 2. The system reports the delivery failure and displays the available delivery status. \\ \hline
@@ -801,30 +901,32 @@ Exception Flow &
 % UC-ADM-09: Manage System Configuration
 % ==========================================
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-ADM-09 -- Manage System Configuration}\label{tab:uc-adm-09}\\
 \hline
 Use-case ID & UC-ADM-09 \\ \hline
 Use-case name & Manage System Configuration \\ \hline
 Author & Tran Tri Dung \\ \hline
 Description & Allows the administrator to view and update configurable system settings according to the administrator's permissions. \\ \hline
-Actor & System Administrator \\ \hline
-Trigger & The System Administrator accesses the system configuration module. \\ \hline
+Actor & Administrator \\ \hline
+Trigger & The Administrator accesses the system configuration module. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
-1. The System Administrator has successfully logged in. \par
-2. The System Administrator has the required administrative permissions. \par
+1. The Administrator has successfully logged in. \par
+2. The Administrator has the required administrative permissions. \par
 3. The system configuration service is available. \\ \hline
 Postcondition & The selected system configuration settings are updated successfully, and the changes are stored in the system. \\ \hline
 Normal Flow &
-1. The System Administrator opens the system configuration module. \par
+1. The Administrator opens the system configuration module. \par
 2. The system displays the available configuration settings. \par
-3. The System Administrator selects a setting to view or modify. \par
+3. The Administrator selects a setting to view or modify. \par
 4. The system displays the current value of the selected setting. \par
-5. The System Administrator enters the new configuration value. \par
+5. The Administrator enters the new configuration value. \par
 6. The system validates the submitted value and checks the administrator's permissions. \par
 7. The system saves the updated configuration. \par
 8. The system records the change and displays a confirmation message. \\ \hline
 Alternative Flow &
 \textbf{A1: View configuration settings} \par
-1. At step 3, the System Administrator chooses to view a setting without modifying it. \par
+1. At step 3, the Administrator chooses to view a setting without modifying it. \par
 2. The system displays the current configuration value. \par
 3. The use case ends without changing the configuration. \\ \hline
 Exception Flow &
@@ -842,9 +944,11 @@ Exception Flow &
 
 
 \subsubsection{Teacher use case}
+Figure~\ref{fig:teacher-usecase} shows the teaching, monitoring, and approval workflows available directly to the \textit{Teacher} actor, including course viewing, roster inspection, material uploads, quiz and assignment management, early-warning review, and deadline extension decisions (\texttt{UC-TEA-07}). Two conditional follow-on behaviors are modeled with properly directed \texttt{<<extend>>} arrows (from the extending use case to the base use case): \textit{View Risk Explanations} extends \textit{View At-Risk Students} (supported by the secondary \textit{AI Service} actor), and \textit{Apply Assign/Quiz Override [if approved]} extends \textit{Review and Decide Extension Requests}.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\textwidth, height=0.7\textheight, keepaspectratio]{images/usecase/teacher.png}
+    \includegraphics[width=0.92\textwidth, height=0.72\textheight, keepaspectratio]{images/usecase/teacher.png}
     \caption{Teacher Use Case Diagram}
     \label{fig:teacher-usecase}
 \end{figure}
@@ -854,6 +958,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-TEA-01 -- View Teaching Course}\label{tab:uc-tea-01}\\
 \hline
 %--------------------------------------------------------------------------------
 Use-case ID & UC-TEA-01 \\ \hline
@@ -870,9 +975,10 @@ Actor & Teacher \\ \hline
 Trigger &
 The teacher selects a specific course from their teaching course list on the dashboard. \\ \hline
 %--------------------------------------------------------------------------------
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The user is authenticated and logged in with the teacher role. \par
-2. The user has been assigned to teach at least one active course by the admin. \\ \hline
+2. The user has been assigned to teach at least one active course by the Administrator. \\ \hline
 %--------------------------------------------------------------------------------
 Postcondition &
 The course home page is displayed, presenting active course sections, announcements, and navigation links to course tools. \\ \hline
@@ -902,6 +1008,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-TEA-02 -- View Enrolled Students}\label{tab:uc-tea-02}\\
 \hline
 %--------------------------------------------------------------------------------
 Use-case ID & UC-TEA-02 \\ \hline
@@ -918,6 +1025,7 @@ Actor & Teacher \\ \hline
 Trigger &
 The teacher clicks on the ``Participants'' tab from the course navigation bar. \\ \hline
 %--------------------------------------------------------------------------------
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The user is authenticated and logged in with the Teacher role.\par
 2. The user has accessed the target course home page. \\ \hline
@@ -951,6 +1059,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-TEA-03 -- Upload Learning Materials}\label{tab:uc-tea-03}\\
 \hline
 %--------------------------------------------------------------------------------
 Use-case ID & UC-TEA-03 \\ \hline
@@ -967,6 +1076,7 @@ Actor & Teacher \\ \hline
 Trigger &
 The teacher enables edit mode and selects ``Add an activity or resource'' within a course section. \\ \hline
 %--------------------------------------------------------------------------------
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The user is authenticated and logged in with the Teacher role. \par
 2. The user has accessed the target course home page. \\ \hline
@@ -1008,6 +1118,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-TEA-04 -- Manage Quizzes}\label{tab:uc-tea-04}\\
 \hline
 %--------------------------------------------------------------------------------
 Use-case ID & UC-TEA-04 \\ \hline
@@ -1024,6 +1135,7 @@ Actor & Teacher \\ \hline
 Trigger &
 The teacher enables edit mode and selects ``Add an activity or resource'' > ``Quiz'' within a course section. \\ \hline
 %--------------------------------------------------------------------------------
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The user is authenticated and logged in with the Teacher role. \par
 2. The user has accessed the target course home page. \\ \hline
@@ -1068,6 +1180,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-TEA-05 -- Manage Assignments}\label{tab:uc-tea-05}\\
 \hline
 %--------------------------------------------------------------------------------
 Use-case ID & UC-TEA-05 \\ \hline
@@ -1084,6 +1197,7 @@ Actor & Teacher \\ \hline
 Trigger &
 The teacher enables edit mode and selects ``Add an activity or resource'' > ``Assignment'' within a course section. \\ \hline
 %--------------------------------------------------------------------------------
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The user is authenticated and logged in with the Teacher role. \par
 2. The user has accessed the target course home page. \\ \hline
@@ -1127,6 +1241,7 @@ Exception Flow &
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-TEA-06 -- View Early Warning Dashboard and Risk Explanations}\label{tab:uc-tea-06}\\
 \hline
 %--------------------------------------------------------------------------------
 Use-case ID & UC-TEA-06 \\ \hline
@@ -1143,6 +1258,7 @@ Actor & Teacher, AI Service (Secondary) \\ \hline
 Trigger &
 The teacher navigates to the ``Early Warning'' section from the course management dashboard. \\ \hline
 %--------------------------------------------------------------------------------
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The user is authenticated and logged in with the Teacher role. \par
 2. The user has accessed a course they are actively assigned to teach. \par
@@ -1182,96 +1298,20 @@ Exception Flow &
 \end{longtable}
 }
 
-\subsubsection{Deadline Extension Workflow Use Case}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth, height=0.65\textheight, keepaspectratio]{images/usecase/deadline_extension_usecase.png}
-    \caption{Deadline Extension Module Use Case Diagram}
-    \label{fig:deadline-extension-usecase}
-\end{figure}
-
 {
 \linespread{1.15}\selectfont
 \renewcommand{\arraystretch}{1.1}
 \setlength{\tabcolsep}{6pt}
 \begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
+\caption{Use-case specification: UC-TEA-07 -- Review and Decide Extension Requests}\label{tab:uc-tea-07}\\
 \hline
-Use-case ID & UC-STU-10 \\ \hline
-Use-case name & Request Deadline Extension \\ \hline
-Author & Dinh Cao Thien Loc \\ \hline
-Description & Allows an enrolled student to submit a deadline extension request for an Assignment or Quiz in a course, specifying a new deadline, written justification, and optional supporting evidence via the Moodle File API. \\ \hline
-Actor & Student \\ \hline
-Trigger & The student clicks ``Request Deadline Extension'' from the course action bar, activity page, or secondary navigation menu. \\ \hline
-Precondition &
-1. The student is authenticated and actively enrolled in the target course. \par
-2. At least one Assignment (\texttt{mod\_assign}) or Quiz (\texttt{mod\_quiz}) exists in the course. \par
-3. The student does not already have a pending request for the selected activity. \\ \hline
-Postcondition & A new extension request record is saved with status \textit{Pending}, attached evidence is stored in Moodle File API, and course teachers receive an in-app and email notification. \\ \hline
-Normal Flow &
-1. From the course or activity page, the student opens the Request Deadline Extension form (\texttt{request.php}). \par
-2. The system lists eligible Assignments and Quizzes in the course with their current effective deadlines. \par
-3. The student selects an activity, picks a requested new deadline, enters a reason, and optionally uploads PDF/image evidence. \par
-4. The student submits the form (validated with \texttt{sesskey}). \par
-5. The system verifies enrollment, activity ownership, date validity, and absence of duplicate pending requests. \par
-6. The system inserts the record into \texttt{mdl\_local\_deadline\_extension}, saves evidence files, and notifies course teachers via Moodle Messaging API. \par
-7. The system redirects the student to ``My Extension Requests'' with a confirmation banner. \\ \hline
-Alternative Flow &
-\textbf{A1: Pre-selected Activity from Module Page} \par
-1. When triggered from an Assignment or Quiz page, the form pre-selects that activity automatically via \texttt{cmid}. \par\vspace{4pt}
-\textbf{A2: Submit Without Attachment} \par
-1. At step 3, the student omits optional evidence; the request is saved with \texttt{attachment\_itemid = 0}. \\ \hline
-Exception Flow &
-\textbf{E1: Requested Deadline Not Extended} \par
-1. At step 5, the requested deadline is earlier than or equal to the current deadline (or open date). \par
-2. The system rejects submission and prompts the student to select a later timestamp. \par\vspace{4pt}
-\textbf{E2: Duplicate Pending Request} \par
-1. At step 5, an active \textit{Pending} request already exists for the same student and activity. \par
-2. The system blocks duplicate submission and displays an error message. \\ \hline
-\end{longtable}
-}
-
-{
-\linespread{1.15}\selectfont
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{6pt}
-\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
-\hline
-Use-case ID & UC-STU-11 \\ \hline
-Use-case name & View My Extension Requests \\ \hline
-Author & Dinh Cao Thien Loc \\ \hline
-Description & Allows a student to track all deadline extension requests they submitted in a course, including statuses, granted deadlines, uploaded files, and reviewer feedback. \\ \hline
-Actor & Student \\ \hline
-Trigger & The student opens ``My Extension Requests'' (\texttt{myrequests.php}) from the course action bar or secondary navigation. \\ \hline
-Precondition & The student is authenticated and holds the \texttt{local/deadline\_extension:viewown} capability in the course. \\ \hline
-Postcondition & The student's extension request history for the course is displayed. \\ \hline
-Normal Flow &
-1. The student navigates to ``My Extension Requests''. \par
-2. The system queries \texttt{mdl\_local\_deadline\_extension} filtered by the current user and course. \par
-3. The system renders each request's activity, original/requested/granted deadlines, reason, secure File API download links, status badge, and reviewer note. \\ \hline
-Alternative Flow &
-\textbf{A1: No Requests Submitted Yet} \par
-1. At step 2, no records exist for the student in the course. \par
-2. The system displays an informational notice and a button to submit a new request. \\ \hline
-Exception Flow &
-\textbf{E1: Unauthorized File Access} \par
-1. A user attempts to download another student's attachment URL directly without review permissions. \par
-2. \texttt{local\_deadline\_extension\_pluginfile} denies access and returns HTTP 404/forbidden. \\ \hline
-\end{longtable}
-}
-
-{
-\linespread{1.15}\selectfont
-\renewcommand{\arraystretch}{1.1}
-\setlength{\tabcolsep}{6pt}
-\begin{longtable}{|>{\bfseries\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.75\textwidth}|}
-\hline
-Use-case ID & UC-016 \\ \hline
+Use-case ID & UC-TEA-07 \\ \hline
 Use-case name & Review and Decide Extension Requests \\ \hline
 Author & Dinh Cao Thien Loc \\ \hline
 Description & Allows a course teacher or manager to inspect pending student deadline extension requests, download supporting evidence, and either approve (automatically applying a Moodle user override) or reject each request. \\ \hline
 Actor & Teacher, Moodle Core (Overrides \& Messaging) \\ \hline
 Trigger & The teacher clicks ``Review Extension Requests'' from the course action bar or ``Extension Requests'' in secondary navigation. \\ \hline
+\multicolumn{2}{|l|}{\textbf{Conditions}} \\ \hline
 Precondition &
 1. The user is authenticated with \texttt{local/deadline\_extension:review} capability in the course. \par
 2. At least one extension request exists in the course. \\ \hline

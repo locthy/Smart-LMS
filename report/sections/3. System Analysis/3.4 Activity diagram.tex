@@ -1,30 +1,39 @@
 \section{Activity Diagram}
+This section presents UML activity diagrams illustrating the implemented end-to-end control flows, swimlane responsibilities, decision branches, and exception paths of the four core Smart-LMS workflows: document ingestion, the RAG-based AI learning assistant, the early warning module, and the deadline extension workflow.
 
 \subsection{Document Ingestion and Markdown Conversion}
+Figure~\ref{fig:act-doc-ingestion} models the real ingestion pipeline across three swimlanes: \textit{Moodle Plugin (\texttt{local\_\allowbreak ai\_\allowbreak qa/\allowbreak course\_\allowbreak sync.php})}, \textit{FastAPI AI Service (\texttt{rag\_\allowbreak qa/\allowbreak router.py} \& \texttt{retrieval.py})}, and \textit{Local Store \& Embedding Server}. Starting from visible File, Folder, and Page activities, unsupported extensions are counted as skipped while supported files (\texttt{.pdf}, \texttt{.docx}, \texttt{.txt}, \texttt{.md}) are sent via \texttt{POST /rag/documents} with the \texttt{X-RAG-Key} header and a content-hash \texttt{ext\_key}. Already-indexed files return \textit{unchanged}; new or updated documents are parsed, chunked ($\approx$900 characters, 150 overlap), indexed with accent-stripped TF-IDF, persisted to \texttt{store.json}, and optionally embedded in the background into \texttt{embeddings.npz}. Finally, \texttt{POST /rag/documents/prune} removes stale course documents and returns the sync summary.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth, height=0.70\textheight, keepaspectratio]{images/activity_diagram/act_document_ingestion.png}
-    \caption{Document Ingestion and Markdown Conversion Activity Diagram}
+    \includegraphics[width=0.92\textwidth, height=0.72\textheight, keepaspectratio]{images/activity_diagram/act_document_ingestion.png}
+    \caption{Document Ingestion Activity Diagram}
     \label{fig:act-doc-ingestion}
 \end{figure}
 
 \subsection{AI Learning Assistant (RAG Chatbot)}
+Figure~\ref{fig:act-rag-chatbot} outlines the implemented question-answering workflow across four swimlanes: \textit{Student / Teacher}, \textit{Moodle Chat Drawer (\texttt{drawer.js})}, \textit{Moodle Plugin (\texttt{local\_\allowbreak ai\_\allowbreak qa})}, and \textit{FastAPI AI Service (\texttt{rag\_\allowbreak qa})}. When a user submits a question, \texttt{drawer.js} calls the \texttt{local\_\allowbreak ai\_\allowbreak qa\_\allowbreak ask} web service with the last 6 turns from \texttt{sessionStorage}. The plugin validates \texttt{sesskey}, context, and \texttt{local/ai\_qa:use} (returning an error if denied or unconfigured), resolves allowed \texttt{course\_ids} and role via \texttt{scope.php}, and forwards the request directly to \texttt{POST /rag/query}. The AI Service replies directly to greetings/small talk; otherwise, it performs hybrid search (accent-stripped TF-IDF plus optional cosine similarity $\ge 0.45$) across the allowed courses. If no hits pass, it returns \texttt{NOT\_FOUND} without invoking the LLM; if hits exist, it calls an OpenAI-compatible \texttt{/chat/completions} endpoint with a role-aware prompt—or falls back to extractive mode with citations when the LLM is unavailable or fails. Finally, \texttt{ask.php} filters citation URLs to the same Moodle site and renders clickable citations with a follow-up loop.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth, height=0.72\textheight, keepaspectratio]{images/activity_diagram/act_rag_chatbot.jpg}
+    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/activity_diagram/act_rag_chatbot.png}
     \caption{AI Learning Assistant (RAG Chatbot) Activity Diagram}
     \label{fig:act-rag-chatbot}
 \end{figure}
 
 \subsection{Early Warning Module}
+Figure~\ref{fig:act-early-warning} depicts the periodic risk-evaluation and intervention workflow across four swimlanes: \textit{Moodle Plugin (\texttt{local\_\allowbreak early\_\allowbreak warning})}, \textit{FastAPI AI Service (\texttt{/early-warning})}, \textit{Teacher}, and \textit{Student}. Triggered by the \texttt{evaluate\_\allowbreak course\_\allowbreak risks} scheduled task, the plugin extracts nine weekly expanding-window features into \texttt{mdl\_\allowbreak local\_\allowbreak early\_\allowbreak warning\_\allowbreak snapshots} and calls \texttt{POST /early-warning/predict-batch} directly through \texttt{ai\_client.php}. If no model is loaded, HTTP~503 is returned; otherwise, CatBoost predicts risk probabilities, TreeSHAP computes the top-3 contributing factors, and a risk tier (\textit{safe}, \textit{borderline}, or \textit{at\_risk}) is assigned. The plugin translates those factors into plain-language reasons and draft emails (\texttt{intervention\_\allowbreak advisor.php}) and stores them in \texttt{mdl\_\allowbreak local\_\allowbreak early\_\allowbreak warning\_\allowbreak insights}. When a new or escalated risk triggers notifications, a fork bar launches parallel review: students view personal warnings and suggested actions, while teachers review risk factors and choose either \textit{intervene} or \textit{no action}. Both mutually exclusive teacher branches reconverge at an explicit \textbf{merge diamond} before the synchronization \textbf{join bar}, preventing deadlock.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.85\textwidth, height=0.72\textheight, keepaspectratio]{images/activity_diagram/act_early_warning.png}
+    \includegraphics[width=0.92\textwidth, height=0.72\textheight, keepaspectratio]{images/activity_diagram/act_early_warning.png}
     \caption{Early Warning Module Activity Diagram}
     \label{fig:act-early-warning}
 \end{figure}
 
 \subsection{Deadline Extension Workflow}
+Figure~\ref{fig:act-deadline-extension} captures the end-to-end extension request and approval process across four swimlanes: \textit{Student}, \textit{Moodle Plugin (\texttt{local\_\allowbreak deadline\_\allowbreak extension})}, \textit{Teacher}, and \textit{Moodle Core (Overrides \& Messaging)}. When a student selects an Assignment or Quiz, specifies a new deadline, enters a reason, and optionally attaches PDF/image evidence, the plugin validates enrollment, course module ownership, strict deadline extension, and uniqueness of pending requests (looping back on invalid input). Valid requests are stored as \textit{pending} with files persisted via the File API, triggering \texttt{extension\_\allowbreak requested} notifications to course teachers. After reviewing the reason and evidence in \texttt{manage.php}, a teacher either approves—keeping or adjusting the deadline so Moodle Core updates \texttt{assign\_\allowbreak overrides} or \texttt{quiz\_\allowbreak overrides}, purges caches, and syncs calendar events—or rejects with a note and no override. Finally, an \texttt{extension\_\allowbreak decision} notification informs the student, who can view the updated status and personal deadline.
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.92\textwidth, height=0.72\textheight, keepaspectratio]{images/activity_diagram/act_deadline_extension.png}

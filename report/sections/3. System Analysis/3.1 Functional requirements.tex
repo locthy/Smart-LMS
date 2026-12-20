@@ -31,8 +31,8 @@ FR-USR-05 & The system shall display in-app notifications (e.g., new materials, 
 
 \subsection{Student module}
 \begin{frtable}{Functional requirements: student module}{tab:fr-student}
-FR-STU-01 & The system shall allow students to browse, search, and filter the catalog of available courses and view course details (description, credits, prerequisites, lecturer, schedule). & Inherited & 1 \\ \hline
-FR-STU-02 & The system shall allow students to register for a course section during the registration period, checking prerequisites, credit limits, seat availability, and schedule conflicts. & Inherited & 1 \\ \hline
+FR-STU-01 & The system shall allow students to browse, search, and filter the catalog of available Moodle courses and view course details (description, category, lecturer, start and end dates). & Inherited & 1 \\ \hline
+FR-STU-02 & The system shall allow students to enroll in available Moodle courses using configured enrollment methods (e.g., manual enrollment, cohort sync, or self-enrollment key). Official university credit registration (prerequisite validation, credit limits, and schedule-conflict checking) is outside the project scope (see Section~1.3). & Inherited & 1 \\ \hline
 FR-STU-03 & The system shall allow students to view the list of courses they are enrolled in. & Inherited & 1 \\ \hline
 FR-STU-04 & The system shall allow students to view and download the learning materials of their enrolled courses. & Inherited & 1 \\ \hline
 FR-STU-05 & The system shall allow students to take online quizzes within the configured time window and attempt limit. & Inherited & 1 \\ \hline
@@ -60,7 +60,7 @@ FR-ADM-01 & The system shall allow administrators to create, update, and deactiv
 FR-ADM-02 & The system shall allow administrators to assign and revoke roles (Student, Teacher, Administrator). & Inherited & 1 \\ \hline
 FR-ADM-03 & The system shall allow administrators to create, update, and delete courses. & Inherited & 1 \\ \hline
 FR-ADM-04 & The system shall allow administrators to create classes and sections, assign teachers to them, and assign students to them. & Inherited & 1 \\ \hline
-FR-ADM-05 & The system shall allow administrators to review course registrations and manage class schedules. & Inherited & 1 \\ \hline
+FR-ADM-05 & The system shall allow administrators to manage course enrollments, enrollment methods, and course calendar dates (start/end dates and activity schedules) within Moodle. Official credit-registration review and university timetabling lie outside the project scope (see Section~1.3). & Inherited & 1 \\ \hline
 FR-ADM-06 & The system shall allow administrators to send notifications to selected users, classes, or all users. & Inherited & 1 \\ \hline
 FR-ADM-07 & The system shall allow administrators to manage system configuration, including the settings of the AI features (language model provider, risk thresholds, synchronization schedule). & New & 1 \\ \hline
 FR-ADM-08 & The system shall allow administrators to monitor the AI services, including request counts, latency, error rates, and language model token usage. & New & 2 \\ \hline
@@ -93,12 +93,12 @@ FR-CHAT-09 & The system shall combine semantic (vector) search with keyword (BM2
 \begin{frtable}{Functional requirements: Early Warning Module}{tab:fr-warning}
 FR-RISK-01 & The system shall periodically compute risk indicators for each enrolled student, including days since last access, activity completion rate, recent assessment scores and their trend, submission delays, and number of missing submissions. & New & 1 \\ \hline
 FR-RISK-02 & The system shall flag at-risk students using configurable threshold rules (e.g., no access for more than 7 days, completion rate below 50\%, latest score below 5.0 or missing submission). & New & 1 \\ \hline
-FR-RISK-03 & The system shall predict each student's probability of failing or withdrawing from a course with a machine learning model (gradient boosted trees) trained on historical learning data. & New & 2 \\ \hline
-FR-RISK-04 & The system shall classify each student into a risk level (High, Medium, or Low) based on the computed rules or predicted probability. & New & 1 \\ \hline
+FR-RISK-03 & The system shall predict each student's probability of failing or withdrawing from a course with a machine learning model (gradient boosted trees) trained on historical learning data. & New & 1 \\ \hline
+FR-RISK-04 & The system shall classify each student into a risk level (safe, borderline, at\_risk) based on the computed rules or predicted probability. & New & 1 \\ \hline
 FR-RISK-05 & The system shall explain each warning by listing its main contributing factors in plain language (e.g., ``Inactive for 14 days'', ``Quiz score dropped 25\% below the student's average''), computed with SHAP in Phase 2. & New & 1 \\ \hline
 FR-RISK-06 & The system shall display to teachers a list of at-risk students for each course, which can be sorted and filtered by risk level, together with a detailed view of each student's indicators and risk history. & New & 1 \\ \hline
 FR-RISK-07 & The system shall display to each student only their own warnings, together with suggested actions (e.g., materials to review, assignments to submit). & New & 1 \\ \hline
-FR-RISK-08 & The system shall allow teachers to send a reminder message to an at-risk student, optionally starting from a draft generated by the language model from the warning factors. & New & 2 \\ \hline
+FR-RISK-08 & The system shall allow teachers to send a reminder message to an at-risk student, optionally starting from a draft generated by the language model from the warning factors. & New & 1 \\ \hline
 \end{frtable}
 
 \subsection{Course recommendation}

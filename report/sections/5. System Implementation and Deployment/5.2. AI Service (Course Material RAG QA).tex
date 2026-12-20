@@ -1,6 +1,6 @@
 \section{AI Service: Course Material RAG Q\&A}
 
-The AI learning assistant (Section~3.5.2) is implemented in two parts: the Moodle local plugin \texttt{local\_ai\_qa}, which provides the chat interface and enforces access control, and the \texttt{rag\_qa} module of the Python AI Service, which indexes course materials, retrieves relevant passages, and generates cited answers. This section describes the source code of both parts, the API between them, and the configuration of the retrieval and generation pipeline.
+The AI learning assistant (Section~3.6.2) is implemented in two parts: the Moodle local plugin \texttt{local\_ai\_qa}, which provides the chat interface and enforces access control, and the \texttt{rag\_qa} module of the Python AI Service, which indexes course materials, retrieves relevant passages, and generates cited answers. This section describes the source code of both parts, the API between them, and the configuration of the retrieval and generation pipeline.
 
 \subsection{Source Code Organization}
 The AI Service is a standalone FastAPI application in \texttt{ai\_service/}. It keeps document parsing, search, language model calls, and machine learning inference separate from Moodle's PHP code. Figure~\ref{fig:impl-ai-tree} shows the files related to the assistant.

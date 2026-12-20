@@ -1,48 +1,116 @@
 \section{Database and Class Design}
 
+\subsection{Database Selection: PostgreSQL vs.\ Alternative DBMSs}
+Smart-LMS uses \textbf{PostgreSQL}~\cite{postgresql_docs} as the primary relational database for Moodle~5.2, the \texttt{local\_\allowbreak deadline\_\allowbreak extension} workflow plugin, and the \texttt{local\_\allowbreak early\_\allowbreak warning} analytics plugin. Table~\ref{tab:dbms_comparison} compares PostgreSQL against another widely adopted relational DBMS (\textbf{MySQL / MariaDB}~\cite{mysql_docs}) and a popular document-oriented NoSQL database (\textbf{MongoDB}~\cite{mongodb_docs}) across criteria relevant to an LMS extended with AI features.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of PostgreSQL against MySQL/MariaDB and MongoDB for Smart-LMS}
+\label{tab:dbms_comparison}
+\small
+\renewcommand{\arraystretch}{1.18}
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \toprule
+    Criterion & PostgreSQL (Selected) & MySQL / MariaDB & MongoDB (NoSQL) \\
+    \midrule
+    Data Model \& Joins &
+    Relational; excels at complex multi-table \texttt{JOIN}s, foreign keys, and analytical queries over enrollments, grades, and logs. &
+    Relational; strong for standard OLTP CRUD, though less feature-rich for complex analytical SQL. &
+    Document-oriented (BSON); awkward for deeply normalized LMS entities and multi-entity \texttt{JOIN}s. \\
+    \addlinespace
+
+    ACID \& Schema Safety &
+    Strict ACID compliance including \textbf{transactional DDL} (schema migrations roll back cleanly on failure). &
+    ACID on InnoDB~\cite{mysql_docs}; however, DDL statements cause implicit commits during upgrades. &
+    Supports multi-document ACID transactions~\cite{mongodb_docs} with higher overhead and no enforced relational FKs. \\
+    \addlinespace
+
+    Moodle~5.2 Native Support &
+    First-class official support (minimum PostgreSQL~16) with full compatibility across Moodle APIs. &
+    Officially supported (MySQL~8.4 / MariaDB~10.11+). &
+    \textbf{Not supported} as a primary Moodle database engine. \\
+    \addlinespace
+
+    Semi-Structured Data (JSON) &
+    Binary \texttt{jsonb} with GIN indexing~\cite{postgresql_docs} for SHAP payloads, explanations, and citations. &
+    Native \texttt{JSON} type supported, with fewer indexing operators than \texttt{jsonb}. &
+    Native schema-flexible documents (primary strength). \\
+    \addlinespace
+
+    Vector / AI Roadmap &
+    Direct extension via \textbf{pgvector}~\cite{pgvector_github} to co-locate embeddings with relational metadata in Phase~2. &
+    Limited native vector ecosystem compared to PostgreSQL. &
+    Vector search tied primarily to managed Atlas offerings or separate services. \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\textbf{Why PostgreSQL fits Moodle and Smart-LMS:}
+\begin{itemize}
+    \item \textbf{Highly relational LMS domain:} Moodle stores tightly linked records across users, courses, enrollments, course modules, assignments, quizzes, submissions, attempts, and overrides. Enforcing referential integrity and running analytical aggregations (such as extracting the nine Early Warning features per student per week) maps naturally to SQL rather than document-based NoSQL collections.
+    \item \textbf{Safe upgrades and atomic workflows:} Approving a deadline extension updates \texttt{mdl\_\allowbreak local\_\allowbreak deadline\_\allowbreak extension} together with Moodle's \texttt{assign\_\allowbreak overrides} or \texttt{quiz\_\allowbreak overrides} tables, and plugin installations rely on schema migrations. PostgreSQL's strict ACID guarantees and transactional DDL protect data integrity during concurrent access and plugin upgrades.
+    \item \textbf{Hybrid relational + JSON/vector capability:} Semi-structured fields such as TreeSHAP factor breakdowns (\texttt{shap\_\allowbreak values}, \texttt{top\_\allowbreak explanations}) and chat citations can be stored cleanly in \texttt{jsonb} without introducing a separate NoSQL server. Moreover, \texttt{pgvector}~\cite{pgvector_github} offers a straightforward Phase~2 path to consolidate vector search inside PostgreSQL (whereas the Phase~1 RAG prototype intentionally stores lightweight local indexes in \texttt{store.json} and \texttt{embeddings.npz}).
+    \item \textbf{Zero incompatibility with Moodle Core:} Choosing MongoDB would make Moodle Core unusable without a complete rewrite, contradicting the project's non-invasive architecture; between Moodle's supported relational engines, PostgreSQL offers the strongest combination of SQL rigor, JSON indexing, transactional DDL, and AI/vector extensibility.
+\end{itemize}
+
 \subsection{Entity-Relationship Diagram (ERD)}
-\begin{figure}[H]
+Following the \textbf{Chen notation} introduced in Section~2.2 (rectangles for entities, ovals for attributes, underlined names for primary keys, diamonds for relationships, and \texttt{(d)} for disjoint specialization), the conceptual schema is presented in two landscape diagrams for readability.
+
+Figure~\ref{fig:erd-moodle-core} summarizes the inherited Moodle Core entities: a \texttt{USER} specializes disjointly into \texttt{STUDENT}, \texttt{TEACHER}, and \texttt{ADMIN}, interacting with \texttt{NOTIFICATION} (\texttt{1:N}), \texttt{COURSE} (\texttt{N:M} enrollment for students and \texttt{1:N} teaching assignment for teachers), \texttt{COURSE\_\allowbreak CATEGORY}, \texttt{CALENDAR\_\allowbreak EVENT}, \texttt{SECTION}, \texttt{MATERIAL}, \texttt{ASSIGNMENT} (\texttt{SUBMISSION}), and \texttt{QUIZ} (\texttt{QUIZ\_\allowbreak ATTEMPT}).
+
+Figure~\ref{fig:erd-unified-smartlms} consolidates all Smart-LMS extension entities around three shared Moodle Core references---\texttt{MOODLE\_\allowbreak USER\_\allowbreak REF} (specialized into \texttt{STUDENT\_\allowbreak ACTOR} and \texttt{TEACHER\_\allowbreak ACTOR}), \texttt{MOODLE\_\allowbreak COURSE\_\allowbreak REF}, and \texttt{MOODLE\_\allowbreak FILE\_\allowbreak REF}---using color-coded zones to separate the three extension domains:
+\begin{itemize}
+    \item \textbf{Deadline Extension Module (blue):} Each \texttt{STUDENT\_\allowbreak ACTOR} submits many \texttt{LOCAL\_\allowbreak DEADLINE\_\allowbreak EXTENSION} requests (\texttt{1:N}), optionally reviewed by a \texttt{TEACHER\_\allowbreak ACTOR} (\texttt{0..1:N}), scoped to a course (\texttt{1:N}) with optional evidence files (\texttt{1:N}), targeting either an assignment or a quiz (\texttt{N:0..1}) and creating at most one personal override record (\texttt{1:0..1}).
+    \item \textbf{Early Warning Module (coral):} Teachers configure per-course \texttt{EARLY\_\allowbreak WARNING\_\allowbreak CONFIGS} (\texttt{1:N}); weekly \texttt{STUDENT\_\allowbreak FEATURE\_\allowbreak SNAPSHOTS} aggregate nine activity and assessment indicators per student and course (\texttt{1:N}) and map \texttt{1:1} to \texttt{STUDENT\_\allowbreak RISK\_\allowbreak INSIGHTS} monitored by course teachers (\texttt{1:N}).
+    \item \textbf{AI RAG Q\&A and Vector Store (teal / yellow):} Course files map \texttt{1:1} to \texttt{RAG\_\allowbreak DOCUMENT\_\allowbreak SYNC} records (scoped per course, \texttt{1:N}), which embed into multiple \texttt{QDRANT\_\allowbreak VECTOR\_\allowbreak CHUNKS} (\texttt{1:N}, representing the target persistent vector schema). Users initiate \texttt{CHAT\_\allowbreak SESSIONS} scoped to a course (\texttt{1:N}), logging \texttt{CHAT\_\allowbreak MESSAGES} (\texttt{1:N}) that cite source chunks (\texttt{N:M}).
+\end{itemize}
+
+\begin{landscape}
+\begin{figure}[p]
     \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/erd_moodle_core.png}
+    \includegraphics[width=\linewidth, height=0.80\textheight, keepaspectratio]{images/erd+class_diagram/erd_moodle_core.png}
     \caption{Moodle Core ERD}
     \label{fig:erd-moodle-core}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[p]
     \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/erd_ai_service.png}
-    \caption{AI Service Database ERD}
-    \label{fig:erd-ai-service}
+    \includegraphics[width=\linewidth, height=0.82\textheight, keepaspectratio]{images/erd+class_diagram/erd_unified_smartlms.png}
+    \caption{Unified Smart-LMS Extension ERD (AI Service and Deadline Extension Module)}
+    \label{fig:erd-unified-smartlms}
 \end{figure}
-
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd/erd_deadline_extension.png}
-    \caption{Deadline Extension Module ERD (\texttt{mdl\_local\_deadline\_extension} and Moodle Core Tables)}
-    \label{fig:erd-deadline-extension}
-\end{figure}
+\end{landscape}
 
 \subsection{Relational Mapping}
-\begin{figure}[H]
+The relational mapping is presented in two landscape diagrams matching the two database domains so that every table, column, primary key, and foreign-key link remains legible. Figure~\ref{fig:relational-ai-service} maps the AI Service and Early Warning tables alongside the Moodle Core tables they read (\texttt{mdl\_\allowbreak user}, \texttt{mdl\_\allowbreak course}, \texttt{mdl\_\allowbreak files}, \texttt{mdl\_\allowbreak user\_\allowbreak enrolments}, \texttt{mdl\_\allowbreak logstore\_\allowbreak standard\_\allowbreak log}, \texttt{mdl\_\allowbreak assign}, \texttt{mdl\_\allowbreak quiz}, submissions, and attempts). Figure~\ref{fig:relational-deadline-extension} maps the Deadline Extension workflow table (\texttt{mdl\_\allowbreak local\_\allowbreak deadline\_\allowbreak extension}) and its relationships to Moodle Core tables (\texttt{mdl\_\allowbreak course\_\allowbreak modules}, \texttt{mdl\_\allowbreak files}, \texttt{mdl\_\allowbreak assign}, \texttt{mdl\_\allowbreak quiz}, \texttt{mdl\_\allowbreak assign\_\allowbreak overrides}, and \texttt{mdl\_\allowbreak quiz\_\allowbreak overrides}).
+
+\noindent\textit{Note:} The Early Warning Module tables use the prefix \texttt{mdl\_local\_\allowbreak early\_\allowbreak warning\_} inside the Moodle PostgreSQL database. For the AI Learning Assistant, the \texttt{ai\_*} and \texttt{qdrant\_\allowbreak vector\_\allowbreak chunks} tables represent the target persistent schema; the Phase~1 implementation stores course material indexes locally (\texttt{store.json} and \texttt{embeddings.npz}).
+
+\begin{landscape}
+\begin{figure}[p]
     \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/erd_relational_schema.png}
-    \caption{Smart LMS Relational Schema (focus on AI Service)}
-    \label{fig:erd-relational-schema}
+    \includegraphics[width=\linewidth, height=0.82\textheight, keepaspectratio]{images/erd+class_diagram/relational_ai_service.png}
+    \caption{Smart-LMS AI Service and Early Warning Relational Schema}
+    \label{fig:relational-ai-service}
 \end{figure}
 
-\noindent\textit{Note:} The Early Warning Module tables use the prefix \texttt{mdl\_local\_\allowbreak early\_\allowbreak warning\_} inside the Moodle PostgreSQL database. For the AI Learning Assistant, the PostgreSQL and Qdrant tables show the target persistent schema; the current version stores course material indexes locally (\texttt{store.json} and \texttt{embeddings.npz}).
-
-\begin{figure}[H]
+\begin{figure}[p]
     \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd/relational_deadline_extension.png}
+    \includegraphics[width=\linewidth, height=0.82\textheight, keepaspectratio]{images/erd+class_diagram/relational_deadline_extension.png}
     \caption{Deadline Extension Module Relational Schema}
     \label{fig:relational-deadline-extension}
 \end{figure}
+\end{landscape}
 
 \subsection{Class Diagram}
-\begin{figure}[H]
+Figure~\ref{fig:class-diagram} presents the system-wide UML class diagram across two packages: the \textit{Moodle Core Domain (LMS Backend)} and the \textit{Smart AI \& Analytics Microservice}. Within the Moodle package, core entities (\texttt{User}, \texttt{Student}, \texttt{Teacher}, \texttt{Admin}, \texttt{Course}, \texttt{Section}, \texttt{Material}, \texttt{Assignment}, \texttt{Quiz}, \texttt{Submission}, \texttt{Quiz\allowbreak Attempt}, \texttt{Calendar\allowbreak Event}, and \texttt{Notification}) are extended without modifying Moodle Core by the Early Warning classes (\texttt{Early\allowbreak Warning\allowbreak Config}, \texttt{Student\allowbreak Feature\allowbreak Snapshot}, and \texttt{Student\allowbreak Risk\allowbreak Insight}) and the Deadline Extension plugin classes (\texttt{Deadline\allowbreak Extension\allowbreak Request}, \texttt{Extension\allowbreak Manager}, \texttt{Activity\allowbreak Override}, \texttt{Extension\allowbreak Hook\allowbreak Callbacks}, and \texttt{Extension\allowbreak Observer}). The microservice package encapsulates conversational RAG classes (\texttt{Chat\allowbreak Session}, \texttt{Chat\allowbreak Message}, \texttt{Rag\allowbreak Document\allowbreak Sync}, and \texttt{Qdrant\allowbreak Vector\allowbreak Chunk}), interacting with Moodle entities via course context, material synchronization, and user chat associations.
+
+\begin{landscape}
+\begin{figure}[p]
     \centering
-    \includegraphics[width=0.95\textwidth, height=0.72\textheight, keepaspectratio]{images/erd+class_diagram/class_deadline_extension.png}
-    \caption{Smart LMS Class Diagram}
+    \includegraphics[width=\linewidth, height=0.82\textheight, keepaspectratio]{images/erd+class_diagram/class_system_smartlms.png}
+    \caption{Smart-LMS System Class Diagram}
     \label{fig:class-diagram}
 \end{figure}
+\end{landscape}

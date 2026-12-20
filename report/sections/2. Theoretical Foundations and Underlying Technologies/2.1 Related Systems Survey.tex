@@ -1,168 +1,170 @@
 \section{Related Systems Survey}
-\subsection{Canvas LMS}
-\setcounter{table}{0}
-\renewcommand{\thetable}{2.1.\arabic{table}}
-\begin{xltabular}{\textwidth}{>{\bfseries}p{2.8cm} X X}
-    % 1. Header for the first page
-    \caption{Comparative Analysis of Academic LMS Platforms} \label{tab:lms_comparison} \\
-    \toprule
-    Feature / Criterion & Moodle & Canvas LMS \\
-    \midrule
-    \endfirsthead
 
-    % 2. Repeating header for all subsequent pages
-    \multicolumn{3}{l}{\textit{\small Table \thetable\ (continued)}} \\
-    \toprule
-    Feature / Criterion & Moodle & Canvas LMS \\
-    \midrule
-    \endhead
+To position the proposed \textbf{Smart-LMS} system accurately, this section surveys four widely adopted learning management platforms: \textbf{Moodle}, \textbf{Canvas LMS}, \textbf{D2L Brightspace}, and \textbf{Google Classroom}. Rather than comparing platforms in isolated pairwise tables, this survey presents a compact portrait capability matrix, summarizes architectural trade-offs, separates the concrete limitations of each solution, and maps each identified gap directly to the modules implemented in Smart-LMS.
 
-    % 3. Footer on all pages except the last
-    \midrule
-    \multicolumn{3}{r}{\textit{\small (Continued on next page)}} \\
-    \endfoot
-
-    % 4. Footer for the final page
-    \bottomrule
-    \endlastfoot
-
-    % ----------------- TABLE CONTENT -----------------
-    Target Environment & Higher education, K-12, and enterprise training. & Primarily higher education and K-12. \\
-    \addlinespace
-    System Architecture & Open-source. Highly modular, allowing deep database access and custom plugin development. & Proprietary (SaaS). Cloud-hosted with strict core codebase protection, relying on external LTI integrations. \\
-    \addlinespace
-    Course Registration & Managed via standard enrollment plugins or manual cohort syncs. Lacks native AI-driven prerequisite validation and advisement. & Integrates with university Student Information Systems (SIS). Does not feature an intelligent AI advisor for course selection. \\
-    \addlinespace
-    Course \& Document Management & Extensive file support. Instructors can upload syllabi and materials. & Excellent module-based organization and drag-and-drop file management. \\
-    \addlinespace
-    Assessment \& Grading & Comprehensive quizzing engine with rubrics and automated grading. & Highly intuitive ``SpeedGrader'' interface with built-in rubrics and annotation tools. \\
-    \addlinespace
-    Early Warning \& Analytics & Rule-based activity completion tracking and standard analytics models to flag inactive students. & Strong native learning analytics displaying student engagement, grade distribution, and interaction metrics. \\
-    \addlinespace
-    AI Integration & No native AI out-of-the-box. However, its open architecture makes it the perfect foundation for building custom modules (like your document-grounded Q\&A or risk-detection engines). & Relies on third-party integrations (e.g., external AI tutors via LTI). Cannot easily modify the core system to embed a native AI registration advisor. \\
-    \addlinespace
-    Role \& User Management & Extremely granular Role-Based Access Control (RBAC). Admins can define custom permissions down to specific activity levels. & Standardized roles (Admin, Teacher, TA, Student) with solid, but less granular, permission customization. \\
-\end{xltabular}
-
-\noindent Traditional LMS platforms like Moodle and Canvas function primarily as passive content repositories. The proposed system transitions into an active, AI-driven educational environment by natively embedding intelligence into university workflows. It surpasses standard systems through two core capabilities:
-
+\subsection{Surveyed Platforms}
 \begin{itemize}
-    \item \textbf{Contextual AI Assistant (RAG):} Embeds a Q\&A chatbot directly grounded in uploaded course materials, eliminating reliance on fragmented third-party plugins.
-    \item \textbf{Diagnostic Risk Detection:} Proactively identifies at-risk students and provides explicit causal explanations (e.g., consecutive scoring downtrends) rather than just displaying raw statistical charts.
+    \item \textbf{Moodle (Standard Core):} A widely adopted open-source, modular LMS used across higher education, K--12, and organizational training. Its extensible PHP plugin architecture~\cite{moodle_local}, PSR-14 Hook API~\cite{moodle_hooks}, granular Role-Based Access Control (RBAC), and direct database/API access make it a strong foundation for institutional customization.
+    \item \textbf{Canvas LMS:} A commercial, cloud-hosted SaaS LMS popular in higher education and K--12~\cite{canvas_docs}. It offers a polished module-based interface, strong grading workflows (e.g., \textit{SpeedGrader}), and descriptive learning analytics, while keeping its core codebase closed behind Learning Tools Interoperability (LTI) and REST APIs.
+    \item \textbf{D2L Brightspace:} A commercial LMS targeting higher education, K--12, and enterprise learning~\cite{d2l_community}. Beyond standard course delivery and assessment tools, it differentiates itself through its proprietary \textit{Student Success System}, which uses predictive analytics and machine learning to estimate learner success from historical course data.
+    \item \textbf{Google Classroom:} A lightweight, cloud-based LMS integrated with Google Workspace for Education (Drive, Docs, Meet, and Calendar)~\cite{google_classroom}. It prioritizes simplicity, zero setup overhead, and seamless document collaboration, particularly for K--12 schools and small-to-medium courses.
 \end{itemize}
 
+\subsection{Unified Feature Comparison}
+Table~\ref{tab:lms_comparison} provides an at-a-glance, portrait-format comparison of supported capabilities across the four surveyed platforms and the proposed \textbf{Smart-LMS} system. Table~\ref{tab:lms_architecture} complements the matrix by comparing non-binary architectural aspects (target environment, licensing, extensibility, and data ownership).
 
-\subsection{D2L Brightspace}
-
-\begin{xltabular}{\textwidth}{>{\bfseries}p{2.8cm} X X}
-
-    % 1. Header for the first page
-    \caption{Comparative Analysis of D2L Brightspace}
-    \label{tab:brightspace_comparison} \\
-
+\begin{table}[H]
+\centering
+\caption{Feature Capability Matrix of Surveyed LMS Platforms and Smart-LMS}
+\label{tab:lms_comparison}
+\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\centering\arraybackslash}p{1.45cm} >{\centering\arraybackslash}p{1.45cm} >{\centering\arraybackslash}p{2.15cm} >{\centering\arraybackslash}p{1.85cm} >{\centering\arraybackslash}p{1.95cm}}
     \toprule
-    Feature / Criterion & Moodle & D2L Brightspace \\
+    \textbf{Feature / Capability} & \textbf{Moodle} & \textbf{Canvas} & \textbf{Brightspace} & \textbf{Google Classroom} & \textbf{Smart-LMS (Proposed)} \\
+    \midrule
+    Course \& document management & Full & Full & Full & Full & Full \\
+    Quizzes, assignments \& grading & Full & Full & Full & Partial & Full \\
+    Granular RBAC (activity-level) & Full & Partial & Partial & Partial & Full \\
+    Open plugin / source extensibility & Full & No & No & No & Full \\
+    Course-scoped RAG Q\&A & Add-on & Add-on & Add-on & Add-on & \textbf{Full} \\
+    Vietnamese doc Q\&A pipeline & No & Add-on & No & No & \textbf{Full} \\
+    Verifiable source citations & No & Add-on & No & No & \textbf{Full} \\
+    ML-based early warning & Partial & Partial & Add-on & No & \textbf{Full} \\
+    Per-student risk explanations & No & No & Partial & No & \textbf{Full} \\
+    In-course deadline extension queue & Manual & No & No & Manual & \textbf{Full} \\
+    Auto user override \& calendar sync & No & No & No & No & \textbf{Full} \\
+    No-core-edit AI integration & Partial & No & No & No & \textbf{Full} \\
+    \bottomrule
+\end{tabularx}
+\vspace{4pt}
+
+\raggedright\footnotesize
+\textbf{Legend:} \textbf{Full} = built into the platform (or implemented natively in Smart-LMS Phase~1); \textbf{Partial} = basic or limited built-in support (e.g., rule-based tracking, simplified roles, or high-level scores without causal breakdown); \textbf{Add-on} = requires third-party plugins, external LTI tools, or paid commercial modules; \textbf{Manual} = handled ad-hoc outside an integrated request--approval workflow; \textbf{No} = not supported natively.
+\end{table}
+
+\begin{xltabular}{\textwidth}{>{\raggedright\bfseries\arraybackslash}p{2.7cm} >{\raggedright\arraybackslash}p{4.3cm} X}
+    \caption{Architectural and Operational Comparison of Surveyed LMS Platforms}
+    \label{tab:lms_architecture} \\
+    \toprule
+    Platform & Licensing \& Environment & Architecture, Control \& Upgradeability \\
     \midrule
     \endfirsthead
 
-    % 2. Repeating header for all subsequent pages
     \multicolumn{3}{l}{\textit{\small Table \thetable\ (continued)}} \\
     \toprule
-    Feature / Criterion & Moodle & D2L Brightspace \\
+    Platform & Licensing \& Environment & Architecture, Control \& Upgradeability \\
     \midrule
     \endhead
 
-    % 3. Footer on all pages except the last
     \midrule
     \multicolumn{3}{r}{\textit{\small (Continued on next page)}} \\
     \endfoot
 
-    % 4. Footer for the final page
     \bottomrule
     \endlastfoot
 
-    % ----------------- TABLE CONTENT -----------------
-
-    Target Environment &
-    Supports higher education, K--12 education, and organizational
-    training through a flexible learning management platform. &
-    Supports higher education, K--12 education, and organizational
-    learning through an integrated learning management platform. \\
-
+    Moodle (Core) &
+    Open-source (self-hosted). Higher ed, K--12, enterprise. &
+    Modular PHP plugin system with full database and API access; full data ownership and clean upgrades if core files stay untouched. \\
     \addlinespace
 
-    System Architecture &
-    Open-source and modular, allowing institutions to customize the
-    platform and develop or install plugins. &
-    Commercial LMS platform with integrated learning tools and
-    additional analytics capabilities available through its product
-    offerings. \\
-
+    Canvas LMS &
+    Proprietary SaaS (subscription). Higher ed, K--12. &
+    Closed cloud core; extensions restricted to LTI and external APIs. Vendor-managed upgrades, but limited deep customization. \\
     \addlinespace
 
-    Course Registration &
-    Supports course enrollment through configurable enrollment methods,
-    plugins, and administrative settings. &
-    Supports course management and enrollment workflows. Its Student
-    Success System focuses on predicting learner success rather than
-    providing AI-based course recommendations. \\
-
+    D2L Brightspace &
+    Commercial platform (paid add-ons). Higher ed, K--12, enterprise. &
+    Closed commercial core with integrated analytics offerings (\textit{Student Success System}). Upgrades and features depend on licensing tier. \\
     \addlinespace
 
-    Course \& Document Management &
-    Supports course creation, learning resources, activities, and
-    file uploads through its course management features. &
-    Supports course content organization, learning activities, and
-    resources within the Brightspace learning environment. \\
-
+    Google Classroom &
+    Free / Workspace for Education. K--12 \& small classes. &
+    Closed SaaS tightly coupled to Google Workspace add-ons. Minimal setup, but managed externally with limited institutional control. \\
     \addlinespace
 
-    Assessment \& Grading &
-    Provides quizzes, assignments, grading workflows, and configurable
-    assessment activities. &
-    Provides assessment and grading functions integrated with the
-    learning environment. Its Student Success System also uses
-    assessment-related indicators for predictive analysis. \\
-
-    \addlinespace
-
-    Early Warning \& Analytics &
-    Provides activity completion tracking, reports, and learning
-    analytics capabilities. Additional functionality can depend on
-    installed plugins and institutional configuration. &
-    The Student Success System uses predictive analytics and machine
-    learning techniques to estimate learner success and predicted
-    grades, helping instructors identify students who may need support. \\
-
-    \addlinespace
-
-    AI Integration & 
-    Moodle's extensible architecture supports integration and
-    customization through plugins and external services. Available
-    AI capabilities depend on the implementation and installed tools. &
-    The Student Success System integrates predictive analytics and
-    machine learning into learner success monitoring, using historical
-    course data to generate predictions and support early intervention. \\
-
-
-    \addlinespace
-
-    Role \& User Management &
-    Supports role-based permissions for administrators, teachers, and
-    students. Institutions can customize access and extend functionality
-    through plugins and configuration. &
-    Provides role-based access for administrators, instructors, and
-    learners, with permissions managed through the Brightspace
-    administrative environment. \\
-
-
-
+    Smart-LMS (Proposed) &
+    Open-source foundation (Moodle~5.2) + self-hosted AI service. University. &
+    Local Moodle plugins (Hook API, observers) + decoupled FastAPI AI service. \textbf{Zero core edits}, full data ownership, clean Moodle upgrades. \\
 \end{xltabular}
 
-\noindent Moodle and D2L Brightspace both provide core learning management capabilities, including course management, learning resources, and assessment support. Their approaches to customization and learning analytics differ. Moodle's open-source and modular architecture allows institutions to adapt the platform through plugins and integrations, while D2L Brightspace's Student Success System provides predictive analytics and machine learning capabilities to estimate learner success using historical course data. 
+\subsection{Limitations of Existing Solutions}
+Although each surveyed platform handles standard course delivery effectively, each exhibits concrete limitations with respect to intelligent learner support, interpretable analytics, workflow automation, and institutional adaptability:
 
-\noindent This comparison highlights two relevant considerations for the project: the flexibility to integrate and customize LMS functionality, as demonstrated by Moodle, and the use of predictive analytics to support student monitoring, as demonstrated by D2L Brightspace. These considerations can inform the selection of the system architecture and the integration of AI capabilities according to the project's requirements.
+\begin{itemize}
+    \item \textbf{Moodle (Standard Core):}
+    \begin{itemize}
+        \item \textit{No native AI Q\&A:} Course materials remain passive repositories; answering student questions grounded in specific syllabi or slides requires third-party plugins that are often fragmented or depend on external cloud APIs.
+        \item \textit{Rule-bound analytics:} Built-in analytics mainly track completion and basic inactivity thresholds rather than providing calibrated machine learning risk predictions with per-student causal explanations.
+        \item \textit{Manual administrative workflows:} Deadline extensions rely on ad-hoc emails outside the platform, after which lecturers must manually open each assignment or quiz to create a \textit{User Override}, leaving no centralized audit trail linking justifications, evidence, and decisions.
+    \end{itemize}
 
+    \item \textbf{Canvas LMS:}
+    \begin{itemize}
+        \item \textit{Closed architecture and vendor lock-in:} Because the core is proprietary SaaS, institutions cannot deeply embed custom AI pipelines, Vietnamese-focused retrieval models, or university-specific approval workflows; extensions are constrained to external LTI integrations.
+        \item \textit{Descriptive rather than diagnostic analytics:} While dashboards visualize engagement and grade distributions well, they do not natively explain \textit{why} an individual student is trending toward failure using interpretable ML attributions.
+        \item \textit{Externalized costs and privacy trade-offs:} Adding AI tutoring or advanced workflows requires separate third-party subscriptions, fragmenting data across multiple vendors.
+    \end{itemize}
 
+    \item \textbf{D2L Brightspace:}
+    \begin{itemize}
+        \item \textit{Commercial barrier and opacity:} Its \textit{Student Success System} demonstrates the value of ML-based early warning, but it is a proprietary add-on with licensing costs and limited institutional control over features, retraining, or explanation transparency.
+        \item \textit{Missing localized RAG assistance:} It lacks a customizable, self-hosted Q\&A assistant tailored to Vietnamese academic documents with verifiable page-level citations and strict course-level access control.
+        \item \textit{No integrated extension-approval plugin:} It does not provide a lightweight in-course request queue with supporting document attachments and automated activity deadline overrides.
+    \end{itemize}
 
+    \item \textbf{Google Classroom:}
+    \begin{itemize}
+        \item \textit{Limited academic rigor and analytics:} Designed for simplicity rather than complex university administration, it lacks an advanced quiz engine, granular activity-level RBAC, and any predictive early warning or risk-explanation capability.
+        \item \textit{Absence of course-grounded RAG and structured workflows:} It does not natively index uploaded course files into a controlled, citation-backed Q\&A knowledge base, nor does it offer a structured deadline-extension approval queue with evidence management and automated override auditing.
+        \item \textit{Ecosystem lock-in:} Functionality depends heavily on Google Workspace services and paid tier add-ons, offering minimal flexibility for self-hosting or custom AI/ML integration.
+    \end{itemize}
+\end{itemize}
 
+\subsection{How Smart-LMS Addresses These Limitations}
+Instead of rebuilding a learning management system from scratch, \textbf{Smart-LMS} adopts Moodle~5.2 as its core foundation and directly targets each identified gap through three implemented Phase~1 modules—without modifying any Moodle Core files. Table~\ref{tab:gap_to_solution} summarizes the mapping from existing limitations to the proposed solutions.
+
+\begin{xltabular}{\textwidth}{>{\raggedright\bfseries\arraybackslash}p{2.9cm} X X}
+    \caption{Mapping of Existing LMS Limitations to Smart-LMS Solutions (Phase 1)}
+    \label{tab:gap_to_solution} \\
+    \toprule
+    Identified Gap & Limitation in Surveyed Platforms & Smart-LMS Solution / Innovation \\
+    \midrule
+    \endfirsthead
+
+    \multicolumn{3}{l}{\textit{\small Table \thetable\ (continued)}} \\
+    \toprule
+    Identified Gap & Limitation in Surveyed Platforms & Smart-LMS Solution / Innovation \\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{3}{r}{\textit{\small (Continued on next page)}} \\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    Passive Content \& Fragmented AI Q\&A &
+    Moodle, Canvas, Brightspace, and Google Classroom lack a native, self-hosted RAG assistant with strict course-level access control and Vietnamese document handling. &
+    \textbf{Course-Material RAG Q\&A (\texttt{local\_\allowbreak ai\_\allowbreak qa} + \texttt{rag\_\allowbreak qa}):} Indexes PDF, DOCX, TXT, and Markdown course files in a decoupled FastAPI service; combines accent-stripped TF-IDF (word/char n-grams) with Vietnamese sub-chunk embeddings (\texttt{text-\allowbreak embedding-\allowbreak vietnamese\_\allowbreak embedding\_\allowbreak v2}); enforces enrollment scoping (\texttt{scope.php}); attaches verifiable same-site citations; supports role-aware prompts (student vs.\ teacher); and falls back to extractive answers when the LLM (default local \texttt{google/gemma-4-e4b}) is unavailable. \\
+    \addlinespace
+
+    Rule-Only, Commercial, or Opaque Analytics &
+    Moodle relies on basic rules; Canvas offers descriptive charts; Google Classroom has minimal reporting; Brightspace ML is commercial and opaque. &
+    \textbf{Interpretable Early Warning (\texttt{early\_\allowbreak warning}):} Uses CatBoost trained across 9 course-agnostic, Moodle-compatible features (achieving ROC-AUC 0.8952 and PR-AUC 0.9212 on 130,372 OULAD snapshots) paired with \textbf{TreeSHAP} explanations that rank each student's top risk factors into three actionable tiers (\textit{safe}, \textit{borderline}, \textit{at\_risk}). \\
+    \addlinespace
+
+    Manual Deadline Extensions \& No Audit Trail &
+    All four platforms lack a unified in-course extension request queue that pairs student evidence with automated activity deadline overrides. &
+    \textbf{Deadline Extension Workflow (\texttt{local\_\allowbreak deadline\_\allowbreak extension}):} Provides an in-course request form supporting PDF/image evidence via the Moodle File API, Dashboard pending-count badges, a filterable lecturer approval queue, Messaging API notifications (popup/email), automated \texttt{mod\_\allowbreak assign} and \texttt{mod\_\allowbreak quiz} user-override updates with calendar synchronization, and lifecycle cleanup observers. \\
+    \addlinespace
+
+    Vendor Lock-In vs.\ Upgrade Breakage &
+    Closed SaaS platforms restrict deep customization and data ownership, while modifying open-source LMS cores complicates upgrades. &
+    \textbf{Non-Invasive Extension Architecture:} Implements all plugins strictly via Moodle~5.2 Hook API, Event Observers, File/Messaging APIs, and Privacy API, while isolating AI/ML workloads inside an independent OpenAI-compatible Python FastAPI~\cite{fastapi_docs} service—preserving full data ownership and clean core upgrades. \\
+\end{xltabular}
+
+\noindent \textit{Scope alignment:} Capabilities such as optical character recognition (OCR) for scanned documents, BM25 re-ranking, LLM-drafted intervention messages, and personalized course recommendation (\texttt{FR-REC-01}) are outside the implemented Phase~1 baseline and are planned for Phase~2 (as defined in Section~1.3 and Section~3.2).

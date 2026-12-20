@@ -1,0 +1,53 @@
+\section{Stakeholders and System Actors}
+
+Before eliciting functional and non-functional requirements, this section identifies the primary stakeholders and system actors interacting with Smart-LMS, summarizing each actor's responsibilities, core needs, and permission boundaries. All concrete human roles inherit the shared authentication and profile capabilities of the abstract \textit{User} actor while operating strictly within Moodle's Role-Based Access Control (RBAC) model.
+
+{
+\small
+\linespread{1.15}\selectfont
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4.5pt}
+\begin{xltabular}{\textwidth}{>{\bfseries\raggedright\arraybackslash}p{0.14\textwidth} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}X}
+\caption{Stakeholders and system actors: descriptions, needs, and permissions}\label{tab:system-actors}\\
+\toprule
+Actor & Description & Key Needs \& Goals & Permissions \& Access Scope \\
+\midrule
+\endfirsthead
+\multicolumn{4}{l}{\textit{\small Table \thetable\ (continued)}} \\
+\toprule
+Actor & Description & Key Needs \& Goals & Permissions \& Access Scope \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+
+User \textit{(abstract)} &
+Generalization of any authenticated person interacting with Smart-LMS (\textit{Student}, \textit{Teacher}, or \textit{Administrator}). &
+Secure sign-in/sign-out, session protection, and ability to maintain personal contact details. &
+Authenticated session only; allowed to log in, log out, view profile, and edit non-identity fields (e.g., phone, avatar, personal email). \\
+\addlinespace
+
+Student &
+Learner enrolled in one or more university courses on Moodle. &
+Fast access to course materials, assignments, and quizzes; quick answers grounded in course slides with citations; visibility into personal risk warnings; transparent deadline-extension submission and tracking. &
+Read/participate strictly within enrolled courses; submit assignments/quizzes; ask AI assistant scoped to enrolled courses ({\footnotesize\texttt{local/\allowbreak ai\_\allowbreak qa:\allowbreak use}}); view only \textit{own} risk warnings and extension requests ({\footnotesize\texttt{local/\allowbreak deadline\_\allowbreak extension:\allowbreak request}}, {\footnotesize\texttt{viewown}}); cannot access other students' records, evidence files, or instructor views. \\
+\addlinespace
+
+Teacher &
+Lecturer or teaching assistant assigned to deliver and manage specific courses. &
+Efficient content, quiz, and assignment management; early identification of at-risk students with interpretable reasons (TreeSHAP) instead of raw charts; centralized approval queue for deadline extensions with automated overrides and audit trail. &
+Full course management within assigned courses; upload/sync materials to the RAG index ({\footnotesize\texttt{local/\allowbreak ai\_\allowbreak qa:\allowbreak manage}}); inspect course risk rosters, explanations, and draft outreach reminders; review, approve, or reject course extension requests and download evidence ({\footnotesize\texttt{local/\allowbreak deadline\_\allowbreak extension:\allowbreak review}}); cannot alter site-wide configuration or unassigned courses. \\
+\addlinespace
+
+Administrator &
+Technical or academic staff responsible for operating and governing the Smart-LMS platform. &
+Reliable user, role, course, and enrollment provisioning; centralized configuration of AI service endpoints, API keys, and risk thresholds; secure, upgrade-safe operation without modifying Moodle Core. &
+Site-wide permissions to create/update/deactivate accounts, assign roles, manage courses/enrollments, broadcast notifications, configure plugins and cron tasks, and manage environment-level AI settings; no alteration of student grades unless explicitly delegated. \\
+\addlinespace
+
+AI Service \textit{(secondary system)} &
+Decoupled Python FastAPI microservice providing RAG question answering ({\footnotesize\texttt{rag\_\allowbreak qa}}) and risk prediction with TreeSHAP explanations ({\footnotesize\texttt{early\_\allowbreak warning}}). &
+Receive validated, scoped requests and return grounded citations or calibrated risk scores reliably, falling back gracefully when an LLM is unavailable. &
+Invoked strictly server-to-server by Moodle plugins with a valid API key ({\footnotesize\texttt{X-RAG-Key}} / {\footnotesize\texttt{X-API-Key}}); never directly accessible by end-user browsers and performs no writes to Moodle Core tables or autonomous academic decisions. \\
+\end{xltabular}
+}
