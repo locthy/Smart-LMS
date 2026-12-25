@@ -7,6 +7,7 @@ only searches the ``course_ids`` Moodle sends (FR-CHAT-02, FR-INT-02).
 """
 from __future__ import annotations
 
+import logging
 import os
 import secrets
 from functools import lru_cache
@@ -18,7 +19,9 @@ from pydantic import BaseModel, Field
 from .generation import generate_answer, is_smalltalk, llm_mode
 from .retrieval import SUPPORTED_EXT, KnowledgeBase
 
+logger = logging.getLogger(__name__)
 DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "vector_store" / "rag_qa"
+MAX_UPLOAD_BYTES = int(os.getenv("RAG_MAX_UPLOAD_MB", "50")) * 1024 * 1024
 
 
 @lru_cache(maxsize=1)
@@ -73,12 +76,28 @@ async def add_document(file: UploadFile = File(...), course_id: str = Form(...),
     if ext not in SUPPORTED_EXT:
         return {"status": "skipped", "reason": f"unsupported type {ext}"}
     tmp = kb.files_dir / f"_upload_{secrets.token_hex(4)}{ext}"
-    tmp.write_bytes(await file.read())
+    total_bytes = 0
     try:
+        with tmp.open("wb") as out:
+            while chunk := await file.read(1024 * 1024):
+                total_bytes += len(chunk)
+                if total_bytes > MAX_UPLOAD_BYTES:
+                    raise HTTPException(
+                        status_code=413,
+                        detail=f"File exceeds maximum allowed size of {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.",
+                    )
+                out.write(chunk)
         doc = kb.add_document(tmp, name, course_id, "moodle", url=url, ext_key=ext_key, course_name=course_name)
-    except Exception as e:
+    except HTTPException:
+        tmp.unlink(missing_ok=True)
+        raise
+    except ValueError as e:
         tmp.unlink(missing_ok=True)
         return {"status": "error", "reason": str(e)}
+    except Exception:
+        logger.exception("Failed to index uploaded document %s for course %s", name, course_id)
+        tmp.unlink(missing_ok=True)
+        return {"status": "error", "reason": "Failed to index document."}
     tmp.replace(kb.files_dir / f"{doc.id}_{name}")
     return {"status": "added", "doc": doc.__dict__}
 

@@ -34,10 +34,8 @@ def require_api_key(
         or os.getenv("RAG_API_KEY")
         or ""
     )
-    if not expected:
-        return
     provided = x_api_key or x_rag_key
-    if not provided or not secrets.compare_digest(provided, expected):
+    if not expected or not provided or not secrets.compare_digest(provided, expected):
         raise HTTPException(status_code=401, detail="Missing or invalid X-API-Key header.")
 
 
