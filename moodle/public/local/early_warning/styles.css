@@ -1,0 +1,875 @@
+/*
+ * Smart-LMS Early Warning Lecturer Dashboard styles.
+ * Tokens match report/images/User_interface/Design_System.png and early_warning_lecture.png.
+ * All dashboard rules are strictly scoped under .local-ew-page; navigation star rule targets
+ * only the local_early_warning_dashboard secondary navigation node.
+ */
+
+/* Local bundled Inter v18 webfonts (supports Latin + Vietnamese; zero external CDN). */
+@font-face {
+    font-family: "EarlyWarningInter";
+    src: url("/h5p/h5plib/v128/joubel/core/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-regular.woff2") format("woff2");
+    font-weight: 400 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "EarlyWarningInter";
+    src: url("/h5p/h5plib/v128/joubel/core/fonts/inter/inter-v18-cyrillic_cyrillic-ext_greek_greek-ext_latin_latin-ext_vietnamese-600.woff2") format("woff2");
+    font-weight: 600 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "EarlyWarningInter";
+    src: url("/h5p/h5plib/v128/joubel/core/fonts/inter/Inter-ExtraBold.woff2") format("woff2");
+    font-weight: 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Amber star indicator on the Early Warning secondary navigation tab (desktop + More dropdown). */
+.secondary-navigation li[data-key="local_early_warning_dashboard"] > .nav-link::before,
+.secondary-navigation li[data-key="local_early_warning_dashboard"] > .dropdown-item::before {
+    content: "\2605";
+    color: #eab308;
+    margin-right: 0.375rem;
+    font-size: 0.9em;
+    line-height: 1;
+    display: inline-block;
+}
+
+.secondary-navigation li[data-key="local_early_warning_dashboard"] > .nav-link.active {
+    color: #0f6cbf;
+    border-bottom-color: #0f6cbf;
+}
+
+/*
+ * Edge-to-edge layout alignment strictly scoped to body.local-ew-page-body:
+ * - White top band for course header + secondary nav tabs down to a crisp 1px #dee2e6 divider.
+ * - Continuous #f8fafc canvas below the tab line from drawer edge to right edge and bottom.
+ * - Flush left edge (4.25rem) keeps all content clear of local_ai_qa's floating Assistant tab.
+ * - Full width retained (no max-width clamp on desktop).
+ */
+body.local-ew-page-body {
+    background-color: #f8fafc;
+}
+
+body.local-ew-page-body .drawer-left {
+    background-color: #ffffff;
+    border-right: 1px solid #dee2e6;
+}
+
+body.local-ew-page-body #page.drawers {
+    background-color: #f8fafc;
+    min-height: calc(100vh - 60px);
+    padding-left: 0;
+    padding-right: 0;
+    font-family: "EarlyWarningInter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body.local-ew-page-body #page.drawers .main-inner {
+    padding: 0;
+    background-color: transparent;
+}
+
+body.local-ew-page-body #page-header {
+    background-color: transparent;
+    padding: 1.5rem 1rem 0.5rem;
+}
+
+body.local-ew-page-body #page-header .page-header-headings h1 {
+    font-size: 1.875rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #1e293b;
+    margin-bottom: 0;
+}
+
+body.local-ew-page-body .header-maxwidth {
+    max-width: 100%;
+    padding-left: 0;
+    padding-right: 0;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+body.local-ew-page-body .secondary-navigation {
+    background-color: transparent;
+    padding: 0 1rem;
+    border-bottom: none;
+}
+
+body.local-ew-page-body .secondary-navigation .navigation {
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+    background-color: transparent;
+}
+
+body.local-ew-page-body .secondary-navigation .navigation .nav-tabs {
+    max-width: 100%;
+    margin: 0;
+    gap: 0.25rem;
+    background-color: transparent;
+    border-bottom: 1px solid #dee2e6;
+}
+
+body.local-ew-page-body .secondary-navigation .nav-link {
+    color: #475569;
+    font-size: 0.875rem;
+    font-weight: 500;
+    padding: 0.75rem 0.875rem;
+    border: none;
+    border-bottom: 2.5px solid transparent;
+    background-color: transparent;
+}
+
+body.local-ew-page-body .secondary-navigation .nav-item:first-child > .nav-link {
+    padding-left: 0;
+    padding-right: 1rem;
+}
+
+body.local-ew-page-body .secondary-navigation .nav-link:hover,
+body.local-ew-page-body .secondary-navigation .nav-link:focus-visible {
+    color: #1e293b;
+    border-color: transparent;
+    border-bottom-color: #cbd5e1;
+}
+
+body.local-ew-page-body .secondary-navigation .nav-link.active {
+    color: #0f6cbf;
+    font-weight: 600;
+    border-bottom-color: #0f6cbf;
+    background-color: transparent;
+}
+
+body.local-ew-page-body #page-content {
+    background-color: #f8fafc;
+    padding: 1.25rem 1rem 2rem;
+    margin: 0;
+}
+
+body.local-ew-page-body #page.drawers div[role="main"] {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+body.local-ew-page-body #region-main {
+    background-color: transparent;
+    border: none;
+    padding: 0;
+}
+
+@media (min-width: 768px) {
+    body.local-ew-page-body #page.drawers.show-drawer-left {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    body.local-ew-page-body #page-header {
+        padding: 1.75rem 2rem 0.625rem 4.25rem;
+    }
+
+    body.local-ew-page-body .secondary-navigation {
+        padding: 0 2rem 0 4.25rem;
+    }
+
+    body.local-ew-page-body #page-content {
+        padding: 1.5rem 2rem 2.5rem 4.25rem;
+    }
+}
+
+/* Dashboard root scope and Design System tokens. */
+.local-ew-page {
+    --ew-primary: #0f6cbf;
+    --ew-primary-hover: #0b5190;
+    --ew-primary-light: #e7f1fb;
+    --ew-primary-tint: #dbeafe;
+
+    --ew-high: #dc3545;
+    --ew-high-bg: #fdf2f2;
+    --ew-high-border: #f5c2c7;
+
+    --ew-med: #eab308;
+    --ew-med-text: #a16207;
+    --ew-med-bg: #fffbeb;
+    --ew-med-border: #fde68a;
+
+    --ew-low: #28a745;
+    --ew-low-text: #15803d;
+    --ew-low-bg: #f0fdf4;
+    --ew-low-border: #bbf7d0;
+
+    --ew-canvas: #f8fafc;
+    --ew-card: #ffffff;
+    --ew-border: #dee2e6;
+    --ew-muted: #64748b;
+    --ew-text: #1e293b;
+
+    --ew-radius-sm: 6px;
+    --ew-radius-md: 8px;
+    --ew-radius-lg: 12px;
+    --ew-radius-pill: 9999px;
+
+    font-family: "EarlyWarningInter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ew-text);
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+/* Hide redundant shortname subtitle below tabs; course title is already in the header. */
+.local-ew-page .local-ew-course-subtitle {
+    display: none;
+}
+
+/* Shared section card surface. */
+.local-ew-page .local-ew-card {
+    background-color: var(--ew-card);
+    border: 1px solid var(--ew-border);
+    border-radius: var(--ew-radius-lg);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* AI service unavailable alert banner. */
+.local-ew-page .local-ew-ai-alert {
+    background-color: var(--ew-med-bg);
+    border: 1px solid var(--ew-med-border);
+    border-radius: var(--ew-radius-md);
+    color: #92400e;
+}
+
+/* Micro labels. */
+.local-ew-page .local-ew-micro-label {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ew-muted);
+    line-height: 1.2;
+}
+
+.local-ew-page .local-ew-micro-label.is-high {
+    color: var(--ew-high);
+}
+
+/* Control toolbar: Evaluation Timeline + Severity Filter (~50/50 split). */
+.local-ew-page .local-ew-toolbar {
+    padding: 1.125rem 1.375rem;
+}
+
+.local-ew-page .local-ew-toolbar-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.local-ew-page .local-ew-toolbar-section {
+    min-width: 0;
+}
+
+.local-ew-page .local-ew-toolbar-divider {
+    width: 1px;
+    align-self: stretch;
+    background-color: var(--ew-border);
+}
+
+.local-ew-page .local-ew-week-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1875rem 0.625rem;
+    border-radius: var(--ew-radius-sm);
+    background-color: var(--ew-primary-light);
+    border: 1px solid var(--ew-primary-tint);
+    color: var(--ew-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-timeline-bound {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--ew-muted);
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-timeline-track {
+    height: 8px;
+    border-radius: var(--ew-radius-pill);
+    background-color: #e2e8f0;
+    overflow: hidden;
+    min-width: 80px;
+}
+
+.local-ew-page .local-ew-timeline-fill {
+    height: 100%;
+    border-radius: var(--ew-radius-pill);
+    background-color: var(--ew-primary);
+    transition: width 0.2s ease;
+}
+
+/* Segmented severity filter (equal-width segments filling right half). */
+.local-ew-page .local-ew-segmented {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    border: 1px solid var(--ew-border);
+    border-radius: var(--ew-radius-sm);
+    overflow: hidden;
+    background-color: var(--ew-card);
+}
+
+.local-ew-page .local-ew-segmented-item {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.25;
+    color: var(--ew-text);
+    background-color: var(--ew-card);
+    border-right: 1px solid var(--ew-border);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.local-ew-page .local-ew-segmented-item:last-child {
+    border-right: none;
+}
+
+.local-ew-page .local-ew-segmented-item:hover,
+.local-ew-page .local-ew-segmented-item:focus-visible {
+    background-color: var(--ew-canvas);
+    color: var(--ew-text);
+    text-decoration: none;
+}
+
+.local-ew-page .local-ew-segmented-item.is-active {
+    background-color: var(--ew-primary);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.local-ew-page .local-ew-segmented-item.is-active:hover,
+.local-ew-page .local-ew-segmented-item.is-active:focus-visible {
+    background-color: var(--ew-primary-hover);
+    color: #ffffff;
+}
+
+/* KPI summary cards. */
+body.local-ew-page-body .local-ew-page .local-ew-kpi-card {
+    background-color: var(--ew-card);
+    border: 1px solid var(--ew-border);
+    border-radius: 10px;
+    padding: 1.25rem 1.375rem;
+    height: 100%;
+    align-items: center;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
+    border-color: var(--ew-high-border);
+}
+
+.local-ew-page .local-ew-kpi-value {
+    font-size: 1.875rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ew-text);
+}
+
+.local-ew-page .local-ew-kpi-value.is-high {
+    color: var(--ew-high);
+}
+
+.local-ew-page .local-ew-kpi-unit {
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--ew-muted);
+    margin-left: 0.125rem;
+}
+
+.local-ew-page .local-ew-kpi-sub {
+    font-size: 0.75rem;
+    color: var(--ew-muted);
+    line-height: 1.35;
+}
+
+.local-ew-page .local-ew-kpi-sub.is-high {
+    color: var(--ew-high);
+}
+
+.local-ew-page .local-ew-info-icon {
+    font-size: 0.75rem;
+    color: var(--ew-muted);
+    cursor: help;
+}
+
+.local-ew-page .local-ew-mini-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--ew-radius-pill);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-mini-pill.is-high {
+    background-color: var(--ew-high-bg);
+    border: 1px solid var(--ew-high-border);
+    color: var(--ew-high);
+}
+
+.local-ew-page .local-ew-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--ew-radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 1.125rem;
+}
+
+.local-ew-page .local-ew-icon-circle.is-blue {
+    background-color: var(--ew-primary-light);
+    color: var(--ew-primary);
+}
+
+.local-ew-page .local-ew-icon-circle.is-high {
+    background-color: var(--ew-high-bg);
+    color: var(--ew-high);
+}
+
+.local-ew-page .local-ew-icon-circle.is-neutral {
+    background-color: #f1f5f9;
+    color: var(--ew-muted);
+}
+
+/* Roster card header and search controls. */
+.local-ew-page .local-ew-roster-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--ew-border);
+}
+
+.local-ew-page .local-ew-roster-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ew-text);
+    line-height: 1.3;
+}
+
+.local-ew-page .local-ew-search-form {
+    max-width: 100%;
+}
+
+.local-ew-page .local-ew-search-wrap {
+    position: relative;
+    min-width: 220px;
+    flex: 1 1 auto;
+}
+
+.local-ew-page .local-ew-search-icon {
+    position: absolute;
+    left: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--ew-muted);
+    font-size: 0.8125rem;
+    pointer-events: none;
+}
+
+.local-ew-page .local-ew-search-input {
+    padding-left: 2rem;
+    border-radius: var(--ew-radius-sm);
+    border: 1px solid var(--ew-border);
+    background-color: var(--ew-card);
+    color: var(--ew-text);
+    font-size: 0.8125rem;
+    min-height: 32px;
+}
+
+.local-ew-page .local-ew-search-input::placeholder {
+    color: var(--ew-muted);
+}
+
+.local-ew-page .local-ew-search-input:focus {
+    border-color: var(--ew-primary);
+    box-shadow: 0 0 0 0.2rem rgba(15, 108, 191, 0.15);
+}
+
+/* Scoped buttons. */
+.local-ew-page .local-ew-btn-primary {
+    background-color: var(--ew-primary);
+    border: 1px solid var(--ew-primary);
+    color: #ffffff;
+    border-radius: var(--ew-radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-btn-primary:hover,
+.local-ew-page .local-ew-btn-primary:focus-visible {
+    background-color: var(--ew-primary-hover);
+    border-color: var(--ew-primary-hover);
+    color: #ffffff;
+}
+
+.local-ew-page .local-ew-btn-outline {
+    background-color: var(--ew-card);
+    border: 1px solid var(--ew-border);
+    color: var(--ew-text);
+    border-radius: var(--ew-radius-sm);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-btn-outline:hover,
+.local-ew-page .local-ew-btn-outline:focus-visible {
+    background-color: var(--ew-canvas);
+    border-color: #cbd5e1;
+    color: var(--ew-text);
+}
+
+/* Keep pointer-events auto so native title tooltips appear on disabled controls. */
+.local-ew-page .local-ew-btn-disabled,
+.local-ew-page .local-ew-btn-disabled:hover,
+.local-ew-page .local-ew-btn-disabled:focus,
+.local-ew-page .local-ew-btn-disabled:disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
+    pointer-events: auto;
+    box-shadow: none;
+}
+
+.local-ew-page .local-ew-btn-primary.local-ew-btn-disabled:hover {
+    background-color: var(--ew-primary);
+    border-color: var(--ew-primary);
+}
+
+.local-ew-page .local-ew-btn-outline.local-ew-btn-disabled:hover {
+    background-color: var(--ew-card);
+    border-color: var(--ew-border);
+}
+
+/* Roster table. */
+.local-ew-page .local-ew-table {
+    margin-bottom: 0;
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.local-ew-page .local-ew-table thead th {
+    background-color: var(--ew-canvas);
+    border-top: none;
+    border-bottom: 1px solid var(--ew-border);
+    color: var(--ew-muted);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0.75rem 1.25rem;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-table tbody td {
+    padding: 1rem 1.25rem;
+    border-top: none;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.875rem;
+    color: var(--ew-text);
+    vertical-align: middle;
+}
+
+.local-ew-page .local-ew-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.local-ew-page .local-ew-table tbody tr:hover td {
+    background-color: var(--ew-canvas);
+}
+
+/* Student avatar and identity. */
+.local-ew-page .local-ew-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--ew-radius-pill);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.local-ew-page .local-ew-avatar.is-high {
+    background-color: var(--ew-high-bg);
+    color: var(--ew-high);
+}
+
+.local-ew-page .local-ew-avatar.is-med {
+    background-color: var(--ew-med-bg);
+    color: var(--ew-med-text);
+}
+
+.local-ew-page .local-ew-avatar.is-low {
+    background-color: var(--ew-low-bg);
+    color: var(--ew-low-text);
+}
+
+.local-ew-page .local-ew-avatar.is-neutral {
+    background-color: #f1f5f9;
+    color: var(--ew-muted);
+}
+
+.local-ew-page .local-ew-student-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ew-text);
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-student-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 0.75rem;
+    color: var(--ew-muted);
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+/* Semantic risk & summary pills. */
+.local-ew-page .local-ew-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--ew-radius-pill);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--ew-radius-pill);
+    background-color: currentColor;
+    flex-shrink: 0;
+}
+
+.local-ew-page .local-ew-pill.is-high {
+    background-color: var(--ew-high-bg);
+    border: 1px solid var(--ew-high-border);
+    color: var(--ew-high);
+}
+
+.local-ew-page .local-ew-pill.is-med {
+    background-color: var(--ew-med-bg);
+    border: 1px solid var(--ew-med-border);
+    color: var(--ew-med-text);
+}
+
+.local-ew-page .local-ew-pill.is-low {
+    background-color: var(--ew-low-bg);
+    border: 1px solid var(--ew-low-border);
+    color: var(--ew-low-text);
+}
+
+.local-ew-page .local-ew-pill.is-neutral {
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    color: var(--ew-muted);
+}
+
+/* AI diagnostic reasons list. */
+.local-ew-page .local-ew-reasons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 240px;
+}
+
+.local-ew-page .local-ew-reason-item {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: #334155;
+    padding-left: 0.75rem;
+    position: relative;
+}
+
+.local-ew-page .local-ew-reason-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 4px;
+    height: 4px;
+    border-radius: var(--ew-radius-pill);
+    background-color: #94a3b8;
+}
+
+.local-ew-page .local-ew-reason-item.is-primary.is-risk-up {
+    color: var(--ew-high);
+    font-weight: 500;
+}
+
+.local-ew-page .local-ew-reason-item.is-primary.is-risk-up::before {
+    background-color: var(--ew-high);
+}
+
+.local-ew-page .local-ew-no-reasons {
+    font-size: 0.8125rem;
+    color: var(--ew-muted);
+    font-style: italic;
+}
+
+/* Roster footer & pagination. */
+.local-ew-page .local-ew-roster-footer {
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid var(--ew-border);
+    background-color: var(--ew-card);
+}
+
+.local-ew-page .local-ew-showing-text {
+    font-size: 0.8125rem;
+    color: var(--ew-muted);
+}
+
+.local-ew-page .local-ew-pagination {
+    gap: 0.25rem;
+}
+
+.local-ew-page .local-ew-pagination .page-link {
+    border-radius: var(--ew-radius-sm);
+    border: 1px solid var(--ew-border);
+    color: var(--ew-text);
+    background-color: var(--ew-card);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    padding: 0.3125rem 0.65rem;
+    line-height: 1.3;
+}
+
+.local-ew-page .local-ew-pagination .page-link:hover,
+.local-ew-page .local-ew-pagination .page-link:focus-visible {
+    background-color: var(--ew-canvas);
+    border-color: #cbd5e1;
+    color: var(--ew-text);
+}
+
+.local-ew-page .local-ew-pagination .page-item.active .page-link {
+    background-color: var(--ew-primary-light);
+    border-color: var(--ew-primary);
+    color: var(--ew-primary);
+    font-weight: 600;
+}
+
+.local-ew-page .local-ew-pagination .page-item.disabled .page-link {
+    color: #94a3b8;
+    background-color: var(--ew-card);
+    border-color: var(--ew-border);
+}
+
+/* Empty states. */
+.local-ew-page .local-ew-empty-state {
+    padding: 2.5rem 1.5rem;
+}
+
+.local-ew-page .local-ew-empty-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ew-text);
+    margin-bottom: 0.5rem;
+}
+
+.local-ew-page .local-ew-empty-desc {
+    font-size: 0.875rem;
+    color: var(--ew-muted);
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.5;
+}
+
+/* Responsive adjustments (tablet 768px & mobile 375px). */
+@media (max-width: 991.98px) {
+    .local-ew-page .local-ew-toolbar-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+
+    .local-ew-page .local-ew-toolbar-divider {
+        width: 100%;
+        height: 1px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .local-ew-page .local-ew-toolbar,
+    .local-ew-page .local-ew-roster-header,
+    .local-ew-page .local-ew-roster-footer {
+        padding: 0.875rem 1rem;
+    }
+
+    .local-ew-page .local-ew-segmented {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    .local-ew-page .local-ew-segmented-item {
+        flex: 1 1 50%;
+        border-bottom: 1px solid var(--ew-border);
+        padding: 0.4375rem 0.625rem;
+    }
+
+    .local-ew-page .local-ew-segmented-item:nth-child(2n) {
+        border-right: none;
+    }
+
+    .local-ew-page .local-ew-segmented-item:nth-last-child(-n+2) {
+        border-bottom: none;
+    }
+
+    .local-ew-page .local-ew-search-form {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .local-ew-page .local-ew-search-wrap {
+        min-width: 0;
+        width: 100%;
+    }
+
+    body.local-ew-page-body .local-ew-page .local-ew-kpi-card {
+        padding: 1rem;
+    }
+
+    .local-ew-page .local-ew-kpi-value {
+        font-size: 1.5rem;
+    }
+
+    .local-ew-page .local-ew-table thead th,
+    .local-ew-page .local-ew-table tbody td {
+        padding: 0.75rem 1rem;
+    }
+}

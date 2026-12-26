@@ -1,0 +1,372 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_early_warning/lecturer_dashboard
+
+    Lecturer Early Warning Dashboard layout matching report/images/User_interface/early_warning_lecture.png
+    and Design_System.png. All data originates from Moodle PostgreSQL via dashboard_manager.
+
+    Example context (json):
+    {
+        "uniqid": "abc123",
+        "courseid": 2,
+        "courseshortname": "CS101",
+        "hasevaluations": true,
+        "hasaierror": false,
+        "aierror": "",
+        "filter": "all",
+        "search": "",
+        "hassearch": false,
+        "formaction": "/local/early_warning/index.php",
+        "clearsearchurl": "/local/early_warning/index.php?courseid=2",
+        "clearfiltersurl": "/local/early_warning/index.php?courseid=2",
+        "timeline": {
+            "badge": "Wk 5 / 15",
+            "currentweek": 5,
+            "totalweeks": 15,
+            "progresspct": 33,
+            "endlabel": "Wk 15",
+            "arialabel": "Evaluation timeline progress: week 5 of 15"
+        },
+        "filters": [
+            {"key": "all", "label": "All (12)", "active": true, "url": "/local/early_warning/index.php?courseid=2"}
+        ],
+        "kpis": {
+            "totalenrolled": 12,
+            "highriskcount": 4,
+            "highriskpct": "33.3%",
+            "medriskcount": 4,
+            "hasinactivitydata": true,
+            "avgmaxinactivity": "5.0",
+            "medianmaxinactivity": "Cohort median: 4.0 days (longest gap)"
+        },
+        "rosterhighpill": "4 High Risk",
+        "rostermedpill": "4 Medium Risk",
+        "hasstudents": true,
+        "students": [
+            {
+                "fullname": "Student One",
+                "initials": "SO",
+                "identifier": "ID: SV1001",
+                "avatarclass": "is-high",
+                "pillclass": "is-high",
+                "riskbadge": "HIGH 88%",
+                "hasreasons": true,
+                "reasons": [
+                    {"text": "Longest inactivity streak: 14 consecutive day(s)", "isprimary": true, "isriskincreasing": true}
+                ]
+            }
+        ],
+        "pagination": {
+            "showingrange": "Showing 1 to 10 of 12 students",
+            "showcontrols": true,
+            "hasprev": false,
+            "hasnext": true,
+            "prevurl": "/local/early_warning/index.php?courseid=2",
+            "nexturl": "/local/early_warning/index.php?courseid=2&page=2",
+            "pages": [
+                {"number": 1, "active": true, "url": "/local/early_warning/index.php?courseid=2"}
+            ]
+        }
+    }
+}}
+<div class="local-ew-page" id="local-ew-dashboard-{{uniqid}}">
+    {{#courseshortname}}
+        <p class="local-ew-course-subtitle mb-3">{{courseshortname}}</p>
+    {{/courseshortname}}
+
+    {{#hasaierror}}
+        <div class="alert alert-warning d-flex align-items-start gap-2 local-ew-ai-alert mb-4" role="alert">
+            <i class="icon fa fa-exclamation-triangle fa-fw mt-1" aria-hidden="true"></i>
+            <div>
+                <strong>{{#str}}ai_unavailable_title, local_early_warning{{/str}}</strong>
+                <div class="small">{{aierror}}</div>
+            </div>
+        </div>
+    {{/hasaierror}}
+
+    {{! Control bar: Evaluation Timeline + Severity Filter }}
+    <div class="local-ew-card local-ew-toolbar mb-4">
+        <div class="local-ew-toolbar-grid">
+            <div class="local-ew-toolbar-section local-ew-timeline-section">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <span class="local-ew-micro-label">{{#str}}timeline_label, local_early_warning{{/str}}</span>
+                    <span class="local-ew-week-badge">{{timeline.badge}}</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="local-ew-timeline-bound">{{#str}}timeline_start, local_early_warning{{/str}}</span>
+                    <div class="local-ew-timeline-track flex-grow-1"
+                         role="progressbar"
+                         aria-label="{{timeline.arialabel}}"
+                         aria-valuenow="{{timeline.progresspct}}"
+                         aria-valuemin="0"
+                         aria-valuemax="100">
+                        <div class="local-ew-timeline-fill" style="width: {{timeline.progresspct}}%;"></div>
+                    </div>
+                    <span class="local-ew-timeline-bound">{{timeline.endlabel}}</span>
+                </div>
+            </div>
+
+            <div class="local-ew-toolbar-divider" aria-hidden="true"></div>
+
+            <div class="local-ew-toolbar-section local-ew-filter-section">
+                <div class="local-ew-micro-label mb-2">{{#str}}severity_filter_label, local_early_warning{{/str}}</div>
+                <div class="local-ew-segmented" role="group" aria-label="{{#str}}severity_filter_label, local_early_warning{{/str}}">
+                    {{#filters}}
+                        <a href="{{url}}"
+                           class="local-ew-segmented-item {{#active}}is-active{{/active}}"
+                           {{#active}}aria-current="true"{{/active}}>
+                            {{label}}
+                        </a>
+                    {{/filters}}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{! Three real KPI cards: Total Enrolled, High Risk, Avg Max Inactivity }}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="local-ew-kpi-card d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="local-ew-micro-label">{{#str}}kpi_total_enrolled, local_early_warning{{/str}}</div>
+                    <div class="local-ew-kpi-value mt-2">{{kpis.totalenrolled}}</div>
+                    <div class="local-ew-kpi-sub mt-1">{{#str}}kpi_total_enrolled_sub, local_early_warning{{/str}}</div>
+                </div>
+                <span class="local-ew-icon-circle is-blue" aria-hidden="true">
+                    <i class="icon fa fa-users fa-fw m-0"></i>
+                </span>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="local-ew-kpi-card is-high d-flex justify-content-between align-items-start gap-3">
+                <div>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span class="local-ew-micro-label is-high">{{#str}}kpi_high_risk, local_early_warning{{/str}}</span>
+                        <span class="local-ew-mini-pill is-high">{{kpis.highriskpct}}</span>
+                    </div>
+                    <div class="local-ew-kpi-value is-high mt-2">{{kpis.highriskcount}}</div>
+                    <div class="local-ew-kpi-sub is-high mt-1">{{#str}}kpi_high_risk_sub, local_early_warning{{/str}}</div>
+                </div>
+                <span class="local-ew-icon-circle is-high" aria-hidden="true">
+                    <i class="icon fa fa-exclamation-triangle fa-fw m-0"></i>
+                </span>
+            </div>
+        </div>
+
+        <div class="col-12 col-md-4">
+            <div class="local-ew-kpi-card d-flex justify-content-between align-items-start gap-3"
+                 title="{{#str}}kpi_avg_max_inactivity_tooltip, local_early_warning{{/str}}">
+                <div>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="local-ew-micro-label">{{#str}}kpi_avg_max_inactivity, local_early_warning{{/str}}</span>
+                        <i class="icon fa fa-info-circle fa-fw local-ew-info-icon"
+                           title="{{#str}}kpi_avg_max_inactivity_tooltip, local_early_warning{{/str}}"
+                           aria-label="{{#str}}kpi_avg_max_inactivity_tooltip, local_early_warning{{/str}}"></i>
+                    </div>
+                    <div class="local-ew-kpi-value mt-2">
+                        {{#kpis.hasinactivitydata}}
+                            {{kpis.avgmaxinactivity}}
+                            <span class="local-ew-kpi-unit">{{#str}}kpi_avg_max_inactivity_unit, local_early_warning{{/str}}</span>
+                        {{/kpis.hasinactivitydata}}
+                        {{^kpis.hasinactivitydata}}
+                            {{#str}}kpi_value_unavailable, local_early_warning{{/str}}
+                        {{/kpis.hasinactivitydata}}
+                    </div>
+                    <div class="local-ew-kpi-sub mt-1">{{kpis.medianmaxinactivity}}</div>
+                </div>
+                <span class="local-ew-icon-circle is-neutral" aria-hidden="true">
+                    <i class="icon fa fa-clock-o fa-fw m-0"></i>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    {{! Informational empty state when course has no persisted evaluations }}
+    {{^hasevaluations}}
+        <div class="local-ew-card local-ew-empty-state text-center">
+            <span class="local-ew-icon-circle is-neutral mx-auto mb-3" aria-hidden="true">
+                <i class="icon fa fa-bar-chart fa-fw m-0"></i>
+            </span>
+            <h2 class="local-ew-empty-title">{{#str}}empty_title, local_early_warning{{/str}}</h2>
+            <p class="local-ew-empty-desc mb-0">{{#str}}empty_description, local_early_warning{{/str}}</p>
+        </div>
+    {{/hasevaluations}}
+
+    {{! Main At-Risk Student Roster & AI Diagnostics Card }}
+    {{#hasevaluations}}
+        <div class="local-ew-card overflow-hidden">
+            <div class="local-ew-roster-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h2 class="local-ew-roster-title mb-0">{{#str}}roster_title, local_early_warning{{/str}}</h2>
+                    <span class="local-ew-pill is-high">{{rosterhighpill}}</span>
+                    <span class="local-ew-pill is-med">{{rostermedpill}}</span>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form method="get" action="{{formaction}}" class="local-ew-search-form d-flex align-items-center gap-1">
+                        <input type="hidden" name="courseid" value="{{courseid}}">
+                        <input type="hidden" name="risk" value="{{filter}}">
+                        <div class="local-ew-search-wrap">
+                            <i class="icon fa fa-search fa-fw local-ew-search-icon" aria-hidden="true"></i>
+                            <input type="search"
+                                   name="search"
+                                   value="{{search}}"
+                                   class="form-control form-control-sm local-ew-search-input"
+                                   placeholder="{{#str}}search_placeholder, local_early_warning{{/str}}"
+                                   aria-label="{{#str}}search_aria, local_early_warning{{/str}}">
+                        </div>
+                        <button type="submit" class="btn btn-sm local-ew-btn-outline">
+                            {{#str}}search_submit, local_early_warning{{/str}}
+                        </button>
+                        {{#hassearch}}
+                            <a href="{{clearsearchurl}}"
+                               class="btn btn-sm local-ew-btn-outline"
+                               title="{{#str}}search_clear, local_early_warning{{/str}}"
+                               aria-label="{{#str}}search_clear, local_early_warning{{/str}}">
+                                <i class="icon fa fa-times fa-fw m-0" aria-hidden="true"></i>
+                            </a>
+                        {{/hassearch}}
+                    </form>
+
+                    <button type="button"
+                            class="btn btn-sm local-ew-btn-outline local-ew-btn-disabled"
+                            disabled
+                            aria-disabled="true"
+                            title="{{#str}}tooltip_export_unavailable, local_early_warning{{/str}}">
+                        <i class="icon fa fa-download fa-fw me-1" aria-hidden="true"></i>
+                        {{#str}}btn_export, local_early_warning{{/str}}
+                    </button>
+                </div>
+            </div>
+
+            {{^hasstudents}}
+                <div class="local-ew-empty-state text-center">
+                    <h3 class="local-ew-empty-title">{{#str}}filtered_empty_title, local_early_warning{{/str}}</h3>
+                    <p class="local-ew-empty-desc mb-3">{{#str}}filtered_empty_description, local_early_warning{{/str}}</p>
+                    <a href="{{clearfiltersurl}}" class="btn btn-sm local-ew-btn-outline">
+                        {{#str}}btn_clear_filters, local_early_warning{{/str}}
+                    </a>
+                </div>
+            {{/hasstudents}}
+
+            {{#hasstudents}}
+                <div class="table-responsive">
+                    <table class="table align-middle local-ew-table mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{#str}}col_student, local_early_warning{{/str}}</th>
+                                <th scope="col">{{#str}}col_risk_level, local_early_warning{{/str}}</th>
+                                <th scope="col">{{#str}}col_key_reasons, local_early_warning{{/str}}</th>
+                                <th scope="col" class="text-end">{{#str}}col_actions, local_early_warning{{/str}}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{#students}}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <span class="local-ew-avatar {{avatarclass}}" aria-hidden="true">{{initials}}</span>
+                                            <div>
+                                                <div class="local-ew-student-name">{{fullname}}</div>
+                                                <div class="local-ew-student-id">{{identifier}}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="local-ew-pill {{pillclass}}">
+                                            <span class="local-ew-pill-dot" aria-hidden="true"></span>
+                                            {{riskbadge}}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {{#hasreasons}}
+                                            <ul class="local-ew-reasons-list list-unstyled mb-0">
+                                                {{#reasons}}
+                                                    <li class="local-ew-reason-item {{#isprimary}}is-primary{{/isprimary}} {{#isriskincreasing}}is-risk-up{{/isriskincreasing}}">
+                                                        {{text}}
+                                                    </li>
+                                                {{/reasons}}
+                                            </ul>
+                                        {{/hasreasons}}
+                                        {{^hasreasons}}
+                                            <span class="local-ew-no-reasons">{{#str}}no_reasons, local_early_warning{{/str}}</span>
+                                        {{/hasreasons}}
+                                    </td>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex align-items-center gap-2">
+                                            <button type="button"
+                                                    class="btn btn-sm local-ew-btn-outline local-ew-btn-disabled"
+                                                    disabled
+                                                    aria-disabled="true"
+                                                    title="{{#str}}tooltip_review_unavailable, local_early_warning{{/str}}">
+                                                {{#str}}btn_review, local_early_warning{{/str}}
+                                            </button>
+                                            <button type="button"
+                                                    class="btn btn-sm local-ew-btn-primary local-ew-btn-disabled"
+                                                    disabled
+                                                    aria-disabled="true"
+                                                    title="{{#str}}tooltip_intervene_unavailable, local_early_warning{{/str}}">
+                                                <i class="icon fa fa-exclamation-triangle fa-fw me-1" aria-hidden="true"></i>
+                                                {{#str}}btn_intervene, local_early_warning{{/str}}
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {{/students}}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="local-ew-roster-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div class="local-ew-showing-text">{{pagination.showingrange}}</div>
+
+                    {{#pagination.showcontrols}}
+                        <nav aria-label="{{#str}}pagination_aria, local_early_warning{{/str}}">
+                            <ul class="pagination pagination-sm local-ew-pagination mb-0">
+                                <li class="page-item {{^pagination.hasprev}}disabled{{/pagination.hasprev}}">
+                                    {{#pagination.hasprev}}
+                                        <a class="page-link" href="{{pagination.prevurl}}">{{#str}}pagination_prev, local_early_warning{{/str}}</a>
+                                    {{/pagination.hasprev}}
+                                    {{^pagination.hasprev}}
+                                        <span class="page-link" aria-disabled="true">{{#str}}pagination_prev, local_early_warning{{/str}}</span>
+                                    {{/pagination.hasprev}}
+                                </li>
+                                {{#pagination.pages}}
+                                    <li class="page-item {{#active}}active{{/active}}">
+                                        <a class="page-link"
+                                           href="{{url}}"
+                                           {{#active}}aria-current="page"{{/active}}>{{number}}</a>
+                                    </li>
+                                {{/pagination.pages}}
+                                <li class="page-item {{^pagination.hasnext}}disabled{{/pagination.hasnext}}">
+                                    {{#pagination.hasnext}}
+                                        <a class="page-link" href="{{pagination.nexturl}}">{{#str}}pagination_next, local_early_warning{{/str}}</a>
+                                    {{/pagination.hasnext}}
+                                    {{^pagination.hasnext}}
+                                        <span class="page-link" aria-disabled="true">{{#str}}pagination_next, local_early_warning{{/str}}</span>
+                                    {{/pagination.hasnext}}
+                                </li>
+                            </ul>
+                        </nav>
+                    {{/pagination.showcontrols}}
+                </div>
+            {{/hasstudents}}
+        </div>
+    {{/hasevaluations}}
+</div>
