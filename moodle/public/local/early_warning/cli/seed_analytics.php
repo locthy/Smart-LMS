@@ -124,7 +124,7 @@ for ($i = 1; $i <= $studentcount; $i++) {
             'mnethostid' => $CFG->mnet_localhost_id,
             'lang' => $CFG->lang,
         ];
-        $userrecord->id = user_create_user($userrecord, false, false);
+        $userrecord->id = user_create_user($userrecord, true, false);
         $user = $DB->get_record('user', ['id' => $userrecord->id], '*', MUST_EXIST);
     }
     $user->profile = $profile;
