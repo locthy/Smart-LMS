@@ -53,7 +53,9 @@ class hook_callbacks {
 
         $courseid = (int)$course->id;
         $coursecontext = \context_course::instance($courseid);
-        if (!has_capability('local/early_warning:view', $coursecontext)) {
+        $canviewlecturer = has_capability('local/early_warning:view', $coursecontext);
+        $canviewown = has_capability('local/early_warning:viewown', $coursecontext);
+        if (!$canviewlecturer && !$canviewown) {
             return;
         }
 
@@ -67,9 +69,11 @@ class hook_callbacks {
         // Move course "Settings" (editsettings) into the "More" dropdown for users who can see
         // Early Warning, matching the reference layout where Settings is not a top-level tab
         // while keeping it accessible inside "More".
-        $settingsnode = $secondary->get('editsettings', \navigation_node::TYPE_SETTING);
-        if ($settingsnode) {
-            $settingsnode->set_force_into_more_menu(true);
+        if ($canviewlecturer) {
+            $settingsnode = $secondary->get('editsettings', \navigation_node::TYPE_SETTING);
+            if ($settingsnode) {
+                $settingsnode->set_force_into_more_menu(true);
+            }
         }
 
         // Collect currently visible (non-forced) top-level tabs in display order.
