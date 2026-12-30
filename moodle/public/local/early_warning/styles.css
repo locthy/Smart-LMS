@@ -873,3 +873,254 @@ body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
         padding: 0.75rem 1rem;
     }
 }
+
+
+/* Student Early Warning Dashboard — aligned with report/images/User_interface/Early_warning_student.png */
+.local-ew-page .local-ew-student-timeline-track {
+    min-width: 240px;
+}
+
+.local-ew-page .local-ew-student-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (max-width: 1199.98px) {
+    .local-ew-page .local-ew-student-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .local-ew-page .local-ew-student-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.local-ew-page .local-ew-student-kpi-grid .local-ew-kpi-card {
+    padding: 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.local-ew-page .local-ew-student-risk-card.is-high-alert {
+    border: 1px solid #fca5a5 !important;
+    background-color: #fff5f5 !important;
+}
+
+.local-ew-page .local-ew-student-risk-card.is-high-alert .local-ew-kpi-value,
+.local-ew-page .local-ew-student-risk-card.is-high-alert .local-ew-micro-label,
+.local-ew-page .local-ew-student-risk-card.is-high-alert .local-ew-kpi-sub {
+    color: #b91c1c;
+}
+
+.local-ew-page .local-ew-student-risk-card.is-med-alert {
+    border: 1px solid #fcd34d !important;
+    background-color: #fffbeb !important;
+}
+
+.local-ew-page .local-ew-student-risk-card.is-med-alert .local-ew-kpi-value,
+.local-ew-page .local-ew-student-risk-card.is-med-alert .local-ew-micro-label,
+.local-ew-page .local-ew-student-risk-card.is-med-alert .local-ew-kpi-sub {
+    color: #b45309;
+}
+
+.local-ew-page .local-ew-student-risk-card.is-low-alert {
+    border: 1px solid #86efac !important;
+    background-color: #f0fdf4 !important;
+}
+
+.local-ew-page .local-ew-student-risk-card.is-low-alert .local-ew-kpi-value,
+.local-ew-page .local-ew-student-risk-card.is-low-alert .local-ew-micro-label,
+.local-ew-page .local-ew-student-risk-card.is-low-alert .local-ew-kpi-sub {
+    color: #15803d;
+}
+
+.local-ew-page .local-ew-student-kpi-icon {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    margin-left: 0.5rem;
+}
+
+.local-ew-page .local-ew-student-kpi-icon .icon {
+    margin: 0;
+    font-size: 1rem;
+}
+
+.local-ew-page .local-ew-student-kpi-icon.is-high {
+    background-color: #fee2e2;
+    color: #dc2626;
+}
+
+.local-ew-page .local-ew-student-kpi-icon.is-med {
+    background-color: #fef3c7;
+    color: #d97706;
+}
+
+.local-ew-page .local-ew-student-kpi-icon.is-low {
+    background-color: #dcfce7;
+    color: #16a34a;
+}
+
+.local-ew-page .local-ew-student-kpi-icon.is-blue {
+    background-color: #dbeafe;
+    color: #2563eb;
+}
+
+.local-ew-page .local-ew-student-kpi-icon.is-neutral {
+    background-color: #f1f5f9;
+    color: #475569;
+}
+
+.local-ew-page .local-ew-student-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-student-pill.is-high {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+}
+
+.local-ew-page .local-ew-student-pill.is-med {
+    background-color: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.local-ew-page .local-ew-student-pill.is-low {
+    background-color: #dcfce7;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
+}
+
+.local-ew-page .local-ew-student-pill.is-neutral {
+    background-color: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+}
+
+.local-ew-page .local-ew-student-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background-color: currentColor;
+    display: inline-block;
+}
+
+.local-ew-page .local-ew-student-panel-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.local-ew-page .local-ew-student-panel-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+}
+
+.local-ew-page .local-ew-student-table th {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #64748b;
+    background-color: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+    border-top: none;
+}
+
+.local-ew-page .local-ew-student-table td {
+    padding: 1.125rem 1.25rem;
+    vertical-align: middle;
+    border-top: none;
+}
+
+.local-ew-page .local-ew-student-reasons {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.85rem;
+    color: #334155;
+}
+
+.local-ew-page .local-ew-student-reasons li.is-primary.is-risk-up {
+    color: #dc2626;
+    font-weight: 600;
+}
+
+.local-ew-page .local-ew-student-review-btn {
+    background-color: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1d4ed8;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-student-review-btn:hover {
+    background-color: #dbeafe;
+    border-color: #93c5fd;
+    color: #1e40af;
+}
+
+.local-ew-page .local-ew-student-next-steps {
+    padding: 0.9rem 1.25rem;
+    border-top: 1px solid #e2e8f0;
+    background-color: #f8fafc;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    color: #334155;
+}
+
+.local-ew-page .local-ew-student-next-steps .fa-info-circle {
+    color: #d97706;
+}
+
+.local-ew-page .local-ew-student-forum-btn {
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.local-ew-page .local-ew-student-forum-btn:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+.local-ew-page .local-ew-student-msg-btn {
+    background-color: #0f6cbf;
+    border-color: #0f6cbf;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.local-ew-page .local-ew-student-badge-pill {
+    border-radius: 9999px;
+    padding: 0.2rem 0.65rem;
+}

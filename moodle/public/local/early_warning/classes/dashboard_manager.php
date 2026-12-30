@@ -675,4 +675,354 @@ class dashboard_manager {
             'pages' => $pages,
         ];
     }
+
+    /**
+     * Determine whether quiz grades (aggregate or SHAP factors) are safe to expose to a student.
+     *
+     * Fail-closed anti-leak rule: if course grades are disabled OR ANY quiz grade item where
+     * the student has a grade is hidden (either at the item level, user-grade level, or module
+     * visibility level), aggregate quiz averages and quiz-drop factors MUST be hidden so the
+     * student cannot back-calculate a hidden quiz score from the displayed average.
+     *
+     * @param \stdClass $course Course record.
+     * @param int $userid Student user ID.
+     * @return bool True only when all graded quiz items for this student are visible.
+     */
+    public static function can_show_quiz_grades(\stdClass $course, int $userid): bool {
+        global $CFG, $DB;
+
+        if (empty($course->showgrades)) {
+            return false;
+        }
+
+        require_once($CFG->libdir . '/gradelib.php');
+
+        $quizitems = $DB->get_records('grade_items', [
+            'courseid' => (int)$course->id,
+            'itemtype' => 'mod',
+            'itemmodule' => 'quiz',
+        ]);
+
+        if (empty($quizitems)) {
+            return false;
+        }
+
+        $modinfo = get_fast_modinfo($course, $userid);
+        $hasvisiblegraded = false;
+
+        foreach ($quizitems as $itemrow) {
+            $gradeitem = \grade_item::fetch(['id' => $itemrow->id]);
+            if (!$gradeitem) {
+                continue;
+            }
+
+            $cmvisible = true;
+            $cms = $modinfo->instances['quiz'][(int)$itemrow->iteminstance] ?? null;
+            if ($cms !== null && !$cms->uservisible) {
+                $cmvisible = false;
+            }
+
+            $gradegrade = \grade_grade::fetch([
+                'itemid' => $itemrow->id,
+                'userid' => $userid,
+            ]);
+            $hasgrade = ($gradegrade !== false && $gradegrade->finalgrade !== null);
+
+            // If ANY graded quiz is hidden from this student, suppress aggregates to prevent back-calculation.
+            if ($hasgrade) {
+                if (!$cmvisible || $gradeitem->is_hidden() || $gradegrade->is_hidden()) {
+                    return false;
+                }
+                $hasvisiblegraded = true;
+            } else if (!$cmvisible || $gradeitem->is_hidden()) {
+                // Hidden ungraded quiz: safe as long as it doesn't contribute to quiz_avg_score.
+                continue;
+            }
+        }
+
+        return $hasvisiblegraded;
+    }
+
+    /**
+     * Gather assignment completion progress strictly across course-visible assignments.
+     *
+     * @param \stdClass $course Course record.
+     * @param int $userid Student user ID.
+     * @return array{total:int,done:int,next_due:int|null}
+     */
+    public static function get_student_assignment_summary(\stdClass $course, int $userid): array {
+        global $DB;
+
+        $modinfo = get_fast_modinfo($course, $userid);
+        $assigncms = $modinfo->instances['assign'] ?? [];
+        if (empty($assigncms)) {
+            return ['total' => 0, 'done' => 0, 'next_due' => null];
+        }
+
+        $visibleids = [];
+        foreach ($assigncms as $cm) {
+            if ($cm->uservisible && !$cm->deletioninprogress) {
+                $visibleids[] = (int)$cm->instance;
+            }
+        }
+
+        if (empty($visibleids)) {
+            return ['total' => 0, 'done' => 0, 'next_due' => null];
+        }
+
+        [$insql, $params] = $DB->get_in_or_equal($visibleids, SQL_PARAMS_NAMED, 'ewaid');
+        $assigns = $DB->get_records_select('assign', "id {$insql}", $params, '', 'id, duedate');
+
+        $submittedrecords = $DB->get_records_select(
+            'assign_submission',
+            "assignment {$insql} AND userid = :ew_uid AND latest = 1 AND status = :ew_status",
+            array_merge($params, ['ew_uid' => $userid, 'ew_status' => 'submitted']),
+            '',
+            'id, assignment'
+        );
+        $submittedmap = [];
+        foreach ($submittedrecords as $sub) {
+            $submittedmap[(int)$sub->assignment] = true;
+        }
+
+        $now = time();
+        $nextdue = null;
+        foreach ($assigns as $assign) {
+            $aid = (int)$assign->id;
+            if (!empty($submittedmap[$aid])) {
+                continue;
+            }
+            $due = (int)$assign->duedate;
+            if ($due > $now && ($nextdue === null || $due < $nextdue)) {
+                $nextdue = $due;
+            }
+        }
+
+        return [
+            'total' => count($assigns),
+            'done' => count($submittedmap),
+            'next_due' => $nextdue,
+        ];
+    }
+
+    /**
+     * Filter and format student-facing SHAP reasons in plain language, redacting hidden quiz factors.
+     *
+     * Never exposes raw SHAP float weights or hidden quiz numeric values to students.
+     *
+     * @param string|null $shapjson Raw JSON string from local_early_warning_insights.shap_values.
+     * @param string|null $topexplanations Plain-text fallback string.
+     * @param bool $canseeqgrades Whether quiz grade features may be shown to this student.
+     * @return array{reasons:\stdClass[],has_redacted_hidden_factor:bool}
+     */
+    public static function parse_student_reasons(
+        ?string $shapjson,
+        ?string $topexplanations,
+        bool $canseeqgrades
+    ): array {
+        $quizfeatures = ['quiz_avg_score', 'quiz_drop_pct'];
+        $reasons = [];
+        $redacted = false;
+
+        if ($shapjson !== null && trim($shapjson) !== '') {
+            $decoded = json_decode($shapjson, true);
+            if (is_array($decoded) && !empty($decoded['top_features']) && is_array($decoded['top_features'])) {
+                foreach (array_slice($decoded['top_features'], 0, 3) as $item) {
+                    if (!is_array($item) || empty($item['feature'])) {
+                        continue;
+                    }
+                    $feature = (string)$item['feature'];
+                    if (!$canseeqgrades && in_array($feature, $quizfeatures, true)) {
+                        $redacted = true;
+                        continue;
+                    }
+
+                    $value = $item['value'] ?? 0;
+                    $shap = (float)($item['shap_value'] ?? 0.0);
+                    $formattedvalue = match ($feature) {
+                        'max_consecutive_days_without_access',
+                        'first_log_days_diff',
+                        'missed_assigns',
+                        'total_weeks' => (string)(int)$value,
+                        'days_with_logs_avg' => number_format((float)$value, 2),
+                        'delay_avg',
+                        'quiz_avg_score',
+                        'quiz_drop_pct' => number_format((float)$value, 1),
+                        'course_progress' => (string)(int)round(((float)$value) * 100),
+                        default => is_scalar($value) ? (string)$value : '',
+                    };
+
+                    $stringkey = 'factor_' . $feature;
+                    $label = get_string_manager()->string_exists($stringkey, 'local_early_warning')
+                        ? get_string($stringkey, 'local_early_warning', $formattedvalue)
+                        : "{$feature}: {$formattedvalue}";
+
+                    $reasons[] = (object)[
+                        'feature' => $feature,
+                        'is_risk_increasing' => ($shap > 0),
+                        'text' => $label,
+                        'is_primary' => empty($reasons),
+                    ];
+                }
+            }
+        }
+
+        if (empty($reasons) && $topexplanations !== null && trim($topexplanations) !== '') {
+            $lines = preg_split('/\r\n|\r|\n/', $topexplanations) ?: [];
+            foreach ($lines as $line) {
+                $clean = trim(preg_replace('/^\s*[-•*]\s*/u', '', $line) ?? '');
+                if ($clean === '') {
+                    continue;
+                }
+                if (!$canseeqgrades && preg_match('/\bquiz\b|\bscore\b|\bgrade\b/i', $clean)) {
+                    $redacted = true;
+                    continue;
+                }
+                // Strip any trailing "(increases/reduces risk (SHAP +0.123))" technical suffix for students.
+                $clean = trim(preg_replace('/\s*\((?:increases|reduces)\s+risk\s+\(SHAP\s+[^)]+\)\)\s*$/i', '', $clean) ?? $clean);
+                $reasons[] = (object)[
+                    'feature' => '',
+                    'is_risk_increasing' => false,
+                    'text' => $clean,
+                    'is_primary' => empty($reasons),
+                ];
+                if (count($reasons) >= 3) {
+                    break;
+                }
+            }
+        }
+
+        return [
+            'reasons' => $reasons,
+            'has_redacted_hidden_factor' => $redacted,
+        ];
+    }
+
+    /**
+     * Build the privacy-filtered Early Warning dataset strictly for a single student.
+     *
+     * @param \stdClass $course Course record.
+     * @param \context_course $context Course context.
+     * @param int $userid Authenticated student's user ID ($USER->id).
+     * @return \stdClass
+     */
+    public static function get_student_dashboard_data(
+        \stdClass $course,
+        \context_course $context,
+        int $userid
+    ): \stdClass {
+        global $DB;
+
+        $courseid = (int)$course->id;
+        $config = risk_manager::get_course_config($courseid);
+        $user = $DB->get_record('user', ['id' => $userid, 'deleted' => 0], '*', MUST_EXIST);
+
+        $sql = "SELECT i.id AS insight_id,
+                       i.snapshot_id,
+                       i.user_id,
+                       i.course_id,
+                       i.risk_level,
+                       i.risk_score,
+                       i.top_explanations,
+                       i.shap_values,
+                       i.evaluated_at,
+                       s.current_week,
+                       s.total_weeks,
+                       s.max_consecutive_days_without_access,
+                       s.days_with_logs_avg,
+                       s.missed_assigns,
+                       s.delay_avg,
+                       s.quiz_avg_score
+                  FROM {local_early_warning_insights} i
+             LEFT JOIN {local_early_warning_snapshots} s
+                    ON s.id = i.snapshot_id
+                   AND s.user_id = i.user_id
+                   AND s.course_id = i.course_id
+                 WHERE i.course_id = :ew_courseid
+                   AND i.user_id = :ew_userid
+              ORDER BY i.evaluated_at DESC, i.id DESC";
+        $records = $DB->get_records_sql($sql, ['ew_courseid' => $courseid, 'ew_userid' => $userid], 0, 1);
+        $record = !empty($records) ? reset($records) : null;
+
+        $canseeqgrades = self::can_show_quiz_grades($course, $userid);
+        $assignsummary = self::get_student_assignment_summary($course, $userid);
+
+        // Compute anonymous cohort median inactivity ONLY when >= 5 students are evaluated.
+        $alllatest = self::fetch_latest_insights($courseid, $context);
+        $cohortmedian = null;
+        if (count($alllatest) >= 5) {
+            $invals = [];
+            foreach ($alllatest as $row) {
+                if ($row->snapshot_id !== null && $row->max_consecutive_days_without_access !== null) {
+                    $invals[] = (int)$row->max_consecutive_days_without_access;
+                }
+            }
+            $stats = self::compute_inactivity_stats($invals);
+            if ($stats['has_data']) {
+                $cohortmedian = $stats['median'];
+            }
+        }
+
+        $totalweeks = max(1, (int)($record->total_weeks ?? ($config->total_weeks ?? 15)));
+        $currentweek = $record && $record->current_week !== null ? (int)$record->current_week : 0;
+        $progresspct = ($record && $currentweek > 0)
+            ? (int)min(100, max(0, round(($currentweek / $totalweeks) * 100)))
+            : 0;
+
+        $riskmeta = $record
+            ? self::map_risk_level((string)$record->risk_level)
+            : self::map_risk_level('');
+        $riskscore = $record ? max(0.0, min(1.0, (float)$record->risk_score)) : 0.0;
+
+        $parsedreasons = $record
+            ? self::parse_student_reasons($record->shap_values ?? null, $record->top_explanations ?? null, $canseeqgrades)
+            : ['reasons' => [], 'has_redacted_hidden_factor' => false];
+
+        $idnumber = trim((string)($user->idnumber ?? ''));
+        $identifier = $idnumber !== '' ? $idnumber : (string)$user->username;
+
+        // Strictly omit quiz average when any graded quiz is hidden from the student.
+        $quizavg = ($canseeqgrades && $record && $record->quiz_avg_score !== null)
+            ? round((float)$record->quiz_avg_score, 1)
+            : null;
+
+        return (object)[
+            'course_id' => $courseid,
+            'course_fullname' => (string)$course->fullname,
+            'course_shortname' => (string)$course->shortname,
+            'can_show_grades_link' => !empty($course->showgrades),
+            'has_evaluation' => ($record !== null),
+            'user' => (object)[
+                'fullname' => fullname($user),
+                'identifier' => $identifier,
+                'initials' => self::compute_initials((string)$user->firstname, (string)$user->lastname, (string)$user->username),
+            ],
+            'timeline' => (object)[
+                'current_week' => $currentweek,
+                'total_weeks' => $totalweeks,
+                'progress_pct' => $progresspct,
+            ],
+            'risk' => (object)[
+                'level' => $record ? (string)$record->risk_level : '',
+                'key' => $riskmeta['key'],
+                'badge_label' => $riskmeta['badge_label'],
+                'pill_class' => $riskmeta['pill_class'],
+                'avatar_class' => $riskmeta['avatar_class'],
+                'pct' => (int)round($riskscore * 100),
+            ],
+            'kpis' => (object)[
+                'days_inactive' => ($record && $record->max_consecutive_days_without_access !== null)
+                    ? (int)$record->max_consecutive_days_without_access
+                    : null,
+                'cohort_median' => $cohortmedian,
+                'assignments_done' => $assignsummary['done'],
+                'assignments_total' => $assignsummary['total'],
+                'next_due' => $assignsummary['next_due'],
+                'can_show_quiz_grades' => $canseeqgrades,
+                'quiz_avg' => $quizavg,
+            ],
+            'reasons' => $parsedreasons['reasons'],
+            'has_redacted_hidden_factor' => $parsedreasons['has_redacted_hidden_factor'],
+        ];
+    }
 }

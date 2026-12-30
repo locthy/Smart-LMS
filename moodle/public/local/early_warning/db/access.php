@@ -37,6 +37,16 @@ $capabilities = [
         ],
     ],
 
+    // Allows students to view their own early warning status and privacy-filtered diagnostics.
+    'local/early_warning:viewown' => [
+        'riskbitmask' => RISK_PERSONAL,
+        'captype' => 'read',
+        'contextlevel' => CONTEXT_COURSE,
+        'archetypes' => [
+            'student' => CAP_ALLOW,
+        ],
+    ],
+
     // Allows editing teachers to configure early warning thresholds and rules for courses.
     'local/early_warning:configure' => [
         'riskbitmask' => RISK_CONFIG,

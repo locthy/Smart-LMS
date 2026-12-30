@@ -1,0 +1,210 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_early_warning/student_dashboard
+
+    Student Early Warning Dashboard matching report/images/User_interface/Early_warning_student.png.
+    Strictly scoped to the current logged-in student with hidden quiz grades redacted.
+}}
+<div class="local-ew-page" id="local-ew-student-dashboard-{{uniqid}}">
+    {{#courseshortname}}
+        <p class="local-ew-course-subtitle mb-3">{{courseshortname}}</p>
+    {{/courseshortname}}
+
+    {{! Evaluation Timeline bar }}
+    <div class="local-ew-card local-ew-toolbar mb-4">
+        <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+            <div class="d-flex align-items-center gap-2">
+                <span class="local-ew-micro-label">{{#str}}timeline_label, local_early_warning{{/str}}</span>
+                <span class="local-ew-week-badge">{{timeline.badge}}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-grow-1 local-ew-student-timeline-track">
+                <span class="local-ew-timeline-bound">{{#str}}timeline_start, local_early_warning{{/str}}</span>
+                <div class="local-ew-timeline-track flex-grow-1"
+                     role="progressbar"
+                     aria-label="{{timeline.arialabel}}"
+                     aria-valuenow="{{timeline.progresspct}}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                    <div class="local-ew-timeline-fill" style="width: {{timeline.progresspct}}%;"></div>
+                </div>
+                <span class="local-ew-timeline-bound">{{timeline.endlabel}}</span>
+            </div>
+        </div>
+    </div>
+
+    {{#hasevaluation}}
+        {{! 4 KPI cards matching Early_warning_student.png }}
+        <div class="local-ew-student-kpi-grid mb-4">
+            <div class="local-ew-card local-ew-kpi-card local-ew-student-risk-card {{risk.cardclass}}">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                            <span class="local-ew-micro-label">{{#str}}student_risk_status_label, local_early_warning{{/str}}</span>
+                            <span class="local-ew-student-pill {{risk.pillclass}}">{{risk.statusbadge}}</span>
+                        </div>
+                        <div class="local-ew-kpi-value">{{risk.title}}</div>
+                        <div class="local-ew-kpi-sub">{{risk.sub}}</div>
+                    </div>
+                    <div class="local-ew-student-kpi-icon {{risk.pillclass}}" aria-hidden="true">
+                        <i class="icon fa fa-exclamation-triangle fa-fw"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="local-ew-card local-ew-kpi-card">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="local-ew-micro-label mb-1">{{#str}}student_kpi_days_inactive, local_early_warning{{/str}}</div>
+                        <div class="local-ew-kpi-value">
+                            {{#kpis.hasdaysinactive}}{{kpis.daysinactive}} <span class="local-ew-kpi-unit">{{#str}}kpi_avg_max_inactivity_unit, local_early_warning{{/str}}</span>{{/kpis.hasdaysinactive}}
+                            {{^kpis.hasdaysinactive}}{{#str}}kpi_value_unavailable, local_early_warning{{/str}}{{/kpis.hasdaysinactive}}
+                        </div>
+                        <div class="local-ew-kpi-sub">{{kpis.cohortmedian}}</div>
+                    </div>
+                    <div class="local-ew-student-kpi-icon is-neutral" aria-hidden="true">
+                        <i class="icon fa fa-clock-o fa-fw"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="local-ew-card local-ew-kpi-card">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="local-ew-micro-label mb-1">{{#str}}student_kpi_assignments, local_early_warning{{/str}}</div>
+                        <div class="local-ew-kpi-value">{{kpis.assignmentsof}}</div>
+                        <div class="local-ew-kpi-sub">{{kpis.nextduetext}}</div>
+                    </div>
+                    <div class="local-ew-student-kpi-icon is-blue" aria-hidden="true">
+                        <i class="icon fa fa-check-square-o fa-fw"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="local-ew-card local-ew-kpi-card">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="local-ew-micro-label mb-1">{{#str}}student_kpi_quiz_avg, local_early_warning{{/str}}</div>
+                        <div class="local-ew-kpi-value">{{kpis.quizavg}}</div>
+                        <div class="local-ew-kpi-sub">{{kpis.quizsub}}</div>
+                    </div>
+                    <div class="local-ew-student-kpi-icon {{#kpis.hasquizavg}}is-med{{/kpis.hasquizavg}}{{^kpis.hasquizavg}}is-neutral{{/kpis.hasquizavg}}" aria-hidden="true">
+                        <i class="icon fa {{#kpis.hasquizavg}}fa-line-chart{{/kpis.hasquizavg}}{{^kpis.hasquizavg}}fa-lock{{/kpis.hasquizavg}} fa-fw"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{! Confidential Student Diagnostics Panel }}
+        <div class="local-ew-card local-ew-roster-card">
+            <div class="local-ew-student-panel-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <h2 class="local-ew-student-panel-title">{{#str}}student_panel_title, local_early_warning{{/str}}</h2>
+                    <span class="local-ew-week-badge local-ew-student-badge-pill">{{#str}}student_confidential_badge, local_early_warning{{/str}}</span>
+                </div>
+                <span class="local-ew-kpi-sub">{{evalasof}}</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table local-ew-student-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>{{#str}}col_student, local_early_warning{{/str}}</th>
+                            <th>{{#str}}col_risk_level, local_early_warning{{/str}}</th>
+                            <th>{{#str}}student_col_reasons, local_early_warning{{/str}}</th>
+                            <th class="text-end">{{#str}}col_actions, local_early_warning{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="local-ew-avatar {{risk.avatarclass}}" aria-hidden="true">{{user.initials}}</span>
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                                            <span class="local-ew-student-name">{{user.fullname}}</span>
+                                            <span class="local-ew-week-badge local-ew-student-badge-pill">{{#str}}student_current_user_badge, local_early_warning{{/str}}</span>
+                                        </div>
+                                        <div class="local-ew-student-id">{{user.identifier}}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column align-items-start gap-1">
+                                    <span class="local-ew-student-pill {{risk.pillclass}}">
+                                        <span class="local-ew-student-pill-dot" aria-hidden="true"></span>
+                                        {{risk.badge}}
+                                    </span>
+                                    <span class="local-ew-student-pill {{risk.pillclass}}">{{risk.statusbadge}}</span>
+                                </div>
+                            </td>
+                            <td>
+                                {{#hasreasons}}
+                                    <ul class="local-ew-student-reasons">
+                                        {{#reasons}}
+                                            <li class="{{#isprimary}}is-primary{{/isprimary}} {{#isriskincreasing}}is-risk-up{{/isriskincreasing}}">{{text}}</li>
+                                        {{/reasons}}
+                                    </ul>
+                                {{/hasreasons}}
+                                {{^hasreasons}}
+                                    {{^hasredactedhidden}}
+                                        <span class="local-ew-kpi-sub">{{#str}}no_reasons, local_early_warning{{/str}}</span>
+                                    {{/hasredactedhidden}}
+                                {{/hasreasons}}
+                                {{#hasredactedhidden}}
+                                    <div class="small text-muted mt-1">
+                                        <i class="icon fa fa-lock fa-fw" aria-hidden="true"></i>
+                                        {{#str}}student_factor_hidden_note, local_early_warning{{/str}}
+                                    </div>
+                                {{/hasredactedhidden}}
+                            </td>
+                            <td class="text-end">
+                                <a href="{{reviewurl}}" class="btn btn-sm local-ew-student-review-btn">
+                                    {{#str}}student_btn_review_progress, local_early_warning{{/str}}
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="local-ew-student-next-steps d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                <div class="small">
+                    <i class="icon fa fa-info-circle fa-fw mr-1" aria-hidden="true"></i>
+                    <strong>{{#str}}student_next_steps_label, local_early_warning{{/str}}</strong>
+                    {{nextsteps}}
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{forumurl}}" class="btn btn-sm local-ew-student-forum-btn">
+                        {{#str}}student_btn_course_forum, local_early_warning{{/str}}
+                    </a>
+                    <a href="{{messageurl}}" class="btn btn-primary btn-sm local-ew-student-msg-btn">
+                        {{#str}}student_btn_message_instructor, local_early_warning{{/str}}
+                    </a>
+                </div>
+            </div>
+        </div>
+    {{/hasevaluation}}
+
+    {{^hasevaluation}}
+        <div class="local-ew-card local-ew-empty-state text-center py-5">
+            <i class="icon fa fa-bar-chart fa-2x text-muted mb-3" aria-hidden="true"></i>
+            <h2 class="local-ew-section-title mb-2">{{#str}}student_empty_title, local_early_warning{{/str}}</h2>
+            <p class="local-ew-kpi-sub mb-0">{{#str}}student_empty_description, local_early_warning{{/str}}</p>
+        </div>
+    {{/hasevaluation}}
+</div>

@@ -26,6 +26,7 @@ require_once(__DIR__ . '/../../config.php');
 
 use local_early_warning\dashboard_manager;
 use local_early_warning\output\lecturer_dashboard;
+use local_early_warning\output\student_dashboard;
 
 $courseid = required_param('courseid', PARAM_INT);
 $risk = optional_param('risk', dashboard_manager::FILTER_ALL, PARAM_ALPHA);
@@ -40,7 +41,38 @@ $course = get_course($courseid);
 require_login($course);
 
 $context = context_course::instance($course->id);
-require_capability('local/early_warning:view', $context);
+$canviewlecturer = has_capability('local/early_warning:view', $context);
+$canviewown = has_capability('local/early_warning:viewown', $context);
+if (!$canviewlecturer && !$canviewown) {
+    require_capability('local/early_warning:view', $context);
+}
+
+$PAGE->set_context($context);
+$PAGE->set_pagelayout('incourse');
+$PAGE->set_title(
+    format_string($course->shortname, true, ['context' => $context])
+    . ': '
+    . get_string('dashboard_title', 'local_early_warning')
+);
+$PAGE->set_heading(format_string($course->fullname, true, ['context' => $context]));
+$PAGE->add_body_class('local-ew-page-body');
+
+// Student view: strictly scoped to the logged-in user ($USER->id) with grade-visibility guards.
+if (!$canviewlecturer) {
+    $pageurl = new moodle_url('/local/early_warning/index.php', ['courseid' => $course->id]);
+    $PAGE->set_url($pageurl);
+
+    $studentdata = dashboard_manager::get_student_dashboard_data($course, $context, (int)$USER->id);
+    $renderable = new student_dashboard($studentdata, $context, $course);
+
+    echo $OUTPUT->header();
+    echo $OUTPUT->render_from_template(
+        'local_early_warning/student_dashboard',
+        $renderable->export_for_template($OUTPUT)
+    );
+    echo $OUTPUT->footer();
+    exit;
+}
 
 $normalizedrisk = dashboard_manager::normalize_filter($risk);
 $cleansearch = trim($search);
@@ -59,15 +91,6 @@ if ($currentpage > 1) {
 
 $pageurl = new moodle_url('/local/early_warning/index.php', $urlparams);
 $PAGE->set_url($pageurl);
-$PAGE->set_context($context);
-$PAGE->set_pagelayout('incourse');
-$PAGE->set_title(
-    format_string($course->shortname, true, ['context' => $context])
-    . ': '
-    . get_string('dashboard_title', 'local_early_warning')
-);
-$PAGE->set_heading(format_string($course->fullname, true, ['context' => $context]));
-$PAGE->add_body_class('local-ew-page-body');
 
 $dashboarddata = dashboard_manager::get_course_dashboard_data(
     $course,
