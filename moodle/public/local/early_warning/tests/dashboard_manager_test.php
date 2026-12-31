@@ -300,6 +300,12 @@ final class dashboard_manager_test extends \advanced_testcase {
         $this->assertTrue($reasons[0]->is_risk_increasing);
         $this->assertFalse($reasons[2]->is_risk_increasing);
         $this->assertStringContainsString('14', $reasons[0]->text);
+        $this->assertStringContainsString('high impact, increases risk', $reasons[0]->text);
+        $this->assertStringContainsString('medium impact, increases risk', $reasons[1]->text);
+        $this->assertStringContainsString('low impact, reduces risk', $reasons[2]->text);
+        $this->assertStringNotContainsString('SHAP', $reasons[0]->text);
+        $this->assertStringContainsString('SHAP contribution +1.235', $reasons[0]->tooltip);
+        $this->assertStringContainsString('SHAP contribution -0.321', $reasons[2]->tooltip);
 
         // Malformed JSON falls back to plain-text top_explanations.
         $fallback = dashboard_manager::parse_reasons('{bad-json', "- Reason one\n- Reason two\n- Reason three\n- Reason four");
