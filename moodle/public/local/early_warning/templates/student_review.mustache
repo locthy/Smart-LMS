@@ -1,0 +1,213 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+}}
+{{!
+    @template local_early_warning/student_review
+
+    Detailed student risk review page for lecturers (FR-RISK-06).
+}}
+<div class="local-ew-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a href="{{backurl}}" class="btn btn-sm local-ew-btn-outline">
+            <i class="icon fa fa-arrow-left fa-fw me-1" aria-hidden="true"></i>
+            {{#str}}btn_back_dashboard, local_early_warning{{/str}}
+        </a>
+        {{#canmanage}}
+            <a href="{{interveneurl}}" class="btn btn-sm local-ew-btn-primary">
+                <i class="icon fa fa-paper-plane fa-fw me-1" aria-hidden="true"></i>
+                {{#str}}btn_intervene, local_early_warning{{/str}}
+            </a>
+        {{/canmanage}}
+    </div>
+
+    {{! Student Identity Banner }}
+    <div class="local-ew-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="local-ew-avatar local-ew-avatar-lg {{student.avatarclass}}" aria-hidden="true">{{student.initials}}</span>
+                <div>
+                    <h2 class="local-ew-roster-title mb-1">{{student.fullname}}</h2>
+                    <div class="local-ew-student-id">{{student.identifier}} &middot; {{courseshortname}}</div>
+                </div>
+            </div>
+            <span class="local-ew-pill {{student.pillclass}}">
+                <span class="local-ew-pill-dot" aria-hidden="true"></span>
+                {{student.riskbadge}}
+            </span>
+        </div>
+    </div>
+
+    {{! 4 KPI Comparison Cards }}
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="local-ew-kpi-card">
+                <div class="local-ew-micro-label">{{#str}}review_kpi_current_risk, local_early_warning{{/str}}</div>
+                <div class="local-ew-kpi-value mt-2">{{kpis.riskpct}}</div>
+                <div class="local-ew-kpi-sub mt-1">{{kpis.risksub}}</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="local-ew-kpi-card">
+                <div class="local-ew-micro-label">{{#str}}student_kpi_days_inactive, local_early_warning{{/str}}</div>
+                <div class="local-ew-kpi-value mt-2">{{kpis.inactivity}} <span class="local-ew-kpi-unit">{{#str}}kpi_avg_max_inactivity_unit, local_early_warning{{/str}}</span></div>
+                <div class="local-ew-kpi-sub mt-1">{{kpis.inactivitysub}}</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="local-ew-kpi-card">
+                <div class="local-ew-micro-label">{{#str}}review_kpi_missed_assigns, local_early_warning{{/str}}</div>
+                <div class="local-ew-kpi-value mt-2">{{kpis.missed}}</div>
+                <div class="local-ew-kpi-sub mt-1">{{kpis.missedsub}}</div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-lg-3">
+            <div class="local-ew-kpi-card">
+                <div class="local-ew-micro-label">{{#str}}student_kpi_quiz_avg, local_early_warning{{/str}}</div>
+                <div class="local-ew-kpi-value mt-2">{{kpis.quizavg}}</div>
+                <div class="local-ew-kpi-sub mt-1">{{kpis.quizsub}}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        {{! Key Contributing Factors }}
+        <div class="col-12 col-lg-5">
+            <div class="local-ew-card h-100">
+                <div class="local-ew-roster-header">
+                    <h3 class="local-ew-roster-title mb-0">{{#str}}col_key_reasons, local_early_warning{{/str}}</h3>
+                </div>
+                <div class="p-4">
+                    {{#hasreasons}}
+                        <ul class="local-ew-reasons-list list-unstyled mb-0">
+                            {{#reasons}}
+                                <li class="local-ew-reason-item {{#isprimary}}is-primary{{/isprimary}} {{#isriskincreasing}}is-risk-up{{/isriskincreasing}}"
+                                    {{#tooltip}}title="{{tooltip}}"{{/tooltip}}>
+                                    {{text}}
+                                </li>
+                            {{/reasons}}
+                        </ul>
+                    {{/hasreasons}}
+                    {{^hasreasons}}
+                        <span class="local-ew-no-reasons">{{#str}}no_reasons, local_early_warning{{/str}}</span>
+                    {{/hasreasons}}
+                </div>
+            </div>
+        </div>
+
+        {{! Weekly Risk Trend Bar Chart }}
+        <div class="col-12 col-lg-7">
+            <div class="local-ew-card h-100">
+                <div class="local-ew-roster-header">
+                    <h3 class="local-ew-roster-title mb-0">{{#str}}review_trend_title, local_early_warning{{/str}}</h3>
+                </div>
+                <div class="p-4">
+                    {{#hashistory}}
+                        <div class="local-ew-trend-bars" role="img" aria-label="{{#str}}review_trend_title, local_early_warning{{/str}}">
+                            {{#history}}
+                                <div class="local-ew-trend-col">
+                                    <span class="local-ew-trend-pct">{{riskpct}}%</span>
+                                    <div class="local-ew-trend-track">
+                                        <div class="local-ew-trend-fill {{pillclass}}" style="height: {{barheightpct}}%;"></div>
+                                    </div>
+                                    <span class="local-ew-trend-week">{{weeklabel}}</span>
+                                </div>
+                            {{/history}}
+                        </div>
+                    {{/hashistory}}
+                    {{^hashistory}}
+                        <span class="local-ew-no-reasons">{{#str}}review_no_evaluation, local_early_warning{{/str}}</span>
+                    {{/hashistory}}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {{! Weekly Evaluation History Table }}
+    <div class="local-ew-card overflow-hidden mb-4">
+        <div class="local-ew-roster-header">
+            <h3 class="local-ew-roster-title mb-0">{{#str}}review_history_title, local_early_warning{{/str}}</h3>
+        </div>
+        {{#hashistory}}
+            <div class="table-responsive">
+                <table class="table align-middle local-ew-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>{{#str}}review_col_week, local_early_warning{{/str}}</th>
+                            <th title="{{#str}}col_risk_level_tooltip, local_early_warning{{/str}}">{{#str}}col_risk_level, local_early_warning{{/str}}</th>
+                            <th>{{#str}}review_col_inactivity, local_early_warning{{/str}}</th>
+                            <th>{{#str}}review_col_active_avg, local_early_warning{{/str}}</th>
+                            <th>{{#str}}review_col_missed, local_early_warning{{/str}}</th>
+                            <th>{{#str}}student_kpi_quiz_avg, local_early_warning{{/str}}</th>
+                            <th class="text-end">{{#str}}review_col_evaluated_at, local_early_warning{{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#history}}
+                            <tr>
+                                <td class="fw-semibold">{{weeklabel}}</td>
+                                <td>
+                                    <span class="local-ew-pill {{pillclass}}">
+                                        <span class="local-ew-pill-dot" aria-hidden="true"></span>
+                                        {{riskbadge}}
+                                    </span>
+                                </td>
+                                <td>{{inactivity}}</td>
+                                <td>{{activeavg}}</td>
+                                <td>{{missed}}</td>
+                                <td>{{quizavg}}</td>
+                                <td class="text-end local-ew-student-id">{{evaluateddate}}</td>
+                            </tr>
+                        {{/history}}
+                    </tbody>
+                </table>
+            </div>
+        {{/hashistory}}
+        {{^hashistory}}
+            <div class="p-4 local-ew-no-reasons">{{#str}}review_no_evaluation, local_early_warning{{/str}}</div>
+        {{/hashistory}}
+    </div>
+
+    {{! Intervention History Log }}
+    <div class="local-ew-card overflow-hidden">
+        <div class="local-ew-roster-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h3 class="local-ew-roster-title mb-0">{{#str}}review_interventions_title, local_early_warning{{/str}}</h3>
+            {{#canmanage}}
+                <a href="{{interveneurl}}" class="btn btn-sm local-ew-btn-outline">
+                    <i class="icon fa fa-plus fa-fw me-1" aria-hidden="true"></i>
+                    {{#str}}review_send_new_intervention, local_early_warning{{/str}}
+                </a>
+            {{/canmanage}}
+        </div>
+        <div class="p-4">
+            {{#hasinterventions}}
+                <div class="d-flex flex-column gap-3">
+                    {{#interventions}}
+                        <div class="local-ew-iv-item">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <strong>{{subject}}</strong>
+                                    <span class="local-ew-pill {{statusclass}}">{{statuslabel}}</span>
+                                </div>
+                                <span class="local-ew-student-id">{{sendername}} &middot; {{sentdate}} &middot; Risk {{riskpct}}</span>
+                            </div>
+                            <div class="local-ew-iv-body">{{body}}</div>
+                            {{#hasnote}}
+                                <div class="local-ew-iv-note mt-2">
+                                    <strong>{{#str}}intervene_private_note_label, local_early_warning{{/str}}:</strong> {{note}}
+                                </div>
+                            {{/hasnote}}
+                        </div>
+                    {{/interventions}}
+                </div>
+            {{/hasinterventions}}
+            {{^hasinterventions}}
+                <span class="local-ew-no-reasons">{{#str}}review_no_interventions, local_early_warning{{/str}}</span>
+            {{/hasinterventions}}
+        </div>
+    </div>
+</div>

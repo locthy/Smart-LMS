@@ -1,0 +1,76 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+}}
+{{!
+    @template local_early_warning/course_settings
+
+    Course-level Early Warning threshold rules form (FR-RISK-02).
+}}
+<div class="local-ew-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a href="{{backurl}}" class="btn btn-sm local-ew-btn-outline">
+            <i class="icon fa fa-arrow-left fa-fw me-1" aria-hidden="true"></i>
+            {{#str}}btn_back_dashboard, local_early_warning{{/str}}
+        </a>
+        {{#hasupdatedat}}
+            <span class="local-ew-student-id">{{#str}}settings_last_updated, local_early_warning, {{updatedat}}{{/str}}</span>
+        {{/hasupdatedat}}
+    </div>
+
+    <div class="local-ew-card overflow-hidden">
+        <div class="local-ew-roster-header">
+            <h2 class="local-ew-roster-title mb-0">{{#str}}settings_page_title, local_early_warning{{/str}}</h2>
+            <p class="local-ew-student-id mb-0 mt-1">{{#str}}settings_page_subtitle, local_early_warning{{/str}}</p>
+        </div>
+
+        <form method="post" action="{{formaction}}" class="p-4">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="saveconfig" value="1">
+
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-md-6">
+                    <label for="ew-total-weeks" class="form-label fw-semibold">{{#str}}settings_total_weeks, local_early_warning{{/str}}</label>
+                    <input type="number" id="ew-total-weeks" name="total_weeks" class="form-control" min="1" max="52" value="{{totalweeks}}" required>
+                    <div class="form-text">{{#str}}settings_total_weeks_help, local_early_warning{{/str}}</div>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="ew-risk-threshold" class="form-label fw-semibold">{{#str}}settings_risk_threshold, local_early_warning{{/str}}</label>
+                    <input type="number" id="ew-risk-threshold" name="risk_threshold_pct" class="form-control" min="10" max="95" value="{{riskthresholdpct}}" required>
+                    <div class="form-text">{{#str}}settings_risk_threshold_help, local_early_warning{{/str}}</div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="ew-inactivity" class="form-label fw-semibold">{{#str}}settings_inactivity_days, local_early_warning{{/str}}</label>
+                    <input type="number" id="ew-inactivity" name="inactivity_days_threshold" class="form-control" min="1" max="180" value="{{inactivitydays}}" required>
+                    <div class="form-text">{{#str}}settings_inactivity_days_help, local_early_warning{{/str}}</div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="ew-missed" class="form-label fw-semibold">{{#str}}settings_missed_assigns, local_early_warning{{/str}}</label>
+                    <input type="number" id="ew-missed" name="missed_assign_threshold" class="form-control" min="1" max="50" value="{{missedassigns}}" required>
+                    <div class="form-text">{{#str}}settings_missed_assigns_help, local_early_warning{{/str}}</div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label for="ew-quiz-drop" class="form-label fw-semibold">{{#str}}settings_quiz_drop, local_early_warning{{/str}}</label>
+                    <input type="number" id="ew-quiz-drop" name="quiz_drop_pct_threshold" class="form-control" min="1" max="100" step="0.5" value="{{quizdroppct}}" required>
+                    <div class="form-text">{{#str}}settings_quiz_drop_help, local_early_warning{{/str}}</div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+                <a href="{{backurl}}" class="btn local-ew-btn-outline">{{#str}}btn_cancel, local_early_warning{{/str}}</a>
+                <button type="submit" class="btn local-ew-btn-primary">
+                    <i class="icon fa fa-save fa-fw me-1" aria-hidden="true"></i>
+                    {{#str}}settings_save_btn, local_early_warning{{/str}}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
