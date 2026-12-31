@@ -141,10 +141,10 @@
     {{! Three real KPI cards: Total Enrolled, High Risk, Avg Max Inactivity }}
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-4">
-            <div class="local-ew-kpi-card d-flex justify-content-between align-items-start gap-3">
+            <div class="local-ew-kpi-card d-flex justify-content-between align-items-center gap-3">
                 <div>
                     <div class="local-ew-micro-label">{{#str}}kpi_total_enrolled, local_early_warning{{/str}}</div>
-                    <div class="local-ew-kpi-value mt-2">{{kpis.totalenrolled}}</div>
+                    <div class="local-ew-kpi-value mt-2">{{kpis.totalenrolled}} <span class="local-ew-kpi-unit">{{#str}}kpi_students_unit, local_early_warning{{/str}}</span></div>
                     <div class="local-ew-kpi-sub mt-1">{{#str}}kpi_total_enrolled_sub, local_early_warning{{/str}}</div>
                 </div>
                 <span class="local-ew-icon-circle is-blue" aria-hidden="true">
@@ -154,13 +154,13 @@
         </div>
 
         <div class="col-12 col-md-4">
-            <div class="local-ew-kpi-card is-high d-flex justify-content-between align-items-start gap-3">
+            <div class="local-ew-kpi-card is-high d-flex justify-content-between align-items-center gap-3">
                 <div>
                     <div class="d-flex align-items-center flex-wrap gap-2">
                         <span class="local-ew-micro-label is-high">{{#str}}kpi_high_risk, local_early_warning{{/str}}</span>
                         <span class="local-ew-mini-pill is-high">{{kpis.highriskpct}}</span>
                     </div>
-                    <div class="local-ew-kpi-value is-high mt-2">{{kpis.highriskcount}}</div>
+                    <div class="local-ew-kpi-value is-high mt-2">{{kpis.highriskcount}} <span class="local-ew-kpi-unit">{{#str}}kpi_students_unit, local_early_warning{{/str}}</span></div>
                     <div class="local-ew-kpi-sub is-high mt-1">{{#str}}kpi_high_risk_sub, local_early_warning{{/str}}</div>
                 </div>
                 <span class="local-ew-icon-circle is-high" aria-hidden="true">
@@ -170,7 +170,7 @@
         </div>
 
         <div class="col-12 col-md-4">
-            <div class="local-ew-kpi-card d-flex justify-content-between align-items-start gap-3"
+            <div class="local-ew-kpi-card d-flex justify-content-between align-items-center gap-3"
                  title="{{#str}}kpi_avg_max_inactivity_tooltip, local_early_warning{{/str}}">
                 <div>
                     <div class="d-flex align-items-center gap-1">
@@ -204,7 +204,16 @@
                 <i class="icon fa fa-bar-chart fa-fw m-0"></i>
             </span>
             <h2 class="local-ew-empty-title">{{#str}}empty_title, local_early_warning{{/str}}</h2>
-            <p class="local-ew-empty-desc mb-0">{{#str}}empty_description, local_early_warning{{/str}}</p>
+            <p class="local-ew-empty-desc mb-3">{{#str}}empty_description, local_early_warning{{/str}}</p>
+            {{#canmanage}}
+                <form method="post" action="{{evaluateurl}}" class="d-inline">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <button type="submit" class="btn btn-sm local-ew-btn-primary">
+                        <i class="icon fa fa-refresh fa-fw me-1" aria-hidden="true"></i>
+                        {{#str}}btn_refresh_eval, local_early_warning{{/str}}
+                    </button>
+                </form>
+            {{/canmanage}}
         </div>
     {{/hasevaluations}}
 
@@ -244,14 +253,27 @@
                         {{/hassearch}}
                     </form>
 
-                    <button type="button"
-                            class="btn btn-sm local-ew-btn-outline local-ew-btn-disabled"
-                            disabled
-                            aria-disabled="true"
-                            title="{{#str}}tooltip_export_unavailable, local_early_warning{{/str}}">
+                    {{#canmanage}}
+                        <form method="post" action="{{evaluateurl}}" class="d-inline">
+                            <input type="hidden" name="sesskey" value="{{sesskey}}">
+                            <button type="submit" class="btn btn-sm local-ew-btn-outline">
+                                <i class="icon fa fa-refresh fa-fw me-1" aria-hidden="true"></i>
+                                {{#str}}btn_refresh_eval, local_early_warning{{/str}}
+                            </button>
+                        </form>
+                    {{/canmanage}}
+
+                    {{#canconfigure}}
+                        <a href="{{settingsurl}}" class="btn btn-sm local-ew-btn-outline">
+                            <i class="icon fa fa-cog fa-fw me-1" aria-hidden="true"></i>
+                            {{#str}}btn_settings, local_early_warning{{/str}}
+                        </a>
+                    {{/canconfigure}}
+
+                    <a href="{{exporturl}}" class="btn btn-sm local-ew-btn-outline">
                         <i class="icon fa fa-download fa-fw me-1" aria-hidden="true"></i>
                         {{#str}}btn_export, local_early_warning{{/str}}
-                    </button>
+                    </a>
                 </div>
             </div>
 
@@ -271,7 +293,11 @@
                         <thead>
                             <tr>
                                 <th scope="col">{{#str}}col_student, local_early_warning{{/str}}</th>
-                                <th scope="col">{{#str}}col_risk_level, local_early_warning{{/str}}</th>
+                                <th scope="col" title="{{#str}}col_risk_level_tooltip, local_early_warning{{/str}}">
+                                    {{#str}}col_risk_level, local_early_warning{{/str}}
+                                    <i class="icon fa fa-info-circle fa-fw local-ew-info-icon ms-1"
+                                       aria-label="{{#str}}col_risk_level_tooltip, local_early_warning{{/str}}"></i>
+                                </th>
                                 <th scope="col">{{#str}}col_key_reasons, local_early_warning{{/str}}</th>
                                 <th scope="col" class="text-end">{{#str}}col_actions, local_early_warning{{/str}}</th>
                             </tr>
@@ -289,16 +315,24 @@
                                         </div>
                                     </td>
                                     <td>
-                                        <span class="local-ew-pill {{pillclass}}">
-                                            <span class="local-ew-pill-dot" aria-hidden="true"></span>
-                                            {{riskbadge}}
-                                        </span>
+                                        <div class="d-flex flex-column align-items-start gap-1">
+                                            <span class="local-ew-pill {{pillclass}}">
+                                                <span class="local-ew-pill-dot" aria-hidden="true"></span>
+                                                {{riskbadge}}
+                                            </span>
+                                            {{#hascontacted}}
+                                                <span class="local-ew-contacted-badge" title="{{contactedtooltip}}">
+                                                    <i class="icon fa fa-check fa-fw me-1" aria-hidden="true"></i>{{contactedlabel}}
+                                                </span>
+                                            {{/hascontacted}}
+                                        </div>
                                     </td>
                                     <td>
                                         {{#hasreasons}}
                                             <ul class="local-ew-reasons-list list-unstyled mb-0">
                                                 {{#reasons}}
-                                                    <li class="local-ew-reason-item {{#isprimary}}is-primary{{/isprimary}} {{#isriskincreasing}}is-risk-up{{/isriskincreasing}}">
+                                                    <li class="local-ew-reason-item {{#isprimary}}is-primary{{/isprimary}} {{#isriskincreasing}}is-risk-up{{/isriskincreasing}}"
+                                                        {{#tooltip}}title="{{tooltip}}"{{/tooltip}}>
                                                         {{text}}
                                                     </li>
                                                 {{/reasons}}
@@ -310,21 +344,15 @@
                                     </td>
                                     <td class="text-end">
                                         <div class="d-inline-flex align-items-center gap-2">
-                                            <button type="button"
-                                                    class="btn btn-sm local-ew-btn-outline local-ew-btn-disabled"
-                                                    disabled
-                                                    aria-disabled="true"
-                                                    title="{{#str}}tooltip_review_unavailable, local_early_warning{{/str}}">
+                                            <a href="{{reviewurl}}" class="btn btn-sm local-ew-btn-outline">
                                                 {{#str}}btn_review, local_early_warning{{/str}}
-                                            </button>
-                                            <button type="button"
-                                                    class="btn btn-sm local-ew-btn-primary local-ew-btn-disabled"
-                                                    disabled
-                                                    aria-disabled="true"
-                                                    title="{{#str}}tooltip_intervene_unavailable, local_early_warning{{/str}}">
-                                                <i class="icon fa fa-exclamation-triangle fa-fw me-1" aria-hidden="true"></i>
-                                                {{#str}}btn_intervene, local_early_warning{{/str}}
-                                            </button>
+                                            </a>
+                                            {{#canmanage}}
+                                                <a href="{{interveneurl}}" class="btn btn-sm local-ew-btn-primary">
+                                                    <i class="icon fa fa-exclamation-triangle fa-fw me-1" aria-hidden="true"></i>
+                                                    {{#str}}btn_intervene, local_early_warning{{/str}}
+                                                </a>
+                                            {{/canmanage}}
                                         </div>
                                     </td>
                                 </tr>

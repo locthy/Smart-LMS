@@ -401,6 +401,10 @@ body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
     margin-left: 0.125rem;
 }
 
+.local-ew-page .local-ew-kpi-value.is-high .local-ew-kpi-unit {
+    color: var(--ew-high);
+}
+
 .local-ew-page .local-ew-kpi-sub {
     font-size: 0.75rem;
     color: var(--ew-muted);
@@ -661,7 +665,7 @@ body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
     align-items: center;
     gap: 0.375rem;
     padding: 0.25rem 0.65rem;
-    border-radius: var(--ew-radius-pill);
+    border-radius: var(--ew-radius-sm);
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.2;
@@ -899,44 +903,44 @@ body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
 }
 
 .local-ew-page .local-ew-student-kpi-grid .local-ew-kpi-card {
-    padding: 1.25rem;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    background-color: #ffffff;
+    padding: 1.25rem 1.375rem;
+    border: 1px solid var(--ew-border);
+    border-radius: var(--ew-radius-md);
+    background-color: var(--ew-card);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .local-ew-page .local-ew-student-risk-card.is-high-alert {
-    border: 1px solid #fca5a5 !important;
-    background-color: #fff5f5 !important;
+    border: 1px solid var(--ew-high-border) !important;
+    background-color: var(--ew-card) !important;
 }
 
 .local-ew-page .local-ew-student-risk-card.is-high-alert .local-ew-kpi-value,
 .local-ew-page .local-ew-student-risk-card.is-high-alert .local-ew-micro-label,
 .local-ew-page .local-ew-student-risk-card.is-high-alert .local-ew-kpi-sub {
-    color: #b91c1c;
+    color: var(--ew-high);
 }
 
 .local-ew-page .local-ew-student-risk-card.is-med-alert {
-    border: 1px solid #fcd34d !important;
-    background-color: #fffbeb !important;
+    border: 1px solid var(--ew-med-border) !important;
+    background-color: var(--ew-card) !important;
 }
 
 .local-ew-page .local-ew-student-risk-card.is-med-alert .local-ew-kpi-value,
 .local-ew-page .local-ew-student-risk-card.is-med-alert .local-ew-micro-label,
 .local-ew-page .local-ew-student-risk-card.is-med-alert .local-ew-kpi-sub {
-    color: #b45309;
+    color: var(--ew-med-text);
 }
 
 .local-ew-page .local-ew-student-risk-card.is-low-alert {
-    border: 1px solid #86efac !important;
-    background-color: #f0fdf4 !important;
+    border: 1px solid var(--ew-low-border) !important;
+    background-color: var(--ew-card) !important;
 }
 
 .local-ew-page .local-ew-student-risk-card.is-low-alert .local-ew-kpi-value,
 .local-ew-page .local-ew-student-risk-card.is-low-alert .local-ew-micro-label,
 .local-ew-page .local-ew-student-risk-card.is-low-alert .local-ew-kpi-sub {
-    color: #15803d;
+    color: var(--ew-low-text);
 }
 
 .local-ew-page .local-ew-student-kpi-icon {
@@ -986,7 +990,7 @@ body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
     align-items: center;
     gap: 0.3rem;
     padding: 0.2rem 0.6rem;
-    border-radius: 9999px;
+    border-radius: var(--ew-radius-sm);
     font-size: 0.72rem;
     font-weight: 700;
     line-height: 1.25;
@@ -1077,7 +1081,7 @@ body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
     color: #1d4ed8;
     font-weight: 600;
     padding: 0.45rem 0.9rem;
-    border-radius: 8px;
+    border-radius: var(--ew-radius-sm);
     white-space: nowrap;
 }
 
@@ -1105,7 +1109,7 @@ body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
     border: 1px solid #cbd5e1;
     color: #334155;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: var(--ew-radius-sm);
 }
 
 .local-ew-page .local-ew-student-forum-btn:hover {
@@ -1117,10 +1121,116 @@ body.local-ew-page-body .local-ew-page .local-ew-kpi-card.is-high {
     background-color: #0f6cbf;
     border-color: #0f6cbf;
     font-weight: 600;
-    border-radius: 8px;
+    border-radius: var(--ew-radius-sm);
 }
 
 .local-ew-page .local-ew-student-badge-pill {
     border-radius: 9999px;
     padding: 0.2rem 0.65rem;
+}
+
+/* Student Review, Intervention, Settings, and Contacted badge styles. */
+.local-ew-page .local-ew-avatar-lg {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    font-size: 1rem;
+}
+
+.local-ew-page .local-ew-contacted-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    background-color: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-trend-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.75rem;
+    height: 180px;
+    padding: 0.5rem 0.25rem 0;
+    overflow-x: auto;
+}
+
+.local-ew-page .local-ew-trend-col {
+    flex: 1 0 42px;
+    max-width: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    height: 100%;
+}
+
+.local-ew-page .local-ew-trend-pct {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.local-ew-page .local-ew-trend-track {
+    width: 100%;
+    flex: 1;
+    background-color: #f1f5f9;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.local-ew-page .local-ew-trend-fill {
+    width: 100%;
+    border-radius: 8px 8px 0 0;
+    transition: height 0.2s ease;
+}
+
+.local-ew-page .local-ew-trend-fill.is-high {
+    background-color: #ef4444;
+}
+
+.local-ew-page .local-ew-trend-fill.is-med {
+    background-color: #f59e0b;
+}
+
+.local-ew-page .local-ew-trend-fill.is-low {
+    background-color: #22c55e;
+}
+
+.local-ew-page .local-ew-trend-fill.is-neutral {
+    background-color: #94a3b8;
+}
+
+.local-ew-page .local-ew-trend-week {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.local-ew-page .local-ew-iv-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1rem;
+    background-color: #f8fafc;
+}
+
+.local-ew-page .local-ew-iv-body {
+    white-space: pre-wrap;
+    font-size: 0.875rem;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.local-ew-page .local-ew-iv-note {
+    font-size: 0.8rem;
+    color: #475569;
+    padding-top: 0.5rem;
+    border-top: 1px dashed #cbd5e1;
 }
