@@ -91,7 +91,28 @@ echo "Courses: {$coursecount}, Students: {$studentcount}, Prefix: {$prefix}\n";
 $startdate = strtotime('-3 months');
 $enddate = strtotime('+1 month');
 $studentroleid = (int)$DB->get_field('role', 'id', ['shortname' => 'student'], MUST_EXIST);
+$teacherroleid = (int)$DB->get_field('role', 'id', ['shortname' => 'editingteacher'], MUST_EXIST);
 $manualplugin = enrol_get_plugin('manual');
+
+// 0. Create or reuse a synthetic lecturer account (editingteacher) for all seeded courses.
+$teacheruname = strtolower($prefix) . '_teacher_001';
+$teacher = $DB->get_record('user', ['username' => $teacheruname, 'deleted' => 0]);
+if (!$teacher) {
+    $teacherrecord = (object)[
+        'auth' => 'manual',
+        'confirmed' => 1,
+        'username' => $teacheruname,
+        'password' => 'ChangeMe_2026!',
+        'firstname' => 'Synthetic',
+        'lastname' => 'Teacher',
+        'email' => $teacheruname . '@example.invalid',
+        'mnethostid' => $CFG->mnet_localhost_id,
+        'lang' => $CFG->lang,
+    ];
+    $teacherrecord->id = user_create_user($teacherrecord, true, false);
+    $teacher = $DB->get_record('user', ['id' => $teacherrecord->id], '*', MUST_EXIST);
+}
+echo "Created/Reused teacher: {$teacher->username} (password: ChangeMe_2026!)\n";
 
 // 1. Create or get synthetic users with 3 Profiles
 // Partition: 1/3 Safe, 1/3 Borderline, 1/3 At-Risk
@@ -157,13 +178,14 @@ for ($c = 1; $c <= $coursecount; $c++) {
         echo "Created course {$cshortname} (ID: {$course->id})\n";
     }
 
-    // Enrol students
+    // Enrol teacher (editingteacher) and students
     $instance = $DB->get_record('enrol', ['courseid' => $course->id, 'enrol' => 'manual']);
     if (!$instance) {
         $instid = $manualplugin->add_default_instance($course);
         $instance = $DB->get_record('enrol', ['id' => $instid], '*', MUST_EXIST);
     }
 
+    $manualplugin->enrol_user($instance, $teacher->id, $teacherroleid, $startdate, $enddate, ENROL_USER_ACTIVE);
     foreach ($users as $u) {
         $manualplugin->enrol_user($instance, $u->id, $studentroleid, $startdate, $enddate, ENROL_USER_ACTIVE);
     }
