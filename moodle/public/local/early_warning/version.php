@@ -2,5 +2,5 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'local_early_warning';
-$plugin->version = 2026123000;
+$plugin->version = 2026123100;
 $plugin->requires = 2026042000;

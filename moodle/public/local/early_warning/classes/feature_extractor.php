@@ -55,7 +55,7 @@ class feature_extractor {
         $totaldays = max(1, (int)floor(($windowend - $windowstart) / self::DAY_SECONDS));
         $elapsedweeks = max(1.0, ($windowend - $windowstart) / self::WEEK_SECONDS);
 
-        $sql = "SELECT timecreated
+        $sql = "SELECT id, timecreated
                   FROM {logstore_standard_log}
                  WHERE userid = :userid
                    AND courseid = :courseid
@@ -328,8 +328,14 @@ class feature_extractor {
             $windowstart = $now - self::WEEK_SECONDS;
         }
 
-        $logs = self::extract_log_metrics($userid, (int)$course->id, $windowstart, $now);
-        $academic = self::extract_academic_metrics($userid, (int)$course->id, $now);
+        // Prevent future data leakage when evaluating an explicit historical week.
+        $cutoff = $now;
+        if ($currentweek !== null) {
+            $cutoff = min($now, $windowstart + ($progress['current_week'] * self::WEEK_SECONDS));
+        }
+
+        $logs = self::extract_log_metrics($userid, (int)$course->id, $windowstart, $cutoff);
+        $academic = self::extract_academic_metrics($userid, (int)$course->id, $cutoff);
 
         return (object)[
             'user_id' => $userid,

@@ -1,0 +1,106 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+}}
+{{!
+    @template local_early_warning/intervene_form
+
+    Review/edit drafted outreach message and send via Moodle Messaging API (FR-RISK-08).
+}}
+<div class="local-ew-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <a href="{{backurl}}" class="btn btn-sm local-ew-btn-outline">
+            <i class="icon fa fa-arrow-left fa-fw me-1" aria-hidden="true"></i>
+            {{#str}}btn_back_dashboard, local_early_warning{{/str}}
+        </a>
+        <a href="{{reviewurl}}" class="btn btn-sm local-ew-btn-outline">
+            {{#str}}btn_review, local_early_warning{{/str}}
+        </a>
+    </div>
+
+    {{#haserror}}
+        <div class="alert alert-danger mb-4" role="alert">{{error}}</div>
+    {{/haserror}}
+
+    <div class="local-ew-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="local-ew-avatar {{student.avatarclass}}" aria-hidden="true">{{student.initials}}</span>
+                <div>
+                    <h2 class="local-ew-roster-title mb-0">{{student.fullname}}</h2>
+                    <div class="local-ew-student-id">{{student.identifier}}</div>
+                </div>
+            </div>
+            <span class="local-ew-pill {{student.pillclass}}">
+                <span class="local-ew-pill-dot" aria-hidden="true"></span>
+                {{student.riskbadge}}
+            </span>
+        </div>
+
+        {{#hasreasons}}
+            <div class="local-ew-micro-label mb-2">{{#str}}col_key_reasons, local_early_warning{{/str}}</div>
+            <ul class="local-ew-reasons-list list-unstyled mb-0">
+                {{#reasons}}
+                    <li class="local-ew-reason-item {{#isprimary}}is-primary{{/isprimary}} {{#isriskincreasing}}is-risk-up{{/isriskincreasing}}"
+                        {{#tooltip}}title="{{tooltip}}"{{/tooltip}}>
+                        {{text}}
+                    </li>
+                {{/reasons}}
+            </ul>
+        {{/hasreasons}}
+    </div>
+
+    <div class="local-ew-card overflow-hidden">
+        <div class="local-ew-roster-header">
+            <h3 class="local-ew-roster-title mb-0">{{#str}}intervene_form_title, local_early_warning{{/str}}</h3>
+            <p class="local-ew-student-id mb-0 mt-1">{{#str}}intervene_form_subtitle, local_early_warning{{/str}}</p>
+        </div>
+
+        <form method="post" action="{{formaction}}" class="p-4">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <input type="hidden" name="submitintervention" value="1">
+
+            <div class="mb-3">
+                <label for="ew-iv-subject" class="form-label fw-semibold">{{#str}}intervene_subject_label, local_early_warning{{/str}}</label>
+                <input type="text"
+                       id="ew-iv-subject"
+                       name="subject"
+                       value="{{subject}}"
+                       class="form-control"
+                       required
+                       maxlength="255">
+            </div>
+
+            <div class="mb-3">
+                <label for="ew-iv-body" class="form-label fw-semibold">{{#str}}intervene_body_label, local_early_warning{{/str}}</label>
+                <textarea id="ew-iv-body"
+                          name="body"
+                          rows="9"
+                          class="form-control"
+                          required>{{body}}</textarea>
+            </div>
+
+            <div class="mb-4">
+                <label for="ew-iv-note" class="form-label fw-semibold">{{#str}}intervene_private_note_label, local_early_warning{{/str}}</label>
+                <textarea id="ew-iv-note"
+                          name="note"
+                          rows="2"
+                          class="form-control"
+                          placeholder="{{#str}}intervene_private_note_placeholder, local_early_warning{{/str}}">{{note}}</textarea>
+                <div class="form-text">{{#str}}intervene_private_note_help, local_early_warning{{/str}}</div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-end gap-2">
+                <a href="{{backurl}}" class="btn local-ew-btn-outline">{{#str}}btn_cancel, local_early_warning{{/str}}</a>
+                <button type="submit" class="btn local-ew-btn-primary">
+                    <i class="icon fa fa-paper-plane fa-fw me-1" aria-hidden="true"></i>
+                    {{#str}}intervene_send_btn, local_early_warning{{/str}}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

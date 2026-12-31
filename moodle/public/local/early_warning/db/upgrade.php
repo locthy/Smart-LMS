@@ -141,5 +141,37 @@ function xmldb_local_early_warning_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2026121300, 'local', 'early_warning');
     }
 
+    if ($oldversion < 2026123100) {
+        $table = new xmldb_table('local_early_warning_interventions');
+        $table->add_field('id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, XMLDB_SEQUENCE, null);
+        $table->add_field('course_id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('user_id', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('insight_id', XMLDB_TYPE_INTEGER, '10', null, null, null, null);
+        $table->add_field('sent_by', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('channel', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'message');
+        $table->add_field('subject', XMLDB_TYPE_CHAR, '255', null, XMLDB_NOTNULL, null, null);
+        $table->add_field('body', XMLDB_TYPE_TEXT, null, null, XMLDB_NOTNULL, null, null);
+        $table->add_field('risk_level', XMLDB_TYPE_CHAR, '20', null, null, null, null);
+        $table->add_field('risk_score', XMLDB_TYPE_NUMBER, '10, 4', null, null, null, null);
+        $table->add_field('status', XMLDB_TYPE_CHAR, '20', null, XMLDB_NOTNULL, null, 'sent');
+        $table->add_field('note', XMLDB_TYPE_TEXT, null, null, null, null, null);
+        $table->add_field('sent_at', XMLDB_TYPE_INTEGER, '10', null, XMLDB_NOTNULL, null, null);
+
+        $table->add_key('primary', XMLDB_KEY_PRIMARY, ['id']);
+        $table->add_key('course_id_fk', XMLDB_KEY_FOREIGN, ['course_id'], 'course', ['id']);
+        $table->add_key('user_id_fk', XMLDB_KEY_FOREIGN, ['user_id'], 'user', ['id']);
+        $table->add_key('insight_id_fk', XMLDB_KEY_FOREIGN, ['insight_id'], 'local_early_warning_insights', ['id']);
+        $table->add_key('sent_by_fk', XMLDB_KEY_FOREIGN, ['sent_by'], 'user', ['id']);
+
+        $table->add_index('course_user_sent_ix', XMLDB_INDEX_NOTUNIQUE, ['course_id', 'user_id', 'sent_at']);
+        $table->add_index('sent_at_ix', XMLDB_INDEX_NOTUNIQUE, ['sent_at']);
+
+        if (!$dbman->table_exists($table)) {
+            $dbman->create_table($table);
+        }
+
+        upgrade_plugin_savepoint(true, 2026123100, 'local', 'early_warning');
+    }
+
     return true;
 }

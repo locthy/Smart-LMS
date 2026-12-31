@@ -303,17 +303,28 @@ class dashboard_manager {
 
         $whereclauses = [
             'i.course_id = :ew_courseid',
+            'COALESCE(s.current_week, 0) = (
+                SELECT MAX(COALESCE(s1.current_week, 0))
+                  FROM {local_early_warning_insights} i1
+             LEFT JOIN {local_early_warning_snapshots} s1 ON s1.id = i1.snapshot_id
+                 WHERE i1.course_id = i.course_id
+                   AND i1.user_id = i.user_id
+            )',
             'i.evaluated_at = (
                 SELECT MAX(i2.evaluated_at)
                   FROM {local_early_warning_insights} i2
+             LEFT JOIN {local_early_warning_snapshots} s2 ON s2.id = i2.snapshot_id
                  WHERE i2.course_id = i.course_id
                    AND i2.user_id = i.user_id
+                   AND COALESCE(s2.current_week, 0) = COALESCE(s.current_week, 0)
             )',
             'i.id = (
                 SELECT MAX(i3.id)
                   FROM {local_early_warning_insights} i3
+             LEFT JOIN {local_early_warning_snapshots} s3 ON s3.id = i3.snapshot_id
                  WHERE i3.course_id = i.course_id
                    AND i3.user_id = i.user_id
+                   AND COALESCE(s3.current_week, 0) = COALESCE(s.current_week, 0)
                    AND i3.evaluated_at = i.evaluated_at
             )',
         ];
@@ -534,6 +545,7 @@ class dashboard_manager {
                         'shap_value' => round($shap, 4),
                         'is_risk_increasing' => $shap > 0,
                         'text' => self::format_feature_reason($feature, $value, $shap),
+                        'tooltip' => self::format_feature_tooltip($shap),
                         'is_primary' => ($idx === 0),
                     ];
                 }
@@ -559,6 +571,7 @@ class dashboard_manager {
                     'shap_value' => null,
                     'is_risk_increasing' => false,
                     'text' => $clean,
+                    'tooltip' => '',
                     'is_primary' => ($idx === 0),
                 ];
                 $idx++;
@@ -600,12 +613,29 @@ class dashboard_manager {
             $label = "{$feature}: {$formattedvalue}";
         }
 
-        $shapstr = sprintf('%+.3f', $shap);
-        $impact = $shap > 0
-            ? get_string('factor_shap_increases', 'local_early_warning', $shapstr)
-            : get_string('factor_shap_reduces', 'local_early_warning', $shapstr);
+        $abs = abs($shap);
+        if ($abs >= 1.0) {
+            $level = 'high';
+        } else if ($abs >= 0.4) {
+            $level = 'med';
+        } else {
+            $level = 'low';
+        }
+        $direction = $shap > 0 ? 'increases' : 'reduces';
+        $impact = get_string("factor_impact_{$level}_{$direction}", 'local_early_warning');
 
         return "{$label} ({$impact})";
+    }
+
+    /**
+     * Format the raw TreeSHAP value as a hover tooltip for technical inspection.
+     *
+     * @param float $shap SHAP contribution value.
+     * @return string
+     */
+    private static function format_feature_tooltip(float $shap): string {
+        $shapstr = sprintf('%+.3f', $shap);
+        return get_string('factor_shap_tooltip', 'local_early_warning', $shapstr);
     }
 
     /**
@@ -940,7 +970,7 @@ class dashboard_manager {
                    AND s.course_id = i.course_id
                  WHERE i.course_id = :ew_courseid
                    AND i.user_id = :ew_userid
-              ORDER BY i.evaluated_at DESC, i.id DESC";
+              ORDER BY COALESCE(s.current_week, 0) DESC, i.evaluated_at DESC, i.id DESC";
         $records = $DB->get_records_sql($sql, ['ew_courseid' => $courseid, 'ew_userid' => $userid], 0, 1);
         $record = !empty($records) ? reset($records) : null;
 
@@ -1024,5 +1054,366 @@ class dashboard_manager {
             'reasons' => $parsedreasons['reasons'],
             'has_redacted_hidden_factor' => $parsedreasons['has_redacted_hidden_factor'],
         ];
+    }
+
+    /**
+     * Fetch the latest intervention record per student ID in a course.
+     * Gracefully returns an empty array if the interventions table has not been migrated yet.
+     *
+     * @param int $courseid Course ID.
+     * @param int[] $userids Student user IDs.
+     * @return array<int,\stdClass> Map of userid => latest intervention row.
+     */
+    public static function get_latest_interventions_map(int $courseid, array $userids): array {
+        global $DB;
+
+        $userids = array_values(array_unique(array_filter(array_map('intval', $userids))));
+        if (empty($userids)) {
+            return [];
+        }
+
+        if (!$DB->get_manager()->table_exists('local_early_warning_interventions')) {
+            return [];
+        }
+
+        [$insql, $inparams] = $DB->get_in_or_equal($userids, SQL_PARAMS_NAMED, 'u');
+        $params = array_merge(['courseid' => $courseid], $inparams);
+        $sql = "SELECT *
+                  FROM {local_early_warning_interventions}
+                 WHERE course_id = :courseid
+                   AND user_id {$insql}
+              ORDER BY sent_at DESC, id DESC";
+
+        $map = [];
+        foreach ($DB->get_records_sql($sql, $params) as $rec) {
+            $uid = (int)$rec->user_id;
+            if (!isset($map[$uid])) {
+                $map[$uid] = $rec;
+            }
+        }
+        return $map;
+    }
+
+    /**
+     * Build detailed lecturer review data for a single enrolled student (FR-RISK-06).
+     *
+     * @param \stdClass $course Course record.
+     * @param \context_course $context Course context.
+     * @param int $userid Student user ID.
+     * @return \stdClass
+     */
+    public static function get_student_review_data(\stdClass $course, \context_course $context, int $userid): \stdClass {
+        global $DB;
+
+        $courseid = (int)$course->id;
+        $student = $DB->get_record('user', ['id' => $userid, 'deleted' => 0], '*', MUST_EXIST);
+        $config = risk_manager::get_course_config($courseid);
+
+        // Fetch full weekly history for this student in this course.
+        $historysql = "SELECT i.id AS insight_id,
+                              i.snapshot_id,
+                              i.risk_level,
+                              i.risk_score,
+                              i.top_explanations,
+                              i.shap_values,
+                              i.evaluated_at,
+                              s.current_week,
+                              s.total_weeks,
+                              s.max_consecutive_days_without_access,
+                              s.days_with_logs_avg,
+                              s.first_log_days_diff,
+                              s.missed_assigns,
+                              s.delay_avg,
+                              s.quiz_avg_score
+                         FROM {local_early_warning_insights} i
+                    LEFT JOIN {local_early_warning_snapshots} s
+                           ON s.id = i.snapshot_id
+                        WHERE i.course_id = :courseid
+                          AND i.user_id = :userid
+                     ORDER BY COALESCE(s.current_week, 0) ASC, i.evaluated_at ASC, i.id ASC";
+        $historyrecords = array_values($DB->get_records_sql($historysql, [
+            'courseid' => $courseid,
+            'userid' => $userid,
+        ]));
+
+        $latest = !empty($historyrecords) ? end($historyrecords) : null;
+
+        // Cohort medians for quick comparison.
+        $alllatest = self::fetch_latest_insights($courseid, $context);
+        $cohortinactivity = [];
+        $cohortquiz = [];
+        $cohortmissed = [];
+        foreach ($alllatest as $row) {
+            if ($row->snapshot_id !== null) {
+                if ($row->max_consecutive_days_without_access !== null) {
+                    $cohortinactivity[] = (int)$row->max_consecutive_days_without_access;
+                }
+                if ($row->quiz_avg_score !== null) {
+                    $cohortquiz[] = (float)$row->quiz_avg_score;
+                }
+                if ($row->missed_assigns !== null) {
+                    $cohortmissed[] = (int)$row->missed_assigns;
+                }
+            }
+        }
+        $inactivitystats = self::compute_inactivity_stats($cohortinactivity);
+        $quizstats = self::compute_inactivity_stats($cohortquiz);
+        $missedstats = self::compute_inactivity_stats($cohortmissed);
+
+        // Build weekly history rows + simple inline bar chart data.
+        $history = [];
+        foreach ($historyrecords as $rec) {
+            $meta = self::map_risk_level((string)$rec->risk_level);
+            $score = max(0.0, min(1.0, (float)$rec->risk_score));
+            $pct = (int)round($score * 100);
+            $history[] = (object)[
+                'week' => $rec->current_week !== null ? (int)$rec->current_week : 0,
+                'week_label' => 'Wk ' . ($rec->current_week !== null ? (int)$rec->current_week : '?'),
+                'risk_level' => (string)$rec->risk_level,
+                'risk_key' => $meta['key'],
+                'risk_badge_label' => $meta['badge_label'],
+                'pill_class' => $meta['pill_class'],
+                'risk_pct' => $pct,
+                'bar_height_pct' => max(6, $pct),
+                'max_inactivity' => $rec->max_consecutive_days_without_access !== null
+                    ? (int)$rec->max_consecutive_days_without_access
+                    : null,
+                'days_active_avg' => $rec->days_with_logs_avg !== null
+                    ? round((float)$rec->days_with_logs_avg, 2)
+                    : null,
+                'missed_assigns' => $rec->missed_assigns !== null
+                    ? (int)$rec->missed_assigns
+                    : null,
+                'quiz_avg_score' => $rec->quiz_avg_score !== null
+                    ? round((float)$rec->quiz_avg_score, 1)
+                    : null,
+                'evaluated_at' => (int)$rec->evaluated_at,
+            ];
+        }
+
+        // Intervention history log.
+        $interventions = [];
+        if ($DB->get_manager()->table_exists('local_early_warning_interventions')) {
+            $intsql = "SELECT iv.*, u.firstname AS sender_first, u.lastname AS sender_last, u.username AS sender_username
+                         FROM {local_early_warning_interventions} iv
+                    LEFT JOIN {user} u ON u.id = iv.sent_by
+                        WHERE iv.course_id = :courseid
+                          AND iv.user_id = :userid
+                     ORDER BY iv.sent_at DESC, iv.id DESC";
+            foreach ($DB->get_records_sql($intsql, ['courseid' => $courseid, 'userid' => $userid]) as $iv) {
+                $sendername = trim(($iv->sender_first ?? '') . ' ' . ($iv->sender_last ?? ''));
+                if ($sendername === '') {
+                    $sendername = (string)($iv->sender_username ?? '');
+                }
+                $interventions[] = (object)[
+                    'id' => (int)$iv->id,
+                    'subject' => (string)$iv->subject,
+                    'body' => (string)$iv->body,
+                    'note' => (string)($iv->note ?? ''),
+                    'status' => (string)$iv->status,
+                    'sender_name' => $sendername,
+                    'risk_pct' => $iv->risk_score !== null ? (int)round(max(0.0, min(1.0, (float)$iv->risk_score)) * 100) : null,
+                    'sent_at' => (int)$iv->sent_at,
+                ];
+            }
+        }
+
+        $latestmeta = $latest ? self::map_risk_level((string)$latest->risk_level) : self::map_risk_level('');
+        $latestscore = $latest ? max(0.0, min(1.0, (float)$latest->risk_score)) : 0.0;
+        $idnumber = trim((string)($student->idnumber ?? ''));
+        $identifier = $idnumber !== '' ? $idnumber : (string)$student->username;
+
+        return (object)[
+            'course_id' => $courseid,
+            'course_shortname' => (string)$course->shortname,
+            'course_fullname' => (string)$course->fullname,
+            'student' => $student,
+            'user_id' => (int)$student->id,
+            'fullname' => fullname($student),
+            'identifier' => $identifier,
+            'initials' => self::compute_initials((string)$student->firstname, (string)$student->lastname, (string)$student->username),
+            'has_evaluation' => ($latest !== null),
+            'latest' => $latest,
+            'config' => $config,
+            'risk' => (object)[
+                'level' => $latest ? (string)$latest->risk_level : '',
+                'key' => $latestmeta['key'],
+                'badge_label' => $latestmeta['badge_label'],
+                'pill_class' => $latestmeta['pill_class'],
+                'avatar_class' => $latestmeta['avatar_class'],
+                'pct' => (int)round($latestscore * 100),
+            ],
+            'reasons' => $latest ? self::parse_reasons($latest->shap_values ?? null, $latest->top_explanations ?? null) : [],
+            'cohort' => (object)[
+                'inactivity_median' => $inactivitystats['has_data'] ? $inactivitystats['median'] : null,
+                'quiz_median' => $quizstats['has_data'] ? $quizstats['median'] : null,
+                'missed_median' => $missedstats['has_data'] ? $missedstats['median'] : null,
+            ],
+            'history' => $history,
+            'interventions' => $interventions,
+        ];
+    }
+
+    /**
+     * Send an intervention message via Moodle Messaging API and persist an audit log (FR-RISK-08).
+     *
+     * @param \stdClass $course Course record.
+     * @param \stdClass $student Recipient student user record.
+     * @param \stdClass $sender Sender lecturer user record.
+     * @param string $subject Message subject.
+     * @param string $body Plain-text message body.
+     * @param string $note Optional private lecturer note.
+     * @param \stdClass|null $insight Optional latest insight record.
+     * @return int Inserted intervention record ID (0 if table missing).
+     */
+    public static function send_intervention(
+        \stdClass $course,
+        \stdClass $student,
+        \stdClass $sender,
+        string $subject,
+        string $body,
+        string $note = '',
+        ?\stdClass $insight = null
+    ): int {
+        global $DB;
+
+        $message = new \core\message\message();
+        $message->component = 'moodle';
+        $message->name = 'instantmessage';
+        $message->userfrom = $sender;
+        $message->userto = $student;
+        $message->subject = $subject;
+        $message->fullmessage = $body;
+        $message->fullmessageformat = FORMAT_PLAIN;
+        $message->fullmessagehtml = nl2br(s($body));
+        $message->smallmessage = $subject;
+        $message->notification = 1;
+        $message->courseid = (int)$course->id;
+        $message->contexturl = (new \moodle_url('/local/early_warning/index.php', ['courseid' => (int)$course->id]))->out(false);
+        $message->contexturlname = get_string('dashboard_title', 'local_early_warning');
+
+        $sentok = false;
+        try {
+            $msgid = message_send($message);
+            $sentok = ($msgid !== false && $msgid > 0);
+        } catch (\Throwable $e) {
+            debugging('Early Warning intervention message_send failed: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            $sentok = false;
+        }
+
+        if (!$DB->get_manager()->table_exists('local_early_warning_interventions')) {
+            return 0;
+        }
+
+        $record = (object)[
+            'course_id' => (int)$course->id,
+            'user_id' => (int)$student->id,
+            'insight_id' => ($insight && !empty($insight->insight_id)) ? (int)$insight->insight_id : null,
+            'sent_by' => (int)$sender->id,
+            'channel' => 'message',
+            'subject' => \core_text::substr(trim($subject), 0, 255),
+            'body' => trim($body),
+            'risk_level' => ($insight && isset($insight->risk_level)) ? (string)$insight->risk_level : null,
+            'risk_score' => ($insight && isset($insight->risk_score)) ? (float)$insight->risk_score : null,
+            'status' => $sentok ? 'sent' : 'failed',
+            'note' => trim($note) !== '' ? trim($note) : null,
+            'sent_at' => time(),
+        ];
+
+        return (int)$DB->insert_record('local_early_warning_interventions', $record);
+    }
+
+    /**
+     * Save validated course-level threshold rules to local_early_warning_configs (FR-RISK-02).
+     *
+     * @param int $courseid Course ID.
+     * @param int $totalweeks Total course duration in weeks (1-52).
+     * @param float $riskthreshold Probability threshold (0.10-0.95).
+     * @param int $inactivitydays Days of inactivity threshold (1-180).
+     * @param int $missedassigns Missed assignments threshold (1-50).
+     * @param float $quizdroppct Quiz score drop percentage threshold (1-100).
+     * @return \stdClass Saved configuration record.
+     */
+    public static function save_course_config(
+        int $courseid,
+        int $totalweeks,
+        float $riskthreshold,
+        int $inactivitydays,
+        int $missedassigns,
+        float $quizdroppct
+    ): \stdClass {
+        global $DB;
+
+        $data = (object)[
+            'course_id' => $courseid,
+            'total_weeks' => max(1, min(52, $totalweeks)),
+            'risk_threshold' => round(max(0.10, min(0.95, $riskthreshold)), 4),
+            'inactivity_days_threshold' => max(1, min(180, $inactivitydays)),
+            'missed_assign_threshold' => max(1, min(50, $missedassigns)),
+            'quiz_drop_pct_threshold' => round(max(1.0, min(100.0, $quizdroppct)), 4),
+            'updated_at' => time(),
+        ];
+
+        $existing = $DB->get_record('local_early_warning_configs', ['course_id' => $courseid]);
+        if ($existing) {
+            $data->id = $existing->id;
+            $DB->update_record('local_early_warning_configs', $data);
+        } else {
+            $data->id = (int)$DB->insert_record('local_early_warning_configs', $data);
+        }
+        return $data;
+    }
+
+    /**
+     * Fetch all filtered roster rows formatted for CSV export.
+     *
+     * @param \stdClass $course Course record.
+     * @param \context_course $context Course context.
+     * @param string $filter Severity filter key.
+     * @param string $search Optional search string.
+     * @return array<int,array<int,string>>
+     */
+    public static function get_export_rows(
+        \stdClass $course,
+        \context_course $context,
+        string $filter = self::FILTER_ALL,
+        string $search = ''
+    ): array {
+        $records = self::fetch_latest_insights(
+            (int)$course->id,
+            $context,
+            self::normalize_filter($filter),
+            trim($search)
+        );
+        $userids = array_map(static fn($r): int => (int)$r->user_id, $records);
+        $interventions = self::get_latest_interventions_map((int)$course->id, $userids);
+
+        $rows = [];
+        foreach ($records as $record) {
+            $formatted = self::format_student_row($record);
+            $reasontexts = array_map(static fn($r): string => (string)$r->text, $formatted->reasons);
+            $iv = $interventions[(int)$record->user_id] ?? null;
+            $ivstatus = $iv
+                ? ($iv->status === 'sent'
+                    ? 'Sent (' . userdate((int)$iv->sent_at, '%Y-%m-%d %H:%M') . ')'
+                    : 'Failed')
+                : 'Not contacted';
+
+            $rows[] = [
+                $formatted->fullname,
+                $formatted->identifier,
+                $formatted->risk_badge_label,
+                $formatted->risk_pct . '%',
+                $formatted->current_week > 0 ? ('Wk ' . $formatted->current_week) : '',
+                $formatted->max_consecutive_days_without_access !== null
+                    ? (string)$formatted->max_consecutive_days_without_access
+                    : '',
+                $reasontexts[0] ?? '',
+                $reasontexts[1] ?? '',
+                $reasontexts[2] ?? '',
+                $ivstatus,
+            ];
+        }
+        return $rows;
     }
 }

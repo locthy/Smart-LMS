@@ -38,6 +38,7 @@ Options:
   --courseid=ID         Target course ID (if omitted, resolves courses matching --prefix).
   --prefix=TEXT         Course shortname prefix to evaluate (default: AISEED).
   --week=N              Current evaluation week number (optional; auto-detected if omitted).
+  --all-weeks           Evaluate every week from week 1 up to the current week (or --week=N).
   --lang=CODE           Output language for advice/email drafts: en or vi (default: auto from course).
   --serviceurl=URL      Override FastAPI base URL (default: AI_SERVICE_URL or http://ai-service:8001).
 
@@ -53,6 +54,7 @@ require(__DIR__ . '/../../../../config.php');
 require_once($CFG->libdir . '/clilib.php');
 
 use local_early_warning\ai_client;
+use local_early_warning\feature_extractor;
 use local_early_warning\risk_manager;
 
 global $DB;
@@ -63,6 +65,7 @@ global $DB;
         'courseid' => 0,
         'prefix' => 'AISEED',
         'week' => 0,
+        'all-weeks' => false,
         'lang' => '',
         'serviceurl' => '',
     ],
@@ -72,6 +75,7 @@ global $DB;
 $courseid = (int)$options['courseid'];
 $prefix = strtoupper(preg_replace('/[^A-Za-z0-9_]/', '', (string)$options['prefix']));
 $week = (int)$options['week'] > 0 ? (int)$options['week'] : null;
+$allweeks = !empty($options['all-weeks']);
 $lang = trim((string)$options['lang']);
 $lang = $lang !== '' ? $lang : null;
 $serviceurl = trim((string)$options['serviceurl']);
@@ -97,48 +101,67 @@ $haserror = false;
 foreach ($courses as $course) {
     echo "\n=== Evaluating Course via FastAPI: {$course->shortname} (ID: {$course->id}) ===\n";
 
-    try {
-        $results = risk_manager::evaluate_course((int)$course->id, $week, $lang, $client);
-    } catch (\Throwable $e) {
-        fwrite(STDERR, "ERROR evaluating course {$course->id}: {$e->getMessage()}\n");
-        $haserror = true;
-        continue;
+    $weekstoeval = [$week];
+    if ($allweeks) {
+        $config = risk_manager::get_course_config((int)$course->id);
+        $totalweeks = max(1, (int)($config->total_weeks ?? 15));
+        $progress = feature_extractor::compute_course_progress($course, $totalweeks, time());
+        $maxweek = $week !== null ? max(1, min($totalweeks, $week)) : max(1, (int)$progress['current_week']);
+        $weekstoeval = range(1, $maxweek);
+        echo "Evaluating historical weeks 1..{$maxweek} (cutoff applied per week, no future leakage).\n";
     }
 
-    if (empty($results)) {
-        echo "No enrolled students found for course {$course->shortname}.\n";
-        continue;
-    }
+    foreach ($weekstoeval as $evalweek) {
+        if ($allweeks) {
+            echo "\n--- Week {$evalweek} ---\n";
+        }
 
-    $counts = [
-        risk_manager::RISK_SAFE => 0,
-        risk_manager::RISK_BORDERLINE => 0,
-        risk_manager::RISK_AT_RISK => 0,
-    ];
+        try {
+            $results = risk_manager::evaluate_course((int)$course->id, $evalweek, $lang, $client);
+        } catch (\Throwable $e) {
+            fwrite(STDERR, "ERROR evaluating course {$course->id}" . ($evalweek !== null ? " week {$evalweek}" : '') . ": {$e->getMessage()}\n");
+            $haserror = true;
+            continue;
+        }
 
-    foreach ($results as $res) {
-        $student = $DB->get_record('user', ['id' => $res->user_id], 'id,username,firstname,lastname');
-        $level = (string)$res->evaluation->risk_level;
-        $counts[$level] = ($counts[$level] ?? 0) + 1;
+        if (empty($results)) {
+            echo "No enrolled students found for course {$course->shortname}.\n";
+            break;
+        }
+
+        $counts = [
+            risk_manager::RISK_SAFE => 0,
+            risk_manager::RISK_BORDERLINE => 0,
+            risk_manager::RISK_AT_RISK => 0,
+        ];
+
+        foreach ($results as $res) {
+            $level = (string)$res->evaluation->risk_level;
+            $counts[$level] = ($counts[$level] ?? 0) + 1;
+            if (!$allweeks) {
+                $student = $DB->get_record('user', ['id' => $res->user_id], 'id,username,firstname,lastname');
+                echo sprintf(
+                    "- %-22s | %-10s | score=%.4f | snapshot=%d | insight=%d\n  Advice: %s\n  Email:  %s\n",
+                    $student->username ?? $res->user_id,
+                    $level,
+                    (float)$res->evaluation->risk_score,
+                    $res->snapshot_id,
+                    $res->insight_id,
+                    str_replace("\n", "\n          ", $res->advice),
+                    $res->email_draft->subject
+                );
+            }
+        }
+
         echo sprintf(
-            "- %-22s | %-10s | score=%.4f | snapshot=%d | insight=%d\n  Advice: %s\n  Email:  %s\n",
-            $student->username ?? $res->user_id,
-            $level,
-            (float)$res->evaluation->risk_score,
-            $res->snapshot_id,
-            $res->insight_id,
-            str_replace("\n", "\n          ", $res->advice),
-            $res->email_draft->subject
+            "Summary%s: SAFE=%d, BORDERLINE=%d, AT_RISK=%d (Total=%d)\n",
+            $evalweek !== null ? " (Wk {$evalweek})" : '',
+            $counts[risk_manager::RISK_SAFE],
+            $counts[risk_manager::RISK_BORDERLINE],
+            $counts[risk_manager::RISK_AT_RISK],
+            count($results)
         );
     }
-
-    echo sprintf(
-        "Summary: SAFE=%d, BORDERLINE=%d, AT_RISK=%d (Total=%d)\n",
-        $counts[risk_manager::RISK_SAFE],
-        $counts[risk_manager::RISK_BORDERLINE],
-        $counts[risk_manager::RISK_AT_RISK],
-        count($results)
-    );
 }
 
 exit($haserror ? 1 : 0);

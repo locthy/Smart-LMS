@@ -117,16 +117,33 @@ class lecturer_dashboard implements renderable, templatable {
             ])
             : get_string('timeline_none_badge', 'local_early_warning');
 
+        $userids = array_map(static fn($r): int => (int)$r->user_id, $d->students);
+        $interventions = dashboard_manager::get_latest_interventions_map((int)$d->course_id, $userids);
+        $canmanage = has_capability('local/early_warning:manage', $this->context);
+        $canconfigure = has_capability('local/early_warning:configure', $this->context);
+
         $students = [];
         foreach ($d->students as $row) {
             $reasons = [];
             foreach ($row->reasons as $reason) {
                 $reasons[] = [
                     'text' => (string)$reason->text,
+                    'tooltip' => (string)($reason->tooltip ?? ''),
                     'isprimary' => (bool)$reason->is_primary,
                     'isriskincreasing' => (bool)$reason->is_risk_increasing,
                 ];
             }
+
+            $iv = $interventions[(int)$row->user_id] ?? null;
+            $hascontacted = ($iv !== null && $iv->status === 'sent');
+            $reviewurl = (new \moodle_url('/local/early_warning/review.php', [
+                'courseid' => (int)$d->course_id,
+                'userid' => (int)$row->user_id,
+            ]))->out(false);
+            $interveneurl = (new \moodle_url('/local/early_warning/intervene.php', [
+                'courseid' => (int)$d->course_id,
+                'userid' => (int)$row->user_id,
+            ]))->out(false);
 
             $students[] = [
                 'fullname' => $row->fullname,
@@ -138,6 +155,16 @@ class lecturer_dashboard implements renderable, templatable {
                     'label' => $row->risk_badge_label,
                     'pct' => (int)$row->risk_pct,
                 ]),
+                'hascontacted' => $hascontacted,
+                'contactedlabel' => $hascontacted
+                    ? get_string('roster_contacted_badge', 'local_early_warning')
+                    : '',
+                'contactedtooltip' => $hascontacted
+                    ? get_string('roster_contacted_tooltip', 'local_early_warning', userdate((int)$iv->sent_at, get_string('strftimedatetimeshort', 'langconfig')))
+                    : '',
+                'reviewurl' => $reviewurl,
+                'interveneurl' => $interveneurl,
+                'canmanage' => $canmanage,
                 'hasreasons' => !empty($reasons),
                 'reasons' => $reasons,
             ];
@@ -165,6 +192,14 @@ class lecturer_dashboard implements renderable, templatable {
             ];
         }
 
+        $exportparams = ['courseid' => (int)$d->course_id];
+        if ($filter !== dashboard_manager::FILTER_ALL) {
+            $exportparams['risk'] = $filter;
+        }
+        if ($search !== '') {
+            $exportparams['search'] = $search;
+        }
+
         return [
             'uniqid' => uniqid(),
             'courseid' => (int)$d->course_id,
@@ -175,6 +210,12 @@ class lecturer_dashboard implements renderable, templatable {
             'filter' => $filter,
             'search' => $search,
             'hassearch' => ($search !== ''),
+            'canconfigure' => $canconfigure,
+            'canmanage' => $canmanage,
+            'sesskey' => sesskey(),
+            'evaluateurl' => (new \moodle_url('/local/early_warning/evaluate.php', ['courseid' => (int)$d->course_id]))->out(false),
+            'settingsurl' => (new \moodle_url('/local/early_warning/course_settings.php', ['courseid' => (int)$d->course_id]))->out(false),
+            'exporturl' => (new \moodle_url('/local/early_warning/export.php', $exportparams))->out(false),
             'formaction' => (new \moodle_url('/local/early_warning/index.php'))->out(false),
             'clearsearchurl' => $this->build_url($filter, '', 1)->out(false),
             'clearfiltersurl' => $this->build_url(dashboard_manager::FILTER_ALL, '', 1)->out(false),

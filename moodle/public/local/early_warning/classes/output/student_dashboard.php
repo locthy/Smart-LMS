@@ -100,6 +100,7 @@ class student_dashboard implements renderable, templatable {
         foreach ($d->reasons as $reason) {
             $reasons[] = [
                 'text' => (string)$reason->text,
+                'tooltip' => (string)($reason->tooltip ?? ''),
                 'isprimary' => (bool)$reason->is_primary,
                 'isriskincreasing' => (bool)$reason->is_risk_increasing,
             ];

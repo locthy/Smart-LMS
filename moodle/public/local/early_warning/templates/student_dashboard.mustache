@@ -53,12 +53,11 @@
             <div class="local-ew-card local-ew-kpi-card local-ew-student-risk-card {{risk.cardclass}}">
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap mb-1">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
                             <span class="local-ew-micro-label">{{#str}}student_risk_status_label, local_early_warning{{/str}}</span>
-                            <span class="local-ew-student-pill {{risk.pillclass}}">{{risk.statusbadge}}</span>
                         </div>
-                        <div class="local-ew-kpi-value">{{risk.title}}</div>
-                        <div class="local-ew-kpi-sub">{{risk.sub}}</div>
+                        <div class="local-ew-kpi-value mt-2">{{risk.title}}</div>
+                        <div class="local-ew-kpi-sub mt-1">{{risk.sub}}</div>
                     </div>
                     <div class="local-ew-student-kpi-icon {{risk.pillclass}}" aria-hidden="true">
                         <i class="icon fa fa-exclamation-triangle fa-fw"></i>
@@ -69,12 +68,12 @@
             <div class="local-ew-card local-ew-kpi-card">
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <div>
-                        <div class="local-ew-micro-label mb-1">{{#str}}student_kpi_days_inactive, local_early_warning{{/str}}</div>
-                        <div class="local-ew-kpi-value">
+                        <div class="local-ew-micro-label">{{#str}}student_kpi_days_inactive, local_early_warning{{/str}}</div>
+                        <div class="local-ew-kpi-value mt-2">
                             {{#kpis.hasdaysinactive}}{{kpis.daysinactive}} <span class="local-ew-kpi-unit">{{#str}}kpi_avg_max_inactivity_unit, local_early_warning{{/str}}</span>{{/kpis.hasdaysinactive}}
                             {{^kpis.hasdaysinactive}}{{#str}}kpi_value_unavailable, local_early_warning{{/str}}{{/kpis.hasdaysinactive}}
                         </div>
-                        <div class="local-ew-kpi-sub">{{kpis.cohortmedian}}</div>
+                        <div class="local-ew-kpi-sub mt-1">{{kpis.cohortmedian}}</div>
                     </div>
                     <div class="local-ew-student-kpi-icon is-neutral" aria-hidden="true">
                         <i class="icon fa fa-clock-o fa-fw"></i>
@@ -85,9 +84,9 @@
             <div class="local-ew-card local-ew-kpi-card">
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <div>
-                        <div class="local-ew-micro-label mb-1">{{#str}}student_kpi_assignments, local_early_warning{{/str}}</div>
-                        <div class="local-ew-kpi-value">{{kpis.assignmentsof}}</div>
-                        <div class="local-ew-kpi-sub">{{kpis.nextduetext}}</div>
+                        <div class="local-ew-micro-label">{{#str}}student_kpi_assignments, local_early_warning{{/str}}</div>
+                        <div class="local-ew-kpi-value mt-2">{{kpis.assignmentsof}}</div>
+                        <div class="local-ew-kpi-sub mt-1">{{kpis.nextduetext}}</div>
                     </div>
                     <div class="local-ew-student-kpi-icon is-blue" aria-hidden="true">
                         <i class="icon fa fa-check-square-o fa-fw"></i>
@@ -98,9 +97,9 @@
             <div class="local-ew-card local-ew-kpi-card">
                 <div class="d-flex justify-content-between align-items-center gap-2">
                     <div>
-                        <div class="local-ew-micro-label mb-1">{{#str}}student_kpi_quiz_avg, local_early_warning{{/str}}</div>
-                        <div class="local-ew-kpi-value">{{kpis.quizavg}}</div>
-                        <div class="local-ew-kpi-sub">{{kpis.quizsub}}</div>
+                        <div class="local-ew-micro-label">{{#str}}student_kpi_quiz_avg, local_early_warning{{/str}}</div>
+                        <div class="local-ew-kpi-value mt-2">{{kpis.quizavg}}</div>
+                        <div class="local-ew-kpi-sub mt-1">{{kpis.quizsub}}</div>
                     </div>
                     <div class="local-ew-student-kpi-icon {{#kpis.hasquizavg}}is-med{{/kpis.hasquizavg}}{{^kpis.hasquizavg}}is-neutral{{/kpis.hasquizavg}}" aria-hidden="true">
                         <i class="icon fa {{#kpis.hasquizavg}}fa-line-chart{{/kpis.hasquizavg}}{{^kpis.hasquizavg}}fa-lock{{/kpis.hasquizavg}} fa-fw"></i>
@@ -114,7 +113,6 @@
             <div class="local-ew-student-panel-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     <h2 class="local-ew-student-panel-title">{{#str}}student_panel_title, local_early_warning{{/str}}</h2>
-                    <span class="local-ew-week-badge local-ew-student-badge-pill">{{#str}}student_confidential_badge, local_early_warning{{/str}}</span>
                 </div>
                 <span class="local-ew-kpi-sub">{{evalasof}}</span>
             </div>
@@ -124,7 +122,7 @@
                     <thead>
                         <tr>
                             <th>{{#str}}col_student, local_early_warning{{/str}}</th>
-                            <th>{{#str}}col_risk_level, local_early_warning{{/str}}</th>
+                            <th title="{{#str}}col_risk_level_tooltip, local_early_warning{{/str}}">{{#str}}col_risk_level, local_early_warning{{/str}}</th>
                             <th>{{#str}}student_col_reasons, local_early_warning{{/str}}</th>
                             <th class="text-end">{{#str}}col_actions, local_early_warning{{/str}}</th>
                         </tr>
@@ -144,19 +142,17 @@
                                 </div>
                             </td>
                             <td>
-                                <div class="d-flex flex-column align-items-start gap-1">
-                                    <span class="local-ew-student-pill {{risk.pillclass}}">
-                                        <span class="local-ew-student-pill-dot" aria-hidden="true"></span>
-                                        {{risk.badge}}
-                                    </span>
-                                    <span class="local-ew-student-pill {{risk.pillclass}}">{{risk.statusbadge}}</span>
-                                </div>
+                                <span class="local-ew-student-pill {{risk.pillclass}}">
+                                    <span class="local-ew-student-pill-dot" aria-hidden="true"></span>
+                                    {{risk.badge}}
+                                </span>
                             </td>
                             <td>
                                 {{#hasreasons}}
                                     <ul class="local-ew-student-reasons">
                                         {{#reasons}}
-                                            <li class="{{#isprimary}}is-primary{{/isprimary}} {{#isriskincreasing}}is-risk-up{{/isriskincreasing}}">{{text}}</li>
+                                            <li class="{{#isprimary}}is-primary{{/isprimary}} {{#isriskincreasing}}is-risk-up{{/isriskincreasing}}"
+                                                {{#tooltip}}title="{{tooltip}}"{{/tooltip}}>{{text}}</li>
                                         {{/reasons}}
                                     </ul>
                                 {{/hasreasons}}
